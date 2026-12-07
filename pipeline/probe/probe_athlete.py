@@ -4,16 +4,13 @@ import urllib.error
 import urllib.request
 
 UA = "UFCAppProbe/0.1 (personal project; github.com/mrhaibaoseal-lang/ufc)"
-IDS = ["2504169", "4881999"]
-URLS = [
-    "https://site.web.api.espn.com/apis/common/v3/sports/mma/athletes/{id}",
-    "https://site.web.api.espn.com/apis/common/v3/sports/mma/athletes/{id}/fightlog",
-    "https://site.web.api.espn.com/apis/common/v3/sports/mma/athletes/{id}/overview",
-    "https://site.web.api.espn.com/apis/common/v3/sports/mma/athletes/{id}/stats",
-    "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/athletes/{id}",
-    "https://sports.core.api.espn.com/v2/sports/mma/athletes/{id}",
-    "https://sports.core.api.espn.com/v2/sports/mma/athletes/{id}/records",
-    "https://sports.core.api.espn.com/v2/sports/mma/athletes/{id}/eventlog",
+IDS = ["2504169"]
+B = "https://site.web.api.espn.com/apis/common/v3/sports/mma/athletes/{id}"
+URLS = [B + s for s in ["/fighthistory", "/history", "/results", "/gamelog", "/splits", "/bio", "/fights"]] + [
+    "https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600057326/competitions/401838265?lang=en&region=us",
+    "https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600057326/competitions/401838265/competitors/2504169?lang=en&region=us",
+    "https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600057326/competitions/401838265/status?lang=en&region=us",
+    "https://sports.core.api.espn.com/v2/sports/mma/athletes/{id}/eventlog?limit=100",
 ]
 
 
@@ -39,7 +36,10 @@ for aid in IDS:
             with urllib.request.urlopen(req, timeout=30) as r:
                 body = r.read()
             print("OK", len(body), "bytes")
-            print(json.dumps(trim(json.loads(body)), ensure_ascii=False, indent=1)[:12000])
+            d = json.loads(body)
+            if isinstance(d, dict):
+                print("KEYS", list(d.keys()))
+            print(json.dumps(trim(d), ensure_ascii=False, indent=1)[:6000])
         except urllib.error.HTTPError as e:
             print("HTTP", e.code)
         except Exception as e:
