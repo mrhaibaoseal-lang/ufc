@@ -255,6 +255,9 @@ struct MeView: View {
             }
             info("轉播", "緯來體育 Twitch（vlsportofficial1）")
             info("版本", Bundle.main.versionText)
+            NavigationLink { ReleaseNotesView() } label: {
+                Label("更新說明", systemImage: "sparkles").foregroundStyle(.white)
+            }
             Button { UserDefaults.standard.set(false, forKey: Onboarding.key) } label: {
                 Label("重看新手導覽", systemImage: "questionmark.circle")
             }

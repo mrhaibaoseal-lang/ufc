@@ -50,7 +50,7 @@ struct EventPage: View {
             if live {
                 EventTitleLine(event: event)
                 WatchCard(event: event, twitch: store.twitch)
-                if let b = event.liveBout { LiveNowCard(bout: b) }
+                LiveModePanel(event: event)
                 RecentResults(event: event)
             } else {
                 EventHeroCard(event: event)

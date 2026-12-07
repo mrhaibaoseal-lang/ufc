@@ -172,6 +172,12 @@ v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/art
 - pipeline：`build_history` ESPN 回空或少一半以上保留舊年份檔；`build_news` 全部來源失敗不重寫；`build_search` 選手數為 0 或少一半以上保留舊檔；新增 `pipeline/validate_data.py`（data.yml 發佈前一步）：每個 JSON 要解得開且不空，不合格就還原 data 分支上一版（新檔刪除），以 `::error` 標出。
 - ios.yml：feather-source 建 Release 沒指定 commit，tag 會建在當下 main 最新 commit（分支建置也是），所以以前的 tag 都不可信。現在發佈後把 `feather-v{版本}-{run}` tag 移到這次建置的 commit（`GITHUB_SHA`）。v0.17.0 以前的舊 tag 沒改。
 
+### v0.18.0 比賽日即時模式＋戰史圖表【PR 待合併；雲端沒有 swiftc，尚未編譯，請看 Actions 結果】
+- 比賽日即時模式（`App/LiveMode.swift` 新檔；`EventPage` 比賽時段改用 `LiveModePanel`，取代 `LiveNowCard`，該 struct 已無人用）：整場進度條與「幾秒前更新」、正在打的場次（52pt 頭像、R1..Rn 回合進度、依 ESPN 本回合已打時間＋上次更新後經過時間推估的回合倒數，標「推估」）、下一場預告（order 大的先打）、場間休息／即將開打／全部打完狀態。畫面出現時 `isIdleTimerDisabled = true` 不自動鎖屏。
+- 更積極更新（`EventStore.startLiveLoop`）：有場次在打每 15 秒、比賽時段其他時間每 30 秒讀 ESPN scoreboard；Twitch 狀態約每 60 秒。非比賽時段維持 10 分鐘。
+- 選手頁新增「圖表」分頁（`App/FighterCharts.swift` 新檔，Swift Charts）：勝敗趨勢（累積淨勝場折線＋勝敗點）、勝法比例（環圈圖，勝／敗切換，KO/TKO、降服、判定）、量級分布（各量級勝敗長條）。戰史是分批載入，沒載完時頂端提示並有「載入全部戰史」（`FighterView.loadAll`）。
+- 取捨：ESPN 沒有每位對手的量級，「量級分布」是這位選手自己出賽的量級；深淺色切換依使用者指示不做。
+
 ### 小工具同步收藏（評估結論）
 
 不做 App Group 同步：Feather 重簽會改 bundle id 與 entitlements，App Group 在側載環境很可能失效。v0.12.0 已改成小工具用 AppIntent 自選最多 3 位選手，不依賴 App Group。
@@ -184,6 +190,14 @@ v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/art
 - 全 App「籠邊預言家」一律改稱「預言家」（介面、通知、徽章、分享圖卡、文件）。無邏輯變更。
 - App 顯示名稱改為「UFC FightCard」（CFBundleDisplayName、通知文案）；Bundle ID、PRODUCT_NAME 不動，避免 Feather 視為新 App。
 
+### v0.19.0 預言家回顧、備份與更新說明【PR 待合併；雲端沒有 swiftc，請看 Actions 結果】
+
+- 預言家回顧（`App/PicksRecap.swift`，新檔）：戰績頁「每週與年度回顧」→ `PicksRecapView`。`RecapSummary` 由 `picks.v1` 即時算（台灣時間、週一起算）：命中率、積分、最佳一週（年度）、冷門神預測（押中且賠率最高）、最準量級（至少 2 場）、你 vs 莊家、最長連勝、期間內解鎖的徽章（沒有就顯示最接近解鎖的徽章進度）。`RecapCard` 360×480，畫面與 `ImageRenderer` 分享共用。
+- 備份（`App/PicksBackup.swift`，新檔）：戰績頁「備份與還原」。JSON（`format: ufc-fightcard-picks`、`version: 1`、iso8601 日期，含預測與徽章解鎖時間）用 `ShareLink` 匯出，`fileImporter` 匯入。匯入是合併（`PicksStore.merge`）：已結算勝過待結算，永遠不把已結算蓋回待結算；徽章取聯集（`BadgeStore.merge`，不跳動畫）。匯入後 `PicksGrading` 會重新結算。
+- 更新說明（`App/ReleaseNotes.swift`，新檔）：`ReleaseCatalog.all` 手動維護（新版加在最前面，版本號要跟 project.yml 一致）。更新後第一次開啟自動跳 sheet（只列上次看過之後的版本，最多 4 則；UserDefaults `releaseNotes.lastSeen`）；全新安裝（沒有舊資料）不跳，只記版本。「我的 → 關於資料 → 更新說明」看全部。
+- 舊 release tag 校正沒做：使用者說舊 tag 不用校正，v0.17.1 起 ios.yml 已自動把新 tag 指向實際建置的 commit。
+- 與其他分支併行：其他 PR（v0.17.3 圖示、v0.18.0 即時模式）不會自動加更新說明條目，合併後記得在 `ReleaseCatalog.all` 補一筆。
+
 ## 路線圖（2026-12-07 重新排序，使用者確認）
 **P1 體驗打磨**
 - 深色／淺色主題切換（目前固定深色）
@@ -193,9 +207,9 @@ v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/art
 **P2 內容加值**
 - 比賽日即時模式（LIVE 時鎖定戰況頁、回合計時）
 - 選手頁戰史圖表（勝敗趨勢、勝法圓餅）
-- 預言家每週與年度回顧
+- ~~預言家每週與年度回顧~~（v0.19.0 已做）
 
 **P3 可選**
-- 預言家匯出／匯入備份（換手機不遺失）
+- ~~預言家匯出／匯入備份~~（v0.19.0 已做）
 - 舊 release tag 校正
-- App 內版本更新說明頁
+- ~~App 內版本更新說明頁~~（v0.19.0 已做）

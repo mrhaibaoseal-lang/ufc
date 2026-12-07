@@ -126,15 +126,26 @@ final class EventStore: ObservableObject {
         return roundSeen[key]
     }
 
-    /// App 在前景時呼叫：比賽時段內每 60 秒更新一次，其他時間每 10 分鐘看一下要不要開始。
+    /// App 在前景時呼叫：有場次在打每 15 秒更新、比賽時段其他時間每 30 秒，其他時間每 10 分鐘看一下要不要開始。
+    /// Twitch 狀態維持約每 60 秒查一次。
     func startLiveLoop() {
         liveTask?.cancel()
         liveTask = Task { [weak self] in
+            var tick = 0
             while !Task.isCancelled {
-                let live = self?.nextEvent?.isInLiveWindow() ?? false
-                try? await Task.sleep(for: .seconds(live ? 60 : 600))
+                let ev = self?.nextEvent
+                let inWindow = ev?.isInLiveWindow() ?? false
+                let fighting = ev?.liveBout != nil
+                try? await Task.sleep(for: .seconds(fighting ? 15 : (inWindow ? 30 : 600)))
                 if Task.isCancelled { break }
-                if live { await self?.refreshLive(); await self?.refreshTwitch() } else { await self?.refresh() }
+                if inWindow {
+                    tick += 1
+                    await self?.refreshLive()
+                    if tick % (fighting ? 4 : 2) == 0 { await self?.refreshTwitch() }
+                } else {
+                    tick = 0
+                    await self?.refresh()
+                }
             }
         }
     }
