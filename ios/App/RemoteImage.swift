@@ -131,13 +131,17 @@ struct MainEventAvatars: View {
     let bout: Bout?
     let finished: Bool
     var size: CGFloat = 34
+    var sideBySide = false
     @EnvironmentObject var favorites: FavoritesStore
 
     var body: some View {
         if let b = bout {
             let winner = finished ? b.winner : nil
-            HStack(spacing: -size * 0.3) {
+            HStack(spacing: sideBySide ? 6 : -size * 0.3) {
                 avatar(b.red, corner: .cornerRed, side: "red", winner: winner)
+                if sideBySide {
+                    Text("VS").font(.system(size: 10, weight: .heavy)).foregroundStyle(Color.ink3)
+                }
                 avatar(b.blue, corner: .cornerBlue, side: "blue", winner: winner)
             }
         } else {
