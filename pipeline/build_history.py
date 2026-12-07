@@ -18,6 +18,7 @@ from build_events import event, get_json
 
 SCOREBOARD = "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates={year}&limit=200"
 FIRST_YEAR = 2010
+FORMAT = 2  # 解析方式改了就加 1，下次排程會把舊年份全部重建
 
 
 def build_year(year):
@@ -46,7 +47,8 @@ def main():
     failed = 0
     for year in range(FIRST_YEAR, now.year + 2):
         path = os.path.join(ydir, f"{year}.json")
-        if year not in live_years and os.path.exists(path) and year in index:
+        # FORMAT 變了就全部重抓一次
+        if year not in live_years and os.path.exists(path) and index.get(year, {}).get("format") == FORMAT:
             continue
         try:
             events = build_year(year)
@@ -62,7 +64,7 @@ def main():
         with open(path, "w", encoding="utf-8") as f:
             json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
         done = sum(1 for e in events if e["status"] == "post")
-        index[year] = {"year": year, "events": len(events), "finished": done}
+        index[year] = {"year": year, "events": len(events), "finished": done, "format": FORMAT}
         print(f"{year}：{len(events)} 場賽事（已結束 {done}）")
         time.sleep(1)
 
