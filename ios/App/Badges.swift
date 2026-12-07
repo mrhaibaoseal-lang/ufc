@@ -1,6 +1,6 @@
 import SwiftUI
 
-// 籠邊預言家成就徽章：全部本機計算，存在 UserDefaults（badges.v1：徽章 id → 解鎖時間）。
+// 預言家成就徽章：全部本機計算，存在 UserDefaults（badges.v1：徽章 id → 解鎖時間）。
 // 解鎖時跳動畫＋本地通知；戰績頁有徽章牆；分享圖卡帶已解鎖徽章。
 
 enum BadgeTier: Int { case bronze, silver, gold

@@ -152,7 +152,7 @@ final class NotificationScheduler: @unchecked Sendable {
         }
     }
 
-    /// 籠邊預言家：最近 3 場賽事早場前 2 小時提醒下注（寫出已預測幾場），
+    /// 預言家：最近 3 場賽事早場前 2 小時提醒下注（寫出已預測幾場），
     /// 有預測的賽事主卡後 5 小時提醒回來看結算。側載沒有推播，全部是本機通知。
     func schedulePickAlerts(events: [FightEvent], picks: [Pick], enabled: Bool) async {
         await gate.run { await self.pickAlerts(events: events, picks: picks, enabled: enabled) }
@@ -174,8 +174,8 @@ final class NotificationScheduler: @unchecked Sendable {
             let at = start.addingTimeInterval(-2 * 3600)
             if at > now, made < ev.bouts.count {
                 let body = made == 0
-                    ? "🔮 籠邊預言家：戰卡 2 小時後開打，還沒預測。押冷門猜中有加分！"
-                    : "🔮 籠邊預言家：戰卡 2 小時後開打，你已預測 \(made)/\(ev.bouts.count) 場，開打前都能改。"
+                    ? "🔮 預言家：戰卡 2 小時後開打，還沒預測。押冷門猜中有加分！"
+                    : "🔮 預言家：戰卡 2 小時後開打，你已預測 \(made)/\(ev.bouts.count) 場，開打前都能改。"
                 await add(id: "pick-open-\(ev.id)", title: ev.title, body: body, at: at)
             }
         }
@@ -211,7 +211,7 @@ final class NotificationScheduler: @unchecked Sendable {
     }
 
     func scheduleTest(after seconds: TimeInterval = 10) async {
-        await add(id: "test-\(UUID().uuidString)", title: "Octagon Alert", body: "測試通知：提醒功能正常 🥊",
+        await add(id: "test-\(UUID().uuidString)", title: "UFC FightCard", body: "測試通知：提醒功能正常 🥊",
                   at: Date().addingTimeInterval(seconds))
     }
 

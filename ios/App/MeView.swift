@@ -38,7 +38,7 @@ struct MeView: View {
         }
     }
 
-    // MARK: - 籠邊預言家
+    // MARK: - 預言家
 
     private var picksSection: some View {
         Section {
@@ -47,7 +47,7 @@ struct MeView: View {
                     PickStatsGrid(stats: picks.stats)
                     let s = picks.stats
                     Text(s.settled + s.pending == 0
-                         ? "在戰卡上點「籠邊預言家」預測勝方，賽後自動計分。"
+                         ? "在戰卡上點「預言家」預測勝方，賽後自動計分。"
                          : (picks.newlyGraded > 0 ? "新結算 \(picks.newlyGraded) 場 · " : "") + (s.pending > 0 ? "待結算 \(s.pending) 場 · " : "") + "看全部預測")
                         .font(.footnote).foregroundStyle(picks.newlyGraded > 0 ? Color.octGold : Color.ink2)
                 }
@@ -61,7 +61,7 @@ struct MeView: View {
                 .listRowBackground(Color.octCard)
                 .tint(.octGold)
         } header: {
-            Label("籠邊預言家", systemImage: "wand.and.stars")
+            Label("預言家", systemImage: "wand.and.stars")
         }
     }
 
@@ -163,7 +163,7 @@ struct MeView: View {
         } header: {
             Text("顯示")
         } footer: {
-            Text("關閉後戰卡列與對戰詳情都不顯示賠率、勝率條。籠邊預言家的冷門加分仍會顯示。")
+            Text("關閉後戰卡列與對戰詳情都不顯示賠率、勝率條。預言家的冷門加分仍會顯示。")
         }
         .listRowBackground(Color.octCard)
         .tint(.octGold)
@@ -224,7 +224,7 @@ struct MeView: View {
     private func enableNotifications(test: Bool) async {
         let ok = await NotificationScheduler.shared.requestPermission()
         guard ok else {
-            notifyText = "通知權限沒開，請到「設定 > 通知 > Octagon Alert」開啟"
+            notifyText = "通知權限沒開，請到「設定 > 通知 > UFC FightCard」開啟"
             return
         }
         if test { await NotificationScheduler.shared.scheduleTest() }
