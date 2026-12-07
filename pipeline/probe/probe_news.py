@@ -1,33 +1,20 @@
-"""Probe ESPN rankings structure and GitHub Models."""
-import json, os, urllib.error, urllib.request
+"""Probe Wikipedia rankings layout and GitHub Models."""
+import json, os, re, subprocess, urllib.request
 
-UA = "Mozilla/5.0 (compatible; OctagonAlertBot/0.1; +https://github.com/mrhaibaoseal-lang/ufc)"
+UA = "OctagonAlertBot/0.1 (personal project; github.com/mrhaibaoseal-lang/ufc)"
+req = urllib.request.Request("https://en.wikipedia.org/w/api.php?action=parse&page=UFC_rankings&prop=wikitext&format=json&formatversion=2", headers={"User-Agent": UA})
+wt = json.loads(urllib.request.urlopen(req, timeout=60).read())["parse"]["wikitext"]
+for m in re.finditer(r"^(=+)\s*(.*?)\s*=+\s*$", wt, re.M):
+    print("H", m.group(1), m.group(2))
+i = wt.find("Women's Meta")
+print(wt[i:i+1500] if i >= 0 else "no women's meta")
+i = wt.find("=== Lightweight ===")
+print(wt[i:i+5000])
 
-def get(url, headers=None, data=None):
-    h = {"User-Agent": UA}; h.update(headers or {})
-    req = urllib.request.Request(url, headers=h, data=data, method="POST" if data else "GET")
-    with urllib.request.urlopen(req, timeout=60) as r:
-        print("URL", r.geturl(), r.status, r.headers.get("content-type"))
-        return r.read()
-
-d = json.loads(get("https://site.api.espn.com/apis/site/v2/sports/mma/ufc/rankings"))
-print("KEYS", list(d.keys()))
-rk = d.get("rankings") or []
-print("rankings", len(rk))
-for r in rk:
-    ranks = r.get("ranks") or []
-    print("RANKING", {k: v for k, v in r.items() if k not in ("ranks",)} if len(json.dumps({k: v for k, v in r.items() if k != "ranks"})) < 600 else list(r.keys()), "ranks", len(ranks))
-if rk:
-    print(json.dumps(rk[2], ensure_ascii=False)[:4000])
-
-for model in ["openai/gpt-4o-mini", "openai/gpt-4.1-mini"]:
-    tok = os.environ.get("GITHUB_TOKEN", "")
-    body = json.dumps({"model": model, "messages": [
-        {"role": "system", "content": "把 UFC 新聞標題翻成台灣繁體中文，只回譯文。"},
-        {"role": "user", "content": "Jon Jones vacates heavyweight title, retires from MMA"}]}).encode()
-    try:
-        print(model, get("https://models.github.ai/inference/chat/completions",
-            headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json", "Accept": "application/json",
-                     "X-GitHub-Api-Version": "2022-11-28"}, data=body)[:1500])
-    except urllib.error.HTTPError as e:
-        print(model, "HTTP", e.code, e.read()[:500])
+tok = os.environ["GITHUB_TOKEN"]
+body = json.dumps({"model": "openai/gpt-4o-mini", "messages": [{"role": "user", "content": "Translate to Traditional Chinese (Taiwan): Jon Jones retires"}]})
+for url in ["https://models.github.ai/inference/chat/completions", "https://models.inference.ai.azure.com/chat/completions"]:
+    print("=" * 80, url)
+    print(subprocess.run(["curl", "-sS", "-i", "-X", "POST", url, "-H", "Accept: application/vnd.github+json",
+        "-H", f"Authorization: Bearer {tok}", "-H", "X-GitHub-Api-Version: 2022-11-28", "-H", "Content-Type: application/json",
+        "-d", body], capture_output=True, text=True).stdout[:2000])
