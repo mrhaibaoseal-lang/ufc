@@ -114,7 +114,7 @@ struct RankingsView: View {
                     }
                     if divisions.isEmpty {
                         if rankings.loading {
-                            ProgressView().frame(maxWidth: .infinity).padding(.top, 80)
+                            SkeletonList(rows: 8, inCard: true)
                         } else {
                             ErrorStateView(title: "還沒有排名資料", message: "連不上排名資料，請確認網路後重試",
                                            retry: { await rankings.refresh(force: true) })

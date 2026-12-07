@@ -15,6 +15,10 @@ struct ReleaseNote: Identifiable, Hashable {
 enum ReleaseCatalog {
     /// 新的在前
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "0.20.0", date: "2026/12/07", title: "首次導覽與載入骨架", items: [
+            "第一次開啟 App 會有簡短導覽，介紹主要功能並引導開啟通知；「我的 → 關於資料」可以重看。",
+            "焦點、賽程、新聞、排名載入時改顯示灰色流光骨架畫面，不再一片空白。",
+        ]),
         ReleaseNote(version: "0.19.0", date: "2026/12/07", title: "預言家回顧、備份與更新說明", items: [
             "預言家新增「每週與年度回顧」：命中率、積分、最佳一週、冷門神預測、最準量級、你 vs 莊家，一鍵分享圖卡。",
             "預言家資料可以匯出成備份檔，換手機或重裝後在戰績頁匯入，不會再遺失；匯入是合併，不會蓋掉已結算的結果。",
