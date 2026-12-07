@@ -162,6 +162,9 @@ struct CountdownCard: View {
             if let start = event.startAt, start != event.mainCardAt {
                 Text("早場 \(TW.time(start))").font(.subheadline).foregroundStyle(.secondary)
             }
+            if event.status == "pre" {
+                AddToCalendarButton(event: event)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()

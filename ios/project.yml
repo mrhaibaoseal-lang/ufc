@@ -45,6 +45,8 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         NSSupportsLiveActivities: true
         NSSupportsLiveActivitiesFrequentUpdates: true
+        NSCalendarsWriteOnlyAccessUsageDescription: 把 UFC 賽事加入你的行事曆。
+        NSCalendarsUsageDescription: 把 UFC 賽事加入你的行事曆。
         LSApplicationQueriesSchemes:
           - twitch
   OctagonAlertWidget:
