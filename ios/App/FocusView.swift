@@ -291,7 +291,7 @@ struct RemindButton: View {
         .alert("通知權限沒開", isPresented: $denied) {
             Button("好") {}
         } message: {
-            Text("請到「設定 > 通知 > Octagon Alert」開啟。")
+            Text("請到「設定 > 通知 > UFC FightCard」開啟。")
         }
     }
 

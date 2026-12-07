@@ -63,7 +63,7 @@ jobs:
         with:
           ipa: OctagonAlert.ipa
           icon: ios/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png
-          description: UFC 賽事提醒：戰卡、台灣時間、賠率、開打通知、籠邊預言家猜勝負、加入行事曆、新聞與排名、搜尋選手與賽事，一鍵到 Twitch 看緯來。
+          description: UFC 賽事提醒：戰卡、台灣時間、賠率、開打通知、預言家猜勝負、加入行事曆、新聞與排名、搜尋選手與賽事，一鍵到 Twitch 看緯來。
 
       # feather-source 用 gh release create 建 Release 時沒指定 commit，tag 會建在「當下 main 最新的 commit」，
       # 所以從 claude/** 分支打的包、或 main 之後又有新 commit 時，tag 都指錯（多個 tag 擠在同一個 commit）。
