@@ -4,7 +4,7 @@
 介面改版規劃：https://claude.ai/artifact/UzwALfwmfCMotsJb17d2DU
 v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/artifact/Vh4gGZjR4DkFPMNvmV7EFF
 
-## 目前進度：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
+## 目前進度（最新 v0.9.2）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
 
 | 項目 | 位置 | 說明 |
 | --- | --- | --- |
@@ -95,7 +95,11 @@ v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/art
   - `EventHeroCard`：海報不再當模糊 35% 底色，改成卡片頂端 16:9 清楚橫幅（thumbUrl 優先），下緣約 45% 漸層融進卡片，賽事名壓在圖底；點橫幅開 `PosterViewer`；刪掉右上 `photo` 按鈕。沒海報時用主賽兩位頭像左右對切＋紅藍漸層。
   - 轉播方案 A：賽前／賽後把 `WatchBar` 換成 YouTube 側欄式一列（左 16:9 小縮圖約 116pt：紫色緯來底＋「尚未開播」＋倒數，賽後「回放」；右標題、緯來體育 · Twitch、開播時間；⋯ 選單放「改用緯來電視網 App」）。小縮圖不用海報，避免跟橫幅重複。比賽時段維持現行 16:9 大 `WatchCard` 排第一。
 - v0.9.1 賽程【已實作，PR 待合併；雲端沒有 swiftc，尚未編譯，請看 Actions 結果。已做：`MainEventAvatars`（賽程列右側重疊頭像、勝方金框、敗方灰階、未公布「?」）、`Headshot` 缺圖縮寫＋漸層／剪影、`CountryFlag`（events.json 只有國家名，轉國旗 emoji；沒有 flagUrl）、`BoutRow` 缺圖加國旗徽章。未做：下一場海報精選卡、收藏選手換頭像、缺圖率量測】：每列右側主賽紅藍兩位重疊圓頭像 34pt（收藏金框），倒數膠囊在最右；賽後勝方金框在前、敗方灰階；戰卡未公布顯示「?」；「即將到來」置頂下一場海報精選卡。`Headshot` 缺圖改縮寫＋紅藍深色漸層底＋右下國旗徽章（`flagUrl` 已在資料裡）；`BoutRow` 頭像也加國旗。可選：收藏選手出賽時頭像換成收藏選手。
-- v0.9.2 快取：記憶體依顯示尺寸 ImageIO 縮圖；404 失敗清單存磁碟 7 天；賽程載入後預抓前 20 場頭像；圖片快取上限約 150 MB；pipeline 在 Actions 上 HEAD 檢查頭像寫 data 分支 `headshots.json`（只查新選手），App 對沒照片的人不發請求。雲端 Claude 環境連不到 espncdn，缺圖率要在 Actions 上量。
+- v0.9.2 快取【已實作，PR 待合併；雲端沒有 swiftc，尚未編譯，請看 Actions 結果】：
+  - `pipeline/build_headshots.py`（`data.yml` 新增一步）：對 events.json＋years/*.json 內的選手 id 做 ESPN 頭像 HEAD 檢查，寫 data 分支 `headshots.json`（`ok` 清單、`missing` {id: 檢查日}）。只查新選手，missing 超過 30 天重查，每次最多 1500 位。**缺圖率會印在該次 Actions 的 Step Summary**（第一次跑完看一下）。
+  - `RemoteImage.swift`：`HeadshotIndex`（讀 headshots.json、存 Application Support，missing 的選手不發請求直接顯示縮寫）；`ImageCache` 記憶體依顯示尺寸 ImageIO 縮圖（`RemoteImage.targetSize`，`Headshot` 已傳入）、同網址下載合併、404 失敗清單存 Caches/image-failed.json 7 天、磁碟超過 150 MB 啟動後刪最舊的到 80%、`prefetch`。
+  - `OctagonAlertApp`：啟動後更新頭像索引，再預抓「即將到來」前 20 場主賽的兩位頭像。
+  - 評估後沒做：下一場海報精選卡（焦點分頁已有 `EventHeroCard`，賽程再放一張重複）、收藏選手出賽時換頭像（要改 `MainEventAvatars` 判斷與排序，價值小）；之後想做再開。
 
 ### 其他待辦
 
