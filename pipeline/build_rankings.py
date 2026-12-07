@@ -33,6 +33,43 @@ DIVISIONS_ZH = {
 }
 
 
+# 維基用的國家代碼（多半是 IOC／FIFA 代碼，偶爾 ISO alpha-3）→ 旗子 emoji
+FLAG2 = {
+    "USA": "US", "BRA": "BR", "RUS": "RU", "AUS": "AU", "MEX": "MX", "FRA": "FR", "CHN": "CN", "CAN": "CA",
+    "NZL": "NZ", "GEO": "GE", "ARG": "AR", "JPN": "JP", "JAP": "JP", "POR": "PT", "PRT": "PT", "UZB": "UZ",
+    "UAE": "AE", "ARE": "AE", "NGA": "NG", "NGR": "NG", "ECU": "EC", "SER": "RS", "SRB": "RS", "ARM": "AM",
+    "AZE": "AZ", "MMR": "MM", "MYA": "MM", "PAN": "PA", "KGZ": "KG", "DOM": "DO", "MDA": "MD", "CZE": "CZ",
+    "NED": "NL", "NLD": "NL", "TUR": "TR", "LIT": "LT", "LTU": "LT", "ZAF": "ZA", "RSA": "ZA", "GER": "DE",
+    "DEU": "DE", "IRL": "IE", "UKR": "UA", "POL": "PL", "MAR": "MA", "IRQ": "IQ", "KAZ": "KZ", "KOR": "KR",
+    "PER": "PE", "CHI": "CL", "CHL": "CL", "COL": "CO", "VEN": "VE", "CUB": "CU", "JAM": "JM", "SWE": "SE",
+    "NOR": "NO", "DEN": "DK", "DNK": "DK", "FIN": "FI", "ISL": "IS", "ITA": "IT", "ESP": "ES", "SUI": "CH",
+    "CHE": "CH", "AUT": "AT", "BEL": "BE", "CRO": "HR", "HRV": "HR", "SLO": "SI", "SVN": "SI", "BIH": "BA",
+    "MNE": "ME", "BUL": "BG", "BGR": "BG", "ROU": "RO", "ROM": "RO", "HUN": "HU", "SVK": "SK", "BLR": "BY",
+    "TJK": "TJ", "TKM": "TM", "MGL": "MN", "MNG": "MN", "PHI": "PH", "PHL": "PH", "THA": "TH", "VIE": "VN",
+    "VNM": "VN", "INA": "ID", "IDN": "ID", "TPE": "TW", "TWN": "TW", "HKG": "HK", "IND": "IN", "PAK": "PK",
+    "AFG": "AF", "IRN": "IR", "ISR": "IL", "EGY": "EG", "TUN": "TN", "ALG": "DZ", "DZA": "DZ", "CMR": "CM",
+    "COD": "CD", "GHA": "GH", "KEN": "KE", "SEN": "SN", "BAH": "BS", "PUR": "PR", "PRI": "PR", "BOL": "BO",
+    "PAR": "PY", "PRY": "PY", "URU": "UY", "URY": "UY", "CRC": "CR", "GUA": "GT", "HON": "HN", "SAL": "SV",
+    "NCA": "NI", "TRI": "TT", "SUR": "SR", "GUY": "GY", "SAM": "WS", "TGA": "TO", "FIJ": "FJ", "GRE": "GR",
+    "GRC": "GR", "CYP": "CY", "MLT": "MT", "LAT": "LV", "LVA": "LV", "EST": "EE", "ALB": "AL", "MKD": "MK",
+    "KOS": "XK", "SYR": "SY", "LBN": "LB", "JOR": "JO", "KSA": "SA", "SAU": "SA", "QAT": "QA", "BHR": "BH",
+    "KUW": "KW", "OMA": "OM", "YEM": "YE", "GBR": "GB",
+}
+SUBDIV = {"ENG": "gbeng", "SCO": "gbsct", "WAL": "gbwls"}
+
+
+def flag_emoji(code):
+    if not code:
+        return None
+    if code in SUBDIV:
+        return "\U0001F3F4" + "".join(chr(0xE0000 + ord(c)) for c in SUBDIV[code]) + "\U000E007F"
+    a2 = FLAG2.get(code)
+    if not a2:
+        print(f"::notice::沒有對照的國家代碼 {code}")
+        return None
+    return "".join(chr(0x1F1E6 + ord(c) - ord("A")) for c in a2)
+
+
 def wiki_text():
     req = urllib.request.Request(WIKI, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=60) as r:
@@ -128,6 +165,7 @@ def parse_table(section):
             "rank": rank,
             "name": name,
             "country": flag.group(1) if flag else None,
+            "flag": flag_emoji(flag.group(1)) if flag else None,
             "record": plain(cells[2]).replace("–", "-") if len(cells) > 2 else None,
             "move": move_of(cells[3]) if len(cells) > 3 else None,
         }
@@ -175,6 +213,13 @@ def build(wt):
                 continue  # 量級排名用官方 Meta 版本；媒體版只取 P4P
             sec = body[s.end(): subs[i + 1].start() if i + 1 < len(subs) else len(body)]
             fighters = parse_table(sec)
+            if key == "pound-for-pound":
+                # P4P 表的欄位不同（量級、量級內名次），不取上一場／下一場
+                for f in fighters:
+                    note = (f.get("last") or {}).get("event")
+                    for k in ("last", "next", "streak", "defenses", "move"):
+                        f.pop(k, None)
+                    f["note"] = note
             if not fighters:
                 print(f"::warning::{gname} / {title} 沒解析到選手")
                 continue

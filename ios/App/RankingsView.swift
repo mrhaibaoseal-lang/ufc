@@ -19,6 +19,8 @@ struct RankingsFile: Codable {
         let name: String
         let id: String?
         let country: String?
+        let flag: String?
+        let note: String?
         let record: String?
         let move: Move?
         let streak: Int?
@@ -30,7 +32,6 @@ struct RankingsFile: Codable {
         var fighter: Fighter? {
             id.map { Fighter(id: $0, name: name, record: record, country: country, headshotUrl: FighterBio.headshot($0)) }
         }
-        var flagURL: URL? { country.flatMap { URL(string: "https://a.espncdn.com/i/teamlogos/countries/500/\($0.lowercased()).png") } }
     }
     /// 名次變動：數字（正 = 上升）或 "new"
     enum Move: Codable {
@@ -245,9 +246,7 @@ private struct RankRow: View {
                      color: fav ? .octGold : .octRed, size: 40)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    if let u = f.flagURL {
-                        RemoteImage(url: u, contentMode: .fit) { Color.clear }.frame(width: 18, height: 12)
-                    }
+                    if let flag = f.flag { Text(flag).font(.caption) }
                     Text(f.name).font(.subheadline.bold()).foregroundStyle(.white).lineLimit(1)
                     if fav { Image(systemName: "star.fill").foregroundStyle(Color.octGold).font(.caption2) }
                 }
@@ -272,7 +271,9 @@ private struct FightLine: View {
     let f: RankingsFile.Ranked
 
     var body: some View {
-        if let n = f.next, let ev = n.event {
+        if let note = f.note {
+            Text(note).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+        } else if let n = f.next, let ev = n.event {
             Text("下一場 " + (n.opponent.map { "vs \($0) · " } ?? "") + ev)
                 .font(.caption).foregroundStyle(Color.octRed).lineLimit(1)
         } else if let l = f.last, let opp = l.opponent {
