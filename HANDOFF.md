@@ -4,7 +4,7 @@
 介面改版規劃：https://claude.ai/artifact/UzwALfwmfCMotsJb17d2DU
 v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/artifact/Vh4gGZjR4DkFPMNvmV7EFF
 
-## 目前進度（最新 v0.9.2）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
+## 目前進度（最新 v0.10.0）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
 
 | 項目 | 位置 | 說明 |
 | --- | --- | --- |
@@ -101,10 +101,17 @@ v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/art
   - `OctagonAlertApp`：啟動後更新頭像索引，再預抓「即將到來」前 20 場主賽的兩位頭像。
   - 評估後沒做：下一場海報精選卡（焦點分頁已有 `EventHeroCard`，賽程再放一張重複）、收藏選手出賽時換頭像（要改 `MainEventAvatars` 判斷與排序，價值小）；之後想做再開。
 
+### v0.10.0 收藏單場與自訂提醒時間【已實作，PR 待合併；雲端沒有 swiftc，尚未編譯，請看 Actions 結果】
+
+- `App/Reminders.swift`：`ReminderPrefs`（UserDefaults `reminderPrefs.v1`：賽事提醒、主卡前、早場／主卡開打當下開關、收藏選手前、收藏單場前；0 = 關）、`FavoriteBoutsStore`（`favoriteBouts.v1`）、`BoutStarButton`（鈴鐺）。
+- 戰卡列（`BoutRow`）與對戰詳情右上有鈴鐺，收藏後開打前 N 分鐘本地通知（id `bout-{boutId}`，最多 20 則）；已收藏單場的選手提醒不重複發。
+- 「我的」新增「收藏單場」與「提醒時間」區；改設定自動重排（`OctagonAlertApp.rescheduleAll`）。
+- 行事曆 v0.7.0 已做過。Widget 加收藏選手沒做：小工具不靠 App Group，要先改共用儲存，之後再開。
+
 ### 其他待辦
 
 - 猜勝負遊戲「籠邊預言家」（P2）：版面已定，下注放對戰詳情（BoutDetailView），戰績放「我的」。
-- 「我的」設定：可自訂提醒時間、戰卡顯示賠率開關（規劃裡有，還沒做）。
-- P1 其餘：收藏單場比賽、可自訂提醒時間、Widget 加收藏選手。
+- 「我的」設定：戰卡顯示賠率開關（規劃裡有，還沒做；提醒時間已在 v0.10.0 做）。
+- P1 其餘：Widget 加收藏選手（需 App Group）。
 - 排名延伸：選手頁／收藏頁顯示名次、收藏選手名次變動提示（rankings.json 已有 move 欄位）。
 - 新聞延伸：選手頁「相關新聞」（NameMatch 可直接用）。

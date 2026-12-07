@@ -7,6 +7,8 @@ struct MeView: View {
     @EnvironmentObject var history: HistoryStore
     @EnvironmentObject var news: NewsStore
     @EnvironmentObject var rankings: RankingsStore
+    @EnvironmentObject var favBouts: FavoriteBoutsStore
+    @EnvironmentObject var reminder: ReminderPrefsStore
     @State private var notifyText: String?
     @State private var pending: Int?
 
@@ -14,7 +16,9 @@ struct MeView: View {
         NavigationStack {
             List {
                 favoritesSection
+                favoriteBoutsSection
                 notifySection
+                timingSection
                 aboutSection
             }
             .listStyle(.insetGrouped)
@@ -76,6 +80,68 @@ struct MeView: View {
         .padding(.vertical, 2)
     }
 
+    // MARK: - 收藏單場
+
+    @ViewBuilder private var favoriteBoutsSection: some View {
+        let events = history.upcomingMerged(with: store.file)
+        let rows = favBouts.list.compactMap { fb -> (FavoriteBout, Bout?)? in
+            let live = events.flatMap(\.bouts).first { $0.id == fb.id }
+            if let live, live.status == "post" { return nil }
+            return (fb, live)
+        }
+        if !rows.isEmpty {
+            Section {
+                ForEach(rows, id: \.0.id) { fb, bout in
+                    let row = VStack(alignment: .leading, spacing: 2) {
+                        Text("\(fb.redName) vs \(fb.blueName)").font(.headline).foregroundStyle(.white).lineLimit(1)
+                        Text([fb.eventTitle, bout?.scheduledAt.map { TW.short($0) }].compactMap { $0 }.joined(separator: " · "))
+                            .font(.footnote).foregroundStyle(Color.ink2).lineLimit(1)
+                    }
+                    if let bout {
+                        NavigationLink(value: bout) { row }.listRowBackground(Color.octCard)
+                    } else {
+                        row.listRowBackground(Color.octCard)
+                    }
+                }
+                .onDelete { idx in
+                    let ids = idx.map { rows[$0].0.id }
+                    favBouts.remove(at: IndexSet(favBouts.list.indices.filter { ids.contains(favBouts.list[$0].id) }))
+                }
+            } header: {
+                Text("收藏單場")
+            } footer: {
+                Text("在戰卡或對戰詳情按鈴鐺收藏；已結束的場次自動隱藏。左滑可取消。")
+            }
+        }
+    }
+
+    // MARK: - 提醒時間
+
+    private var timingSection: some View {
+        Section {
+            menu("賽事提醒（早場前）", \.dayBefore, ReminderPrefs.dayOptions)
+            menu("主卡前提醒", \.mainBefore, ReminderPrefs.minuteOptions)
+            Toggle("早場開打時提醒", isOn: $reminder.prefs.startAlert)
+            Toggle("主卡開打時提醒", isOn: $reminder.prefs.mainAlert)
+            menu("收藏選手出賽前", \.favFighterBefore, ReminderPrefs.minuteOptions)
+            menu("收藏單場開打前", \.boutBefore, ReminderPrefs.minuteOptions)
+        } header: {
+            Text("提醒時間")
+        } footer: {
+            Text("調整後自動重排。側載版沒有推播，提醒都是本機通知；賽程改期要開 App 才會更新。")
+        }
+        .listRowBackground(Color.octCard)
+        .tint(.octGold)
+    }
+
+    private func menu(_ title: String, _ key: WritableKeyPath<ReminderPrefs, Int>, _ options: [Int]) -> some View {
+        Picker(title, selection: Binding(get: { reminder.prefs[keyPath: key] },
+                                         set: { reminder.prefs[keyPath: key] = $0 })) {
+            ForEach(options, id: \.self) { Text(ReminderPrefs.label($0)).tag($0) }
+        }
+        .pickerStyle(.menu)
+    }
+
     // MARK: - 通知
 
     private var notifySection: some View {
@@ -93,7 +159,7 @@ struct MeView: View {
         } header: {
             Text("通知")
         } footer: {
-            Text("下一場賽事：賽前 1 天、主卡前 30 分、早場開打、主卡開打；收藏選手：所在卡別開打前 15 分。"
+            Text("下一場賽事：賽前 1 天、主卡前 30 分、早場開打、主卡開打；收藏選手與收藏單場：開打前的時間可在下方調整。"
                  + (pending.map { "目前已排 \($0) 則。" } ?? ""))
         }
         .listRowBackground(Color.octCard)
@@ -108,8 +174,9 @@ struct MeView: View {
         }
         if test { await NotificationScheduler.shared.scheduleTest() }
         if let ev = store.nextEvent { await NotificationScheduler.shared.scheduleReminders(for: ev) }
-        await NotificationScheduler.shared.scheduleFavoriteAlerts(events: history.upcomingMerged(with: store.file),
-                                                                  favorites: favorites.list)
+        let events = history.upcomingMerged(with: store.file)
+        await NotificationScheduler.shared.scheduleFavoriteAlerts(events: events, favorites: favorites.list)
+        await NotificationScheduler.shared.scheduleBoutAlerts(events: events, bouts: favBouts.list)
         let n = await NotificationScheduler.shared.pendingCount()
         pending = n
         notifyText = (test ? "10 秒後會收到測試通知。" : "") + "目前已排 \(n) 則提醒"

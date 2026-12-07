@@ -59,7 +59,7 @@ final class FavoritesStore: ObservableObject {
 }
 
 /// 收藏選手在已公布戰卡上的場次
-struct FavoriteBout {
+struct FavoriteFighterBout {
     let event: FightEvent
     let bout: Bout
     let fighter: Fighter
@@ -68,11 +68,11 @@ struct FavoriteBout {
 
 extension Array where Element == FightEvent {
     /// 還沒打完的賽事中，某選手的場次
-    func upcomingBout(for fighterId: String) -> FavoriteBout? {
+    func upcomingBout(for fighterId: String) -> FavoriteFighterBout? {
         for ev in sorted(by: { ($0.startAt ?? .distantFuture) < ($1.startAt ?? .distantFuture) }) where ev.status != "post" {
             for b in ev.bouts where b.status != "post" {
-                if b.red.id == fighterId { return FavoriteBout(event: ev, bout: b, fighter: b.red, opponent: b.blue) }
-                if b.blue.id == fighterId { return FavoriteBout(event: ev, bout: b, fighter: b.blue, opponent: b.red) }
+                if b.red.id == fighterId { return FavoriteFighterBout(event: ev, bout: b, fighter: b.red, opponent: b.blue) }
+                if b.blue.id == fighterId { return FavoriteFighterBout(event: ev, bout: b, fighter: b.blue, opponent: b.red) }
             }
         }
         return nil

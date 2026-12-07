@@ -21,17 +21,19 @@ final class NotificationScheduler {
         let headline = event.mainEvent.map { "\($0.red.name) vs \($0.blue.name)" } ?? event.title
         // 第 4 欄 true = 點通知直接開 Twitch 看緯來
         let watch = "點這裡在 Twitch 看緯來"
+        let prefs = ReminderPrefs.load()
         var items: [(String, Date, String, Bool)] = []
-        if let start = event.startAt {
-            items.append(("1d", start.addingTimeInterval(-86_400), "明天開打：\(headline)，早場 \(TW.time(start))", false))
+        if let start = event.startAt, prefs.dayBefore > 0 {
+            let lead = ReminderPrefs.label(prefs.dayBefore)
+            items.append(("1d", start.addingTimeInterval(-Double(prefs.dayBefore) * 60), "\(lead)開打：\(headline)，早場 \(TW.time(start))", false))
         }
-        if let main = event.mainCardAt {
-            items.append(("main30", main.addingTimeInterval(-1_800), "主卡 30 分鐘後開始：\(headline)。\(watch)", true))
+        if let main = event.mainCardAt, prefs.mainBefore > 0 {
+            items.append(("main30", main.addingTimeInterval(-Double(prefs.mainBefore) * 60), "主卡 \(prefs.mainBefore) 分鐘後開始：\(headline)。\(watch)", true))
         }
-        if let start = event.startAt, start != event.mainCardAt {
+        if let start = event.startAt, start != event.mainCardAt, prefs.startAlert {
             items.append(("start", start, "早場開打了！\(watch)", true))
         }
-        if let main = event.mainCardAt {
+        if let main = event.mainCardAt, prefs.mainAlert {
             items.append(("main", main, "主卡開打：\(headline)！\(watch)", true))
         }
         for (key, date, body, opensTwitch) in items where date > Date() {
@@ -48,18 +50,44 @@ final class NotificationScheduler {
         let old = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix("fav-") }
         center.removePendingNotificationRequests(withIdentifiers: old)
         guard !favorites.isEmpty else { return }
+        let starred = Set(FavoriteBoutsStore.saved().map(\.id))
         let favIDs = Set(favorites.map(\.id))
         var count = 0
         for ev in events where ev.status != "post" {
             for b in ev.bouts where b.status == "pre" {
                 let mine = [b.red, b.blue].filter { favIDs.contains($0.id) }
                 guard !mine.isEmpty, let start = b.scheduledAt ?? ev.startAt else { continue }
-                let at = start.addingTimeInterval(-900)
+                let prefs = ReminderPrefs.load()
+                guard prefs.favFighterBefore > 0, !starred.contains(b.id) else { continue }
+                let at = start.addingTimeInterval(-Double(prefs.favFighterBefore) * 60)
                 guard at > Date(), count < 20 else { continue }
                 let names = mine.map(\.name).joined(separator: "、")
                 let seg = SegmentName.text(b.segment)
                 let body = "⭐ 你收藏的 \(names) 今天出賽：\(b.red.name) vs \(b.blue.name)。\(seg) \(TW.short(start)) 開打，點這裡在 Twitch 看緯來"
                 await add(id: "fav-\(b.id)", title: ev.title, body: body, at: at,
+                          openURL: Videoland.liveAppURL.absoluteString)
+                count += 1
+            }
+        }
+    }
+
+    /// 收藏單場：該場開打前 N 分鐘提醒。
+    func scheduleBoutAlerts(events: [FightEvent], bouts: [FavoriteBout]) async {
+        let settings = await center.notificationSettings()
+        guard settings.authorizationStatus == .authorized else { return }
+        let old = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix("bout-") }
+        center.removePendingNotificationRequests(withIdentifiers: old)
+        let prefs = ReminderPrefs.load()
+        guard prefs.boutBefore > 0 else { return }
+        let ids = Set(bouts.map(\.id))
+        var count = 0
+        for ev in events where ev.status != "post" {
+            for b in ev.bouts where b.status == "pre" && ids.contains(b.id) {
+                guard let start = b.scheduledAt ?? ev.startAt, count < 20 else { continue }
+                let at = start.addingTimeInterval(-Double(prefs.boutBefore) * 60)
+                guard at > Date() else { continue }
+                let body = "🔔 你收藏的這場 \(prefs.boutBefore) 分鐘後開打：\(b.red.name) vs \(b.blue.name)（\(SegmentName.text(b.segment)) \(TW.short(start))），點這裡在 Twitch 看緯來"
+                await add(id: "bout-\(b.id)", title: ev.title, body: body, at: at,
                           openURL: Videoland.liveAppURL.absoluteString)
                 count += 1
             }
