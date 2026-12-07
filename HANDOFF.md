@@ -2,7 +2,7 @@
 
 規劃文件：https://claude.ai/artifact/LzKpHASYyBoLS2B2BxmbWr
 
-## 目前進度：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）
+## 目前進度：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）
 
 | 項目 | 位置 | 說明 |
 | --- | --- | --- |
@@ -57,7 +57,19 @@
 - 年份資料（`pipeline/build_history.py`，data.yml 每次排程跑）：ESPN `scoreboard?dates=YYYY` 一次回整年全部賽事＋完整戰卡，寫 data 分支 `years/YYYY.json`（跟 events.json 同結構）與 `years/index.json`。去年、今年、明年每次重建；更早的年份寫一次就保留（`FORMAT` 加 1 會全部重建）。舊賽事 ESPN 沒寫方式，有裁判分數就當判定，其他只有回合與時間。
 - 年份檔沒有海報（TheSportsDB 免費金鑰只給最近幾場），列表用主賽兩位選手頭像。
 
+## 加入行事曆、離線快取、新聞、排名（v0.7.0）
+
+- 底部五個分頁：下一場、賽事、新聞、排名、收藏。
+- 加入行事曆（`App/CalendarExport.swift`）：倒數卡上「加入行事曆」選單（只在賽前顯示），可選主卡／副卡／早場／整場，各段時間取該卡別最早一場的 scheduledAt，結束時間 = 下一段開始，主卡抓 3 小時。用系統 `EKEventEditViewController`（iOS 17 起不需要行事曆權限，按「加入」才寫入），時區 Asia/Taipei、開打前 30 分提醒、備註列出對戰與緯來 Twitch 網址。Info.plist 仍放了行事曆用途說明以防萬一。
+- 離線快取（`App/LocalStore.swift`）：events.json、twitch.json、years/*.json、news.json、rankings.json、新聞翻譯都存 Application Support/data（Caches 會被系統清掉）；讀不到就退回舊版 Caches 的檔案。沒網路時首頁／新聞／排名頂端顯示金色「離線中，顯示 X 下載的資料」，倒數照常跑。選手頁快取仍在 Caches/athletes。
+- 新聞（`pipeline/build_news.py` → data 分支 `news.json`；App `App/NewsView.swift`）：MMA Fighting、Sherdog、MMA Mania、Bloody Elbow、MMA News、Cageside Press 六個 RSS／Atom，留 7 天、最多 160 篇，網址與標題相似度（>0.86）去重（重複的記在 alsoIn），拳擊／摔角分類濾掉。來源抓失敗時沿用上次的文章。App：全部／收藏選手篩選（標題＋摘要比對收藏選手全名或 4 字以上的姓）、左上選來源、點開用 App 內 Safari 看原文。
+- 新聞中文：GitHub Models 已在 2026/7/30 停用，所以改用 iPhone 內建翻譯（Translation 框架，iOS 18 起，免費；第一次會跳下載語言）。翻過的存 `news-zh.json` 不重翻；右上「中／EN」切換。iOS 17 顯示原文。
+- 排名（`pipeline/build_rankings.py` → `rankings.json`；App `App/RankingsView.swift`）：ESPN 排名端點多年沒更新（冠軍還是 Ngannou），改用英文維基「UFC rankings」wikitext。2026/6 起官方是 Meta 數學模型排名（各量級，沒有 P4P）；P4P 取維基上媒體評審版本。每人有名次、國旗 emoji、戰績、名次變動、連勝、衛冕、上一場、下一場。ESPN 選手 id 用最近 5 年年份檔＋events.json 的姓名對（實測 205 人對到 201），有 id 的可點進選手頁。維基解析出少於 8 個量級就保留舊檔。
+- data.yml 新增 Build news.json、Build rankings.json 兩步，跟原本排程一起跑。
+
 ## 下一步
 
 - 猜勝負遊戲「籠邊預言家」（P2，可用選手頁與賽事列表的資料）。
-- P1 其餘：收藏單場比賽、可自訂提醒時間、加入行事曆、Widget 加收藏選手。
+- P1 其餘：收藏單場比賽、可自訂提醒時間、Widget 加收藏選手。
+- 排名延伸：選手頁／收藏頁顯示名次、收藏選手名次變動提示（rankings.json 已有 move 欄位）。
+- 新聞延伸：選手頁「相關新聞」（NameMatch 可直接用）。
