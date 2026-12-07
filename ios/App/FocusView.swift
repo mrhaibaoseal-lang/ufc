@@ -15,8 +15,8 @@ struct EventHomeView: View {
                     }
                     if let ev = store.nextEvent {
                         EventPage(event: ev)
-                    } else if store.loading {
-                        ProgressView().frame(maxWidth: .infinity).padding(.top, 80)
+                    } else if store.loading || (store.file == nil && store.errorText == nil) {
+                        FocusSkeleton()
                     } else if let err = store.errorText {
                         ErrorStateView(title: "載入失敗", message: err, retry: { await store.refresh() })
                             .padding(.top, 60)

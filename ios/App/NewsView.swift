@@ -122,7 +122,7 @@ struct NewsView: View {
 
                 if news.file == nil {
                     if news.loading {
-                        ProgressView().frame(maxWidth: .infinity).padding(.vertical, 40).listRowBackground(Color.clear)
+                        SkeletonList(rows: 6, round: false).listRowBackground(Color.clear)
                     } else {
                         ErrorStateView(title: "還沒有新聞資料", message: "連不上新聞資料，請確認網路後重試",
                                        retry: { await news.refresh(force: true) })

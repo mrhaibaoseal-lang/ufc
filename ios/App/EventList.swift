@@ -243,9 +243,9 @@ struct EventListView: View {
 
     private func placeholder(_ text: String?) -> some View {
         Group {
-            if let text { Text(text).foregroundStyle(Color.ink2) } else { ProgressView() }
+            if let text { Text(text).foregroundStyle(Color.ink2).frame(maxWidth: .infinity).padding(.vertical, 40) } else { SkeletonList(rows: 6) }
         }
-        .frame(maxWidth: .infinity).padding(.vertical, 40).listRowBackground(Color.clear)
+        .listRowBackground(Color.clear)
     }
 }
 

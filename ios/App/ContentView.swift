@@ -7,6 +7,7 @@ struct ContentView: View {
     @EnvironmentObject var search: SearchStore
     @EnvironmentObject var picks: PicksStore
     @State private var tab: AppTab = .focus
+    @AppStorage(Onboarding.key) private var onboardingDone = false
 
     var body: some View {
         TabView(selection: $tab) {
@@ -20,6 +21,9 @@ struct ContentView: View {
         .tabBarMinimizeBehavior(.onScrollDown)
         .tint(.white)
         .sheet(isPresented: $search.presented) { SearchView() }
+        .fullScreenCover(isPresented: Binding(get: { !onboardingDone }, set: { onboardingDone = !$0 })) {
+            OnboardingView(done: $onboardingDone)
+        }
     }
 }
 
