@@ -13,6 +13,10 @@ on:
       - "pipeline/probe/**"
       - ".github/workflows/probe-sources.yml"
 
+permissions:
+  contents: read
+  models: read
+
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -28,8 +32,10 @@ jobs:
           PROBE_ONLY: ${{ github.event.inputs.only }}
         if: github.event_name == 'workflow_dispatch'
         run: python pipeline/probe/probe_sources.py
-      - name: Probe schedule endpoints
-        run: python pipeline/probe/probe_schedule.py
+      - name: Probe news / rankings / GitHub Models
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python pipeline/probe/probe_news.py
       - uses: actions/upload-artifact@v4
         if: hashFiles('probe-results.md') != ''
         with:
