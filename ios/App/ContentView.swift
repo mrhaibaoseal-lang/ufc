@@ -9,6 +9,10 @@ struct ContentView: View {
                 .tabItem { Label("下一場", systemImage: "flame.fill") }
             EventListView()
                 .tabItem { Label("賽事", systemImage: "calendar") }
+            NewsView()
+                .tabItem { Label("新聞", systemImage: "newspaper.fill") }
+            RankingsView()
+                .tabItem { Label("排名", systemImage: "list.number") }
             FavoritesView()
                 .tabItem { Label("收藏", systemImage: "star.fill") }
                 .badge(favorites.list.count)
@@ -26,6 +30,9 @@ struct EventHomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
+                    if store.offline, let f = store.file {
+                        OfflineBanner(updatedAt: f.generatedAt)
+                    }
                     if let ev = store.nextEvent {
                         CountdownCard(event: ev)
                         WatchCard(event: ev, twitch: store.twitch)
@@ -320,5 +327,23 @@ struct PosterViewer: View {
             .padding()
         }
         .presentationDragIndicator(.visible)
+    }
+}
+
+/// 沒網路時的提示：資料是上次下載的，倒數照常走
+struct OfflineBanner: View {
+    let updatedAt: Date?
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "wifi.slash")
+            Text("離線中，顯示" + (updatedAt.map { " \(TW.time($0)) " } ?? "上次") + "下載的資料")
+            Spacer()
+        }
+        .font(.footnote.bold())
+        .foregroundStyle(.black)
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .background(Color.octGold)
+        .clipShape(RoundedRectangle(cornerRadius: 10))
     }
 }

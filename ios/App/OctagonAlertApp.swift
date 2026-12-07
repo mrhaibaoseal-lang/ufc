@@ -6,6 +6,8 @@ struct OctagonAlertApp: App {
     @StateObject private var store = EventStore()
     @StateObject private var favorites = FavoritesStore()
     @StateObject private var history = HistoryStore()
+    @StateObject private var news = NewsStore()
+    @StateObject private var rankings = RankingsStore()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
@@ -14,6 +16,8 @@ struct OctagonAlertApp: App {
                 .environmentObject(store)
                 .environmentObject(favorites)
                 .environmentObject(history)
+                .environmentObject(news)
+                .environmentObject(rankings)
                 // 收藏、戰卡（events.json 或年份檔）有變就重排「收藏選手出賽」提醒
                 .onChange(of: favorites.list) { _, _ in rescheduleFavorites() }
                 .onChange(of: store.file?.generatedAt) { _, _ in rescheduleFavorites() }

@@ -12,20 +12,15 @@ final class HistoryStore: ObservableObject {
     @Published private(set) var errorText: String?
 
     private static let base = "https://raw.githubusercontent.com/mrhaibaoseal-lang/ufc/data/years/"
-    private var dir: URL {
-        let d = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("years")
-        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
-        return d
-    }
     private var fetched: [Int: Date] = [:]
 
     init() {
-        if let data = try? Data(contentsOf: dir.appendingPathComponent("index.json")),
+        if let data = LocalStore.read("years/index.json"),
            let idx = try? JSONDecoder().decode(Index.self, from: data) {
             years = idx.years
         }
         for y in years.map(\.year) {
-            if let data = try? Data(contentsOf: dir.appendingPathComponent("\(y).json")), let f = try? EventsDecoder.decode(data) {
+            if let data = LocalStore.read("years/\(y).json"), let f = try? EventsDecoder.decode(data) {
                 events[y] = f.events
             }
         }
@@ -57,7 +52,7 @@ final class HistoryStore: ObservableObject {
     func refreshIndex() async {
         guard let data = await get("index.json"), let idx = try? JSONDecoder().decode(Index.self, from: data) else { return }
         years = idx.years
-        try? data.write(to: dir.appendingPathComponent("index.json"), options: .atomic)
+        LocalStore.write(data, "years/index.json")
     }
 
     /// 今年、明年每 30 分鐘最多重抓一次；更早的年份有快取就不重抓（結果不會再變）
@@ -74,7 +69,7 @@ final class HistoryStore: ObservableObject {
             events[year] = f.events
             fetched[year] = Date()
             errorText = nil
-            try? data.write(to: dir.appendingPathComponent("\(year).json"), options: .atomic)
+            LocalStore.write(data, "years/\(year).json")
         } else if events[year] == nil {
             errorText = "載入 \(year) 年賽事失敗，請下拉重試"
         }
