@@ -1,0 +1,6 @@
+ios/*.xcodeproj/
+ios/App/Info.plist
+build/
+*.ipa
+out/
+__pycache__/

@@ -1,0 +1,63 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches: ["main", "claude/**"]
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # feather-source 會在這個 repo 建 Release
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build archive (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild -project OctagonAlert.xcodeproj -scheme OctagonAlert \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/OctagonAlert.xcarchive" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            archive | tail -n 60
+
+      - name: Package IPA
+        run: |
+          APP=$(find "$RUNNER_TEMP/OctagonAlert.xcarchive/Products/Applications" -maxdepth 1 -name "*.app" | head -n1)
+          [ -n "$APP" ] || { echo "::error::找不到 .app"; exit 1; }
+          rm -rf "$RUNNER_TEMP/Payload" && mkdir "$RUNNER_TEMP/Payload"
+          cp -R "$APP" "$RUNNER_TEMP/Payload/"
+          (cd "$RUNNER_TEMP" && zip -qry "$GITHUB_WORKSPACE/OctagonAlert.ipa" Payload)
+          ls -lh "$GITHUB_WORKSPACE/OctagonAlert.ipa"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OctagonAlert-ipa-${{ github.run_number }}
+          path: OctagonAlert.ipa
+
+      - name: Publish to Feather source
+        uses: mrhaibaoseal-lang/feather-source@main
+        with:
+          ipa: OctagonAlert.ipa
+          icon: ios/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+          description: UFC 賽事提醒：戰卡、台灣時間、賠率與開打前通知。
