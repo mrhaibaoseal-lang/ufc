@@ -502,6 +502,7 @@ struct BoutRow: View {
             Text(bout.resultShort).font(.footnote.weight(.semibold)).foregroundStyle(Color.octGold).lineLimit(1)
         } else if let t = bout.scheduledAt {
             Text(TW.short(t)).font(.footnote.monospacedDigit()).foregroundStyle(Color.ink3)
+            BoutStarButton(bout: bout)
         }
     }
 }

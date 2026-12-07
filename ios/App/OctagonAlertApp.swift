@@ -9,6 +9,8 @@ struct OctagonAlertApp: App {
     @StateObject private var news = NewsStore()
     @StateObject private var rankings = RankingsStore()
     @StateObject private var search = SearchStore()
+    @StateObject private var favBouts = FavoriteBoutsStore()
+    @StateObject private var reminderPrefs = ReminderPrefsStore()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
@@ -20,6 +22,10 @@ struct OctagonAlertApp: App {
                 .environmentObject(news)
                 .environmentObject(rankings)
                 .environmentObject(search)
+                .environmentObject(favBouts)
+                .environmentObject(reminderPrefs)
+                .onChange(of: favBouts.list) { _, _ in rescheduleFavorites() }
+                .onChange(of: reminderPrefs.prefs) { _, _ in rescheduleAll() }
                 // 收藏、戰卡（events.json 或年份檔）有變就重排「收藏選手出賽」提醒
                 .onChange(of: favorites.list) { _, _ in rescheduleFavorites() }
                 .onChange(of: store.file?.generatedAt) { _, _ in rescheduleFavorites() }
@@ -55,6 +61,16 @@ struct OctagonAlertApp: App {
     private func rescheduleFavorites() {
         let events = history.upcomingMerged(with: store.file)
         let list = favorites.list
-        Task { await NotificationScheduler.shared.scheduleFavoriteAlerts(events: events, favorites: list) }
+        let bouts = favBouts.list
+        Task {
+            await NotificationScheduler.shared.scheduleFavoriteAlerts(events: events, favorites: list)
+            await NotificationScheduler.shared.scheduleBoutAlerts(events: events, bouts: bouts)
+        }
+    }
+
+    /// 提醒時間改了：下一場賽事提醒也要重排
+    private func rescheduleAll() {
+        rescheduleFavorites()
+        if let ev = store.nextEvent { Task { await NotificationScheduler.shared.scheduleReminders(for: ev) } }
     }
 }

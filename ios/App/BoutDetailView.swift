@@ -36,6 +36,9 @@ struct BoutDetailView: View {
         .background(Color.octBG.ignoresSafeArea())
         .navigationTitle("對戰詳情")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if b.status == "pre" { ToolbarItem(placement: .topBarTrailing) { BoutStarButton(bout: b) } }
+        }
         .task(id: bout.id) { await load() }
     }
 
