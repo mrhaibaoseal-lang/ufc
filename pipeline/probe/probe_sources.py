@@ -168,7 +168,7 @@ def dump_espn_finished():
 
 
 def main():
-    if os.environ.get("PROBE_ESPN_DUMP", "1") == "1":
+    if os.environ.get("PROBE_ESPN_DUMP") == "1":
         dump_espn_finished()
     rows = []
     only = os.environ.get("PROBE_ONLY", "")

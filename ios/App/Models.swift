@@ -4,7 +4,7 @@ struct EventsFile: Codable {
     let schemaVersion: Int
     let generatedAt: Date
     let sources: [String]
-    let events: [FightEvent]
+    var events: [FightEvent]
 }
 
 struct FightEvent: Codable, Identifiable {
@@ -13,11 +13,21 @@ struct FightEvent: Codable, Identifiable {
     let shortName: String?
     let startAt: Date?
     let mainCardAt: Date?
-    let status: String
+    var status: String
     let venue: Venue?
-    let bouts: [Bout]
+    var bouts: [Bout]
 
     var title: String { name ?? shortName ?? "UFC" }
+
+    /// 正在打的那場（ESPN 狀態 in）
+    var liveBout: Bout? { bouts.last { $0.status == "in" } ?? bouts.first { $0.status == "in" } }
+
+    /// 開打前 15 分到主卡後 6 小時之間，或已經有場次在打
+    func isInLiveWindow(_ now: Date = Date()) -> Bool {
+        if status == "in" || bouts.contains(where: { $0.status == "in" }) { return true }
+        guard status != "post", let start = startAt, let main = mainCardAt else { return false }
+        return now >= start.addingTimeInterval(-900) && now <= main.addingTimeInterval(6 * 3600)
+    }
     var mainEvent: Bout? { bouts.first }
 
     /// 依開打時間分組：主卡、副卡、早場
@@ -48,12 +58,49 @@ struct Bout: Codable, Identifiable {
     let rounds: Int?
     let titleFight: Bool?
     let scheduledAt: Date?
-    let status: String
-    let statusText: String?
+    var status: String
+    var statusText: String?
     let red: Fighter
     let blue: Fighter
-    let winner: String?
+    var winner: String?
+    var round: Int?
+    var clock: String?
+    var result: BoutResult?
     let odds: Odds?
+}
+
+struct BoutResult: Codable, Equatable {
+    var method: String?
+    var round: Int?
+    var time: String?
+    var scores: [String]?
+
+    var methodText: String? {
+        switch method {
+        case "KO/TKO": return "KO/TKO"
+        case "Submission": return "降服"
+        case "Decision": return "判定"
+        case "DQ": return "取消資格"
+        case "Draw": return "平手"
+        case "No Contest": return "無效比賽"
+        default: return method
+        }
+    }
+
+    /// 例：「KO/TKO · 第 2 回合 4:58」「判定 · 30-27, 29-28, 29-28」
+    var summary: String {
+        var parts: [String] = []
+        if let m = methodText { parts.append(m) }
+        if method == "Decision", let s = scores, !s.isEmpty {
+            parts.append(s.map { sc in
+                let n = sc.split(separator: "-").compactMap { Int($0) }
+                return n.count == 2 && n[0] < n[1] ? "\(n[1])-\(n[0])" : sc
+            }.joined(separator: ", "))
+        } else if let r = round {
+            parts.append("第 \(r) 回合" + (time.map { " \($0)" } ?? ""))
+        }
+        return parts.joined(separator: " · ")
+    }
 }
 
 struct Fighter: Codable {

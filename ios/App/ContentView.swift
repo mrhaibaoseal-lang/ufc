@@ -59,6 +59,9 @@ struct ContentView: View {
                 Text("資料來源：\(f.sources.joined(separator: "、"))")
                 Text("更新於 \(TW.time(f.generatedAt))（台灣時間）")
             }
+            if let t = store.liveUpdatedAt {
+                Text("戰況即時更新於 \(TW.seconds(t))（比賽進行中每分鐘更新）")
+            }
         }
         .font(.caption)
         .foregroundStyle(.secondary)
@@ -74,6 +77,17 @@ struct CountdownCard: View {
             Text(event.title.uppercased())
                 .font(.octHeavy(28))
                 .foregroundStyle(.white)
+            if let live = event.liveBout {
+                HStack(spacing: 6) {
+                    Text("● LIVE").font(.caption.bold()).foregroundStyle(.white)
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(Color.octRed).clipShape(Capsule())
+                    Text("\(live.red.name) vs \(live.blue.name)").font(.subheadline.bold()).lineLimit(1)
+                    if let r = live.round { Text("第 \(r) 回合").font(.subheadline).foregroundStyle(.secondary) }
+                }
+            } else if event.status == "post" {
+                Text("賽事已結束").font(.subheadline.bold()).foregroundStyle(Color.octGold)
+            }
             if !(event.venue?.text ?? "").isEmpty {
                 Text(event.venue!.text).font(.subheadline).foregroundStyle(.secondary)
             }
@@ -136,8 +150,12 @@ struct BoutRow: View {
                 Text([bout.weightClass, bout.rounds.map { "\($0) 回合" }].compactMap { $0 }.joined(separator: " · "))
                     .font(.caption).foregroundStyle(.secondary)
                 Spacer()
-                if bout.status != "pre", let t = bout.statusText {
-                    Text(t).font(.caption).foregroundStyle(.secondary)
+                if bout.status == "in" {
+                    Text("LIVE" + (bout.round.map { " · 第 \($0) 回合" } ?? ""))
+                        .font(.caption.bold()).foregroundStyle(Color.octRed)
+                } else if bout.status == "post" {
+                    Text(bout.result?.summary.isEmpty == false ? bout.result!.summary : (bout.statusText ?? "已結束"))
+                        .font(.caption).foregroundStyle(Color.octGold)
                 }
             }
             HStack {
@@ -164,6 +182,7 @@ struct BoutRow: View {
         }
         .padding(12)
         .background(Color.octCard)
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.octRed, lineWidth: bout.status == "in" ? 2 : 0))
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 

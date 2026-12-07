@@ -67,6 +67,37 @@ def fighter(c):
     }
 
 
+METHODS = [("decision", "Decision"), ("kotko", "KO/TKO"), ("ko", "KO/TKO"), ("tko", "KO/TKO"),
+           ("submission", "Submission"), ("dq", "DQ"), ("disqualif", "DQ"), ("draw", "Draw"),
+           ("no contest", "No Contest")]
+
+
+def result(comp, comps):
+    """Method/round/time and judges' scores for a finished bout."""
+    st = comp.get("status") or {}
+    if ((st.get("type") or {}).get("state")) != "post":
+        return None
+    method = None
+    for d in comp.get("details") or []:
+        text = ((d.get("type") or {}).get("text") or "").lower()
+        if text.startswith("unofficial winner") or text.startswith("official winner") or "draw" in text:
+            for key, label in METHODS:
+                if key in text:
+                    method = label
+                    break
+            if method:
+                break
+    scores = []
+    try:
+        a = comps[0]["linescores"][0]["linescores"]
+        b = comps[1]["linescores"][0]["linescores"]
+        scores = [f"{int(x['value'])}-{int(y['value'])}" for x, y in zip(a, b)]
+    except (KeyError, IndexError, TypeError, ValueError):
+        pass
+    return {"method": method, "round": st.get("period"), "time": st.get("displayClock"),
+            "scores": scores or None}
+
+
 def bout(comp):
     comps = sorted(comp.get("competitors") or [], key=lambda c: c.get("order", 9))
     red = fighter(comps[0]) if comps else fighter({})
@@ -88,6 +119,9 @@ def bout(comp):
         "red": red,
         "blue": blue,
         "winner": winner,
+        "round": (comp.get("status") or {}).get("period"),
+        "clock": (comp.get("status") or {}).get("displayClock"),
+        "result": result(comp, comps),
         "odds": None,
     }
 
