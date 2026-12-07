@@ -217,6 +217,12 @@ final class PicksStore: ObservableObject {
         save()
     }
 
+    /// 匯入備份用：整批換掉並存檔
+    func replaceAll(_ next: [String: Pick]) {
+        picks = next
+        save()
+    }
+
     func remove(_ boutId: String) {
         guard let p = picks[boutId], p.outcome == .pending else { return }
         picks[boutId] = nil
@@ -575,6 +581,13 @@ struct PicksHistoryView: View {
             }
             .listRowBackground(Color.octCard)
 
+            Section {
+                NavigationLink { PicksRecapView() } label: {
+                    Label("每週與年度回顧", systemImage: "chart.bar.doc.horizontal").foregroundStyle(Color.octGold)
+                }
+            } footer: { Text("命中率、最佳一週、冷門神預測，可以分享。") }
+            .listRowBackground(Color.octCard)
+
             BadgeWallSection()
 
             if !s.divisions.isEmpty {
@@ -625,6 +638,8 @@ struct PicksHistoryView: View {
                     }
                 }
             }
+
+            PicksBackupSection()
 
             Section {
                 rule("猜中勝方", "+\(PickScoring.winner)")
@@ -731,7 +746,7 @@ struct PicksGrading: ViewModifier {
             .onChange(of: store.file?.generatedAt) { _, _ in grade() }
             .onChange(of: store.liveUpdatedAt) { _, _ in grade() }
             .onChange(of: yearSignature) { _, _ in grade() }
-            .onChange(of: picks.picks.count) { _, _ in reschedule() }
+            .onChange(of: picks.picks.count) { _, _ in grade() }   // 匯入備份後也要結算（grade 會順便重排提醒）
             .onChange(of: picks.remind) { _, _ in reschedule() }
             .task {
                 // 跨年的預測要載入那一年的年份檔才結算得到
