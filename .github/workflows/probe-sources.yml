@@ -27,6 +27,8 @@ jobs:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           PROBE_ONLY: ${{ github.event.inputs.only }}
         run: python pipeline/probe/probe_sources.py
+      - name: Probe athlete endpoints
+        run: python pipeline/probe/probe_athlete.py
       - uses: actions/upload-artifact@v4
         if: hashFiles('probe-results.md') != ''
         with:
