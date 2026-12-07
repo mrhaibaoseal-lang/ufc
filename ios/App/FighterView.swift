@@ -28,6 +28,7 @@ struct FighterView: View {
                 Picker("", selection: $tab) {
                     Text("概覽").tag(0)
                     Text("戰史").tag(1)
+                    Text("圖表").tag(2)
                 }
                 .pickerStyle(.segmented)
                 .padding(.vertical, 4)
@@ -38,8 +39,10 @@ struct FighterView: View {
                         nextFight(p)
                         relatedNews
                         details
-                    } else {
+                    } else if tab == 1 {
                         fightHistory(p)
+                    } else {
+                        FighterChartsView(profile: p, loadingAll: loadingMore) { Task { await loadAll() } }
                     }
                 } else if loading {
                     ProgressView("載入選手資料…").frame(maxWidth: .infinity).padding(.top, 40)
@@ -348,6 +351,22 @@ struct FighterView: View {
             favorites.refresh(from: p.bio.fighter)
         } catch {
             errorText = profile == nil ? "連不上 ESPN 選手資料，請確認網路後重試" : "離線中，顯示上次的資料"
+        }
+    }
+
+    /// 圖表要完整戰史：一直載入更多直到載完（沒進展就停，避免卡在抓不到的場次）
+    private func loadAll() async {
+        guard !loadingMore else { return }
+        loadingMore = true
+        defer { loadingMore = false }
+        var guardCount = 0
+        while let p = profile, p.hasMore, guardCount < 40 {
+            let before = p.fights.count
+            let more = await AthleteService.loadMore(p)
+            profile = more
+            AthleteService.save(more)
+            guardCount += 1
+            if more.fights.count == before { break }
         }
     }
 
