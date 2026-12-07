@@ -136,8 +136,7 @@ struct NewsView: View {
                         .font(.caption).foregroundStyle(.secondary).listRowBackground(Color.clear)
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(Color.octBG.ignoresSafeArea())
+            .octScreen()
             .navigationTitle("新聞")
             .refreshable { await news.refresh(force: true) }
             .task { await news.refresh() }

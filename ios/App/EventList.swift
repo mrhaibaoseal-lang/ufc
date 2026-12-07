@@ -109,9 +109,8 @@ struct EventListView: View {
                     Text(err).font(.caption).foregroundStyle(Color.octRed).listRowBackground(Color.clear)
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(Color.octBG.ignoresSafeArea())
-            .navigationTitle("賽事")
+            .octScreen()
+            .navigationTitle("賽程")
             .navigationDestination(for: FightEvent.self) { EventDetailView(event: $0) }
             .navigationDestination(for: Fighter.self) { FighterView(fighter: $0) }
             .toolbar {

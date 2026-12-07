@@ -120,7 +120,7 @@ struct RankingsView: View {
                 }
                 .padding()
             }
-            .background(Color.octBG.ignoresSafeArea())
+            .octScreen()
             .navigationTitle("排名")
             .navigationDestination(for: Fighter.self) { FighterView(fighter: $0) }
             .refreshable { await rankings.refresh(force: true) }

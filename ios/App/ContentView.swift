@@ -1,30 +1,28 @@
 import SwiftUI
 
+enum AppTab: Hashable { case focus, schedule, news, rankings, me }
+
 struct ContentView: View {
     @EnvironmentObject var favorites: FavoritesStore
+    @EnvironmentObject var search: SearchStore
+    @State private var tab: AppTab = .focus
 
     var body: some View {
-        TabView {
-            EventHomeView()
-                .tabItem { Label("下一場", systemImage: "flame.fill") }
-            EventListView()
-                .tabItem { Label("賽事", systemImage: "calendar") }
-            NewsView()
-                .tabItem { Label("新聞", systemImage: "newspaper.fill") }
-            RankingsView()
-                .tabItem { Label("排名", systemImage: "list.number") }
-            FavoritesView()
-                .tabItem { Label("收藏", systemImage: "star.fill") }
-                .badge(favorites.list.count)
+        TabView(selection: $tab) {
+            Tab("焦點", systemImage: "flame.fill", value: AppTab.focus) { EventHomeView() }
+            Tab("賽程", systemImage: "calendar", value: AppTab.schedule) { EventListView() }
+            Tab("新聞", systemImage: "newspaper.fill", value: AppTab.news) { NewsView() }
+            Tab("排名", systemImage: "trophy.fill", value: AppTab.rankings) { RankingsView() }
+            Tab("我的", systemImage: "person.crop.circle.fill", value: AppTab.me) { MeView() }
         }
-        .tint(Color.octRed)
+        .tabBarMinimizeBehavior(.onScrollDown)
+        .tint(.white)
+        .sheet(isPresented: $search.presented) { SearchView() }
     }
 }
 
 struct EventHomeView: View {
     @EnvironmentObject var store: EventStore
-    @EnvironmentObject var history: HistoryStore
-    @State private var notifyText: String?
 
     var body: some View {
         NavigationStack {
@@ -50,33 +48,10 @@ struct EventHomeView: View {
                 }
                 .padding()
             }
-            .background(Color.octBG.ignoresSafeArea())
+            .octScreen()
             .refreshable { await store.refresh() }
-            .navigationTitle("下一場賽事")
+            .navigationTitle("焦點")
             .navigationDestination(for: Fighter.self) { FighterView(fighter: $0) }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        Task {
-                            let ok = await NotificationScheduler.shared.requestPermission()
-                            if ok {
-                                await NotificationScheduler.shared.scheduleTest()
-                                if let ev = store.nextEvent {
-                                    await NotificationScheduler.shared.scheduleReminders(for: ev)
-                                }
-                                await NotificationScheduler.shared.scheduleFavoriteAlerts(events: history.upcomingMerged(with: store.file), favorites: FavoritesStore.saved())
-                                let n = await NotificationScheduler.shared.pendingCount()
-                                notifyText = "10 秒後會收到測試通知，目前已排 \(n) 則提醒"
-                            } else {
-                                notifyText = "通知權限沒開，請到「設定 > 通知」開啟"
-                            }
-                        }
-                    } label: { Image(systemName: "bell.badge") }
-                }
-            }
-            .alert(notifyText ?? "", isPresented: Binding(get: { notifyText != nil }, set: { if !$0 { notifyText = nil } })) {
-                Button("好") {}
-            }
         }
     }
 
