@@ -5,6 +5,7 @@ enum AppTab: Hashable { case focus, schedule, news, rankings, me }
 struct ContentView: View {
     @EnvironmentObject var favorites: FavoritesStore
     @EnvironmentObject var search: SearchStore
+    @EnvironmentObject var picks: PicksStore
     @State private var tab: AppTab = .focus
 
     var body: some View {
@@ -14,6 +15,7 @@ struct ContentView: View {
             Tab("新聞", systemImage: "newspaper.fill", value: AppTab.news) { NewsView().liveBar() }
             Tab("排名", systemImage: "trophy.fill", value: AppTab.rankings) { RankingsView().liveBar() }
             Tab("我的", systemImage: "person.crop.circle.fill", value: AppTab.me) { MeView().liveBar() }
+                .badge(picks.newlyGraded)
         }
         .tabBarMinimizeBehavior(.onScrollDown)
         .tint(.white)

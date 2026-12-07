@@ -445,6 +445,7 @@ struct BoutCardSection: View {
         let segs = event.segments
         if !segs.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
+                PredictEntry(event: event)
                 if segs.count > 1 {
                     Picker("卡別", selection: Binding(get: { current }, set: { selected = $0 })) {
                         ForEach(segs, id: \.key) { seg in
@@ -478,6 +479,7 @@ struct BoutRow: View {
                 if bout.titleFight == true { StatusPill(text: "冠軍戰", kind: .title) }
                 Text(bout.metaText).font(.footnote).foregroundStyle(Color.ink3).lineLimit(1)
                 Spacer(minLength: 4)
+                PickBadge(bout: bout)
                 trailing
             }
             BoutNames(bout: bout, avatar: 36)
@@ -609,5 +611,7 @@ extension View {
             .navigationDestination(for: Bout.self) { BoutDetailView(bout: $0) }
             .navigationDestination(for: FightEvent.self) { EventDetailView(event: $0) }
             .navigationDestination(for: SearchIndex.EventEntry.self) { EventLoaderView(entry: $0) }
+            .navigationDestination(for: PredictCardRoute.self) { PredictCardView(event: $0.event) }
+            .navigationDestination(for: PicksRoute.self) { _ in PicksHistoryView() }
     }
 }

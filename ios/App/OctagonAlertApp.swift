@@ -11,11 +11,13 @@ struct OctagonAlertApp: App {
     @StateObject private var search = SearchStore()
     @StateObject private var favBouts = FavoriteBoutsStore()
     @StateObject private var reminderPrefs = ReminderPrefsStore()
+    @StateObject private var picks = PicksStore()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .modifier(PicksGrading())   // 要放在 environmentObject 之前才讀得到
                 .environmentObject(store)
                 .environmentObject(favorites)
                 .environmentObject(history)
@@ -24,6 +26,7 @@ struct OctagonAlertApp: App {
                 .environmentObject(search)
                 .environmentObject(favBouts)
                 .environmentObject(reminderPrefs)
+                .environmentObject(picks)
                 .onChange(of: favBouts.list) { _, _ in rescheduleFavorites() }
                 .onChange(of: reminderPrefs.prefs) { _, _ in rescheduleAll() }
                 // 收藏、戰卡（events.json 或年份檔）有變就重排「收藏選手出賽」提醒

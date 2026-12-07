@@ -63,4 +63,4 @@ jobs:
         with:
           ipa: OctagonAlert.ipa
           icon: ios/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png
-          description: UFC 賽事提醒：戰卡、台灣時間、賠率、開打通知、加入行事曆、新聞與排名、搜尋選手與賽事，一鍵到 Twitch 看緯來。
+          description: UFC 賽事提醒：戰卡、台灣時間、賠率、開打通知、籠邊預言家猜勝負、加入行事曆、新聞與排名、搜尋選手與賽事，一鍵到 Twitch 看緯來。

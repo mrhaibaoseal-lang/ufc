@@ -4,7 +4,7 @@
 介面改版規劃：https://claude.ai/artifact/UzwALfwmfCMotsJb17d2DU
 v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/artifact/Vh4gGZjR4DkFPMNvmV7EFF
 
-## 目前進度（最新 v0.10.0）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
+## 目前進度（最新 v0.11.0）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
 
 | 項目 | 位置 | 說明 |
 | --- | --- | --- |
@@ -108,9 +108,19 @@ v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/art
 - 「我的」新增「收藏單場」與「提醒時間」區；改設定自動重排（`OctagonAlertApp.rescheduleAll`）。
 - 行事曆 v0.7.0 已做過。Widget 加收藏選手沒做：小工具不靠 App Group，要先改共用儲存，之後再開。
 
+### v0.11.0 籠邊預言家（猜勝負）【已實作，PR 待合併】
+
+- 全部在 `App/Picks.swift`，存 UserDefaults `picks.v1`（以 boutId 為 key），不需要帳號。
+- 計分 `PickScoring`：猜中勝方 +10；押冷門加 美式賠率/10（+250 → +25，最多 +30，賠率是最後一次選擇時的快照）；勝法（KO/TKO、降服、判定）也中 +5；KO／降服再猜中回合 +5。平手、無效比賽不計；賽事已過 3 天戰卡裡找不到該場（取消、換人）作廢。
+- 開打前（status pre 且 scheduledAt 未到）都能改，之後鎖定。
+- 入口：戰卡分段上方 `PredictEntry`（已預測 X/Y 場）→ `PredictCardView` 整張戰卡快速押；對戰詳情 `PredictCard` 加碼勝法／回合；戰卡列 `PickBadge`（紅／藍、結算後 +分或 ✗）。
+- 結算：`OctagonAlertApp.gradePicks()` 在 events.json 更新、即時戰況更新、年份檔載入時跑；跨年的待結算預測會先載入該年份檔。新結算場數在「我的」分頁顯示 badge。
+- 「我的」最上方「籠邊預言家」：積分、命中率、目前／最佳連勝，點進 `PicksHistoryView`（依賽事分組、計分方式說明）。
+- 本地通知（id `pick-`，`NotificationScheduler.schedulePickAlerts`）：最近 3 場賽事早場前 2 小時提醒下注（寫已預測幾場），有預測的賽事主卡後 5 小時提醒回來結算；「我的」可關（UserDefaults `picks.remind`）。
+
 ### 其他待辦
 
-- 猜勝負遊戲「籠邊預言家」（P2）：版面已定，下注放對戰詳情（BoutDetailView），戰績放「我的」。
+- 猜勝負延伸：分享戰績圖卡、各量級命中率、跟賠率熱門比較（「莊家命中率」）。
 - 「我的」設定：戰卡顯示賠率開關（規劃裡有，還沒做；提醒時間已在 v0.10.0 做）。
 - P1 其餘：Widget 加收藏選手（需 App Group）。
 - 排名延伸：選手頁／收藏頁顯示名次、收藏選手名次變動提示（rankings.json 已有 move 欄位）。
