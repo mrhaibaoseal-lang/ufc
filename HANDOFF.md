@@ -2,6 +2,7 @@
 
 規劃文件：https://claude.ai/artifact/LzKpHASYyBoLS2B2BxmbWr
 介面改版規劃：https://claude.ai/artifact/UzwALfwmfCMotsJb17d2DU
+v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/artifact/Vh4gGZjR4DkFPMNvmV7EFF
 
 ## 目前進度：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
 
@@ -85,6 +86,18 @@
 - 小工具、動態島：換成新配色（紅藍方用柔和色、倒數用壓縮粗體白字）。
 
 ## 下一步
+
+### v0.9 改版（2026-12-07 使用者已確認，轉播選方案 A）
+
+使用者說的「海豹」＝「海報」。計畫頁見上方連結，分三步：
+
+- v0.9.0 焦點（`FocusView.swift`、`Videoland.swift`）：
+  - `EventHeroCard`：海報不再當模糊 35% 底色，改成卡片頂端 16:9 清楚橫幅（thumbUrl 優先），下緣約 45% 漸層融進卡片，賽事名壓在圖底；點橫幅開 `PosterViewer`；刪掉右上 `photo` 按鈕。沒海報時用主賽兩位頭像左右對切＋紅藍漸層。
+  - 轉播方案 A：賽前／賽後把 `WatchBar` 換成 YouTube 側欄式一列（左 16:9 小縮圖約 116pt：紫色緯來底＋「尚未開播」＋倒數，賽後「回放」；右標題、緯來體育 · Twitch、開播時間；⋯ 選單放「改用緯來電視網 App」）。小縮圖不用海報，避免跟橫幅重複。比賽時段維持現行 16:9 大 `WatchCard` 排第一。
+- v0.9.1 賽程（`EventList.swift` 的 `EventRow`、`RemoteImage.swift`）：每列右側主賽紅藍兩位重疊圓頭像 34pt（收藏金框），倒數膠囊在最右；賽後勝方金框在前、敗方灰階；戰卡未公布顯示「?」；「即將到來」置頂下一場海報精選卡。`Headshot` 缺圖改縮寫＋紅藍深色漸層底＋右下國旗徽章（`flagUrl` 已在資料裡）；`BoutRow` 頭像也加國旗。可選：收藏選手出賽時頭像換成收藏選手。
+- v0.9.2 快取：記憶體依顯示尺寸 ImageIO 縮圖；404 失敗清單存磁碟 7 天；賽程載入後預抓前 20 場頭像；圖片快取上限約 150 MB；pipeline 在 Actions 上 HEAD 檢查頭像寫 data 分支 `headshots.json`（只查新選手），App 對沒照片的人不發請求。雲端 Claude 環境連不到 espncdn，缺圖率要在 Actions 上量。
+
+### 其他待辦
 
 - 猜勝負遊戲「籠邊預言家」（P2）：版面已定，下注放對戰詳情（BoutDetailView），戰績放「我的」。
 - 「我的」設定：可自訂提醒時間、戰卡顯示賠率開關（規劃裡有，還沒做）。
