@@ -772,7 +772,7 @@ struct PicksShareCard: View {
                 Image(systemName: "wand.and.stars").foregroundStyle(Color.octGold)
                 Text("預言家").font(.octHeavy(22)).foregroundStyle(.white)
                 Spacer()
-                Text("Octagon Alert").font(.caption.bold()).foregroundStyle(Color.ink3)
+                Text("UFC FightCard").font(.caption.bold()).foregroundStyle(Color.ink3)
             }
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text("\(stats.points)").font(.octHeavy(64).monospacedDigit()).foregroundStyle(Color.octGold)

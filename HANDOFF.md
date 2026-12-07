@@ -11,7 +11,7 @@ v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/art
 | 資料管線 | `pipeline/build_events.py`、`.github/workflows/data.yml` | ESPN scoreboard 抓下一場戰卡，The Odds API（secret `ODDS_API_KEY`）補 moneyline，輸出 `events.json` 推到 `data` 分支 |
 | 資料網址 | `https://raw.githubusercontent.com/mrhaibaoseal-lang/ufc/data/events.json` | App 讀這個；GitHub Pages 尚未開（要的話在 repo 設定 → Pages 選 `data` 分支，再改 App 網址） |
 | 排程 | `data.yml` | 平常每 6 小時；比賽日（UTC 週六 22 點～週日 8 點）每 30 分。排程只在 main 上跑 |
-| iOS App | `ios/`（XcodeGen `project.yml`） | SwiftUI、iOS 26+（v0.8 起），名稱暫定 Octagon Alert，Bundle ID `app.calcite3909.scorpio3556` |
+| iOS App | `ios/`（XcodeGen `project.yml`） | SwiftUI、iOS 26+（v0.8 起），名稱 UFC FightCard（2026-12-07 定案；內部 target/PRODUCT_NAME 仍為 OctagonAlert，Bundle ID 不動），Bundle ID `app.calcite3909.scorpio3556` |
 | 打包發佈 | `.github/workflows/ios.yml` | `macos-26` runner（Xcode 26.x） 打未簽名 IPA → `mrhaibaoseal-lang/feather-source@main` 發 Release；CFBundleVersion = run_number |
 | 來源探測 | `pipeline/probe/`、`probe-sources.yml` | 上一階段的來源實測工具 |
 
@@ -177,3 +177,4 @@ v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/art
 
 ### v0.17.2 預言家改名【PR 待合併】
 - 全 App「籠邊預言家」一律改稱「預言家」（介面、通知、徽章、分享圖卡、文件）。無邏輯變更。
+- App 顯示名稱改為「UFC FightCard」（CFBundleDisplayName、通知文案）；Bundle ID、PRODUCT_NAME 不動，避免 Feather 視為新 App。

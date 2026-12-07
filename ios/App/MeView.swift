@@ -224,7 +224,7 @@ struct MeView: View {
     private func enableNotifications(test: Bool) async {
         let ok = await NotificationScheduler.shared.requestPermission()
         guard ok else {
-            notifyText = "通知權限沒開，請到「設定 > 通知 > Octagon Alert」開啟"
+            notifyText = "通知權限沒開，請到「設定 > 通知 > UFC FightCard」開啟"
             return
         }
         if test { await NotificationScheduler.shared.scheduleTest() }

@@ -211,7 +211,7 @@ final class NotificationScheduler: @unchecked Sendable {
     }
 
     func scheduleTest(after seconds: TimeInterval = 10) async {
-        await add(id: "test-\(UUID().uuidString)", title: "Octagon Alert", body: "測試通知：提醒功能正常 🥊",
+        await add(id: "test-\(UUID().uuidString)", title: "UFC FightCard", body: "測試通知：提醒功能正常 🥊",
                   at: Date().addingTimeInterval(seconds))
     }
 
