@@ -22,6 +22,7 @@ on:
       - "pipeline/build_news.py"
       - "pipeline/build_rankings.py"
       - "pipeline/build_search.py"
+      - "pipeline/build_headshots.py"
       - ".github/workflows/data.yml"
 
 permissions:
@@ -34,7 +35,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -78,6 +79,11 @@ jobs:
       - name: Build search.json
         if: ${{ !cancelled() }}
         run: python pipeline/build_search.py out | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # 頭像索引：HEAD 檢查 ESPN 頭像，記下沒照片的選手，App 對他們不再發請求，並量測缺圖率
+      - name: Build headshots.json
+        if: ${{ !cancelled() }}
+        run: python pipeline/build_headshots.py out | tee -a "$GITHUB_STEP_SUMMARY"
 
       # 緯來 Twitch 是否直播中＋最新影片（回放）。金鑰只在這裡用，不進 App。
       - name: Build twitch.json

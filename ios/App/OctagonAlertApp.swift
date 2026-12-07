@@ -26,6 +26,12 @@ struct OctagonAlertApp: App {
                 .onChange(of: history.upcoming.map { "\($0.id)\($0.startAt?.timeIntervalSince1970 ?? 0)" }) { _, _ in rescheduleFavorites() }
                 .task { await history.load(HistoryStore.thisYear); await history.load(HistoryStore.thisYear + 1) }
                 .task { await search.refresh() }
+                .task {
+                    // 頭像索引（沒照片的人不發請求），再預抓賽程前 20 場主賽頭像
+                    await HeadshotIndex.shared.refresh()
+                    try? await Task.sleep(nanoseconds: 1_500_000_000)
+                    await prefetchHeadshots()
+                }
                 .preferredColorScheme(.dark)
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
@@ -36,6 +42,14 @@ struct OctagonAlertApp: App {
                 store.stopLiveLoop()
             }
         }
+    }
+
+    private func prefetchHeadshots() async {
+        let urls = history.upcomingMerged(with: store.file).prefix(20).flatMap { ev -> [URL] in
+            guard let m = ev.bouts.min(by: { $0.order < $1.order }) else { return [] }
+            return [m.red, m.blue].compactMap { $0.headshotUrl.flatMap(URL.init(string:)) }
+        }
+        await ImageCache.shared.prefetch(urls)
     }
 
     private func rescheduleFavorites() {
