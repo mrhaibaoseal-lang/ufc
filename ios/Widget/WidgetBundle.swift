@@ -5,6 +5,7 @@ import WidgetKit
 struct OctagonWidgets: WidgetBundle {
     var body: some Widget {
         NextEventWidget()
+        FavoriteFightersWidget()
         FightLiveActivity()
     }
 }

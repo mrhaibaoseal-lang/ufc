@@ -2,6 +2,7 @@ import SwiftUI
 
 /// 對戰詳情：兩位選手、勝率與賠率、身體數據比較、近 5 場。點頭像進選手頁。
 struct BoutDetailView: View {
+    @AppStorage("showOdds") private var showOdds = true
     let bout: Bout
     @EnvironmentObject var store: EventStore
     @EnvironmentObject var history: HistoryStore
@@ -64,7 +65,7 @@ struct BoutDetailView: View {
                 corner(b.blue, color: .cornerBlue, won: b.winner == "blue", lost: b.winner == "red")
             }
             status(b)
-            if let o = b.odds {
+            if showOdds, let o = b.odds {
                 VStack(spacing: 4) {
                     WinProbabilityBar(odds: o)
                     Text("去抽水勝率 · 賠率 \(american(o.red)) / \(american(o.blue))" + (o.books.map { " · \($0) 家平均" } ?? ""))
