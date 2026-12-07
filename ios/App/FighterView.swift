@@ -7,6 +7,9 @@ struct FighterView: View {
     @EnvironmentObject var favorites: FavoritesStore
     @EnvironmentObject var history: HistoryStore
     @EnvironmentObject var rankings: RankingsStore
+    @EnvironmentObject var news: NewsStore
+    @AppStorage("news.chinese") private var chineseNews = true
+    @State private var readingNews: NewsItem?
     @State private var profile: FighterProfile?
     @State private var loading = false
     @State private var loadingMore = false
@@ -31,6 +34,7 @@ struct FighterView: View {
                         statsGrid(p)
                         form(p)
                         nextFight(p)
+                        relatedNews
                         details
                     } else {
                         fightHistory(p)
@@ -64,6 +68,10 @@ struct FighterView: View {
             }
         }
         .task(id: fighter.id) { await load() }
+        .task { await news.refresh() }
+        .sheet(item: $readingNews) { item in
+            if let u = URL(string: item.url) { SafariView(url: u).ignoresSafeArea() }
+        }
         .refreshable { await load(force: true) }
     }
 
@@ -193,6 +201,33 @@ struct FighterView: View {
                     if let e = u.eventName { Text(e).font(.headline) }
                     if let o = u.opponentName { Text("vs \(o)").font(.subheadline) }
                     if let d = u.date { Text(TW.time(d)).font(.footnote).foregroundStyle(Color.ink2) }
+                }
+                .octCard(radius: Space.rowRadius, padding: 12)
+            }
+            .padding(.top, 8)
+        }
+    }
+
+    /// 相關新聞：標題或摘要提到這位選手（全名，或 4 字以上的姓），最多 5 則
+    private var relatedItems: [NewsItem] {
+        let name = bio?.name ?? fighter.name
+        guard !name.isEmpty else { return [] }
+        return (news.file?.items ?? []).filter { NameMatch.mentions($0.title + " " + ($0.summary ?? ""), name: name) }
+    }
+
+    @ViewBuilder private var relatedNews: some View {
+        let items = relatedItems
+        if !items.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                SectionHeader(title: "相關新聞", trailing: "最近 7 天")
+                VStack(spacing: 0) {
+                    ForEach(Array(items.prefix(5).enumerated()), id: \.element.id) { i, item in
+                        Button { readingNews = item } label: {
+                            NewsRow(item: item, zh: chineseNews ? news.zh[item.id] : nil, fans: [])
+                        }
+                        .buttonStyle(.plain)
+                        if i < min(items.count, 5) - 1 { Divider().overlay(Color.hairline) }
+                    }
                 }
                 .octCard(radius: Space.rowRadius, padding: 12)
             }

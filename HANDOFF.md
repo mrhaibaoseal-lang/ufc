@@ -4,7 +4,7 @@
 介面改版規劃：https://claude.ai/artifact/UzwALfwmfCMotsJb17d2DU
 v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/artifact/Vh4gGZjR4DkFPMNvmV7EFF
 
-## 目前進度（最新 v0.12.0）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
+## 目前進度（最新 v0.13.0）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
 
 | 項目 | 位置 | 說明 |
 | --- | --- | --- |
@@ -124,8 +124,11 @@ v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/art
 - 追蹤選手小工具（`Widget/FavoriteFightersWidget.swift`，小／中尺寸）：**不用 App Group**。Feather 重簽會改 bundle id／entitlements，App Group 很可能失效，所以小工具不讀 App 的收藏，改成 AppIntent 設定：長按小工具 → 編輯小工具 → 搜尋挑最多 3 位選手（名單來自 `search.json`）。賽程自己抓 `events.json`＋`years/今年.json`＋`years/明年.json`，找選手最近一場未打完的比賽，顯示對手、賽事、台灣時間與倒數；大頭照小工具自己下載縮圖，缺圖用縮寫。1 小時刷新，6 小時內有比賽 15 分鐘。
 - 取捨：收藏清單不會自動同步到小工具，要在小工具上自己挑（App Group 在你的簽名環境若能用，之後可再加「同步收藏」）。
 
+### v0.13.0 選手頁相關新聞【已實作，PR 待合併；雲端沒有 swiftc，請看 Actions 結果】
+
+- `FighterView` 概覽在「下一場」後新增「相關新聞」：從 `NewsStore`（news.json，7 天）用 `NameMatch.mentions` 比對標題＋摘要，最多 5 則，用 `NewsRow`，點開 App 內 Safari；中文標題用新聞頁已翻好的（跟新聞頁「中／EN」開關同步，沒翻過顯示原文）。進頁時順便 `news.refresh()`。
+
 ### 其他待辦
 
 - 猜勝負延伸：分享戰績圖卡、各量級命中率、跟賠率熱門比較（「莊家命中率」）。
 - 排名延伸：選手頁／收藏頁顯示名次、收藏選手名次變動提示（rankings.json 已有 move 欄位）。
-- 新聞延伸：選手頁「相關新聞」（NameMatch 可直接用）。
