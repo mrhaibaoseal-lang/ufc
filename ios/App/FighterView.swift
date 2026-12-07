@@ -5,6 +5,7 @@ struct FighterView: View {
     let fighter: Fighter
     @EnvironmentObject var store: EventStore
     @EnvironmentObject var favorites: FavoritesStore
+    @EnvironmentObject var history: HistoryStore
     @State private var profile: FighterProfile?
     @State private var loading = false
     @State private var loadingMore = false
@@ -124,7 +125,7 @@ struct FighterView: View {
 
     /// 下一場：先找已公布的戰卡（有台灣時間、卡別），沒有就用 ESPN 戰史裡未打的那場
     @ViewBuilder private func nextFight(_ p: FighterProfile) -> some View {
-        if let fb = store.file?.upcomingBout(for: fighter.id) {
+        if let fb = history.upcomingMerged(with: store.file).upcomingBout(for: fighter.id) {
             section("下一場") {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(fb.event.title).font(.headline)

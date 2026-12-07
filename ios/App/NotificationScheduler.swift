@@ -42,15 +42,15 @@ final class NotificationScheduler {
 
     /// 收藏選手出賽：他所在卡別（主卡／副卡／早場）開打前 15 分鐘提醒，點了開 Twitch 看緯來。
     /// 收藏有變動或戰卡更新時整批重排，換對手、改期、取消收藏都會跟著變。
-    func scheduleFavoriteAlerts(file: EventsFile?, favorites: [FavoriteFighter]) async {
+    func scheduleFavoriteAlerts(events: [FightEvent], favorites: [FavoriteFighter]) async {
         let settings = await center.notificationSettings()
         guard settings.authorizationStatus == .authorized else { return }
         let old = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix("fav-") }
         center.removePendingNotificationRequests(withIdentifiers: old)
-        guard let file, !favorites.isEmpty else { return }
+        guard !favorites.isEmpty else { return }
         let favIDs = Set(favorites.map(\.id))
         var count = 0
-        for ev in file.events where ev.status != "post" {
+        for ev in events where ev.status != "post" {
             for b in ev.bouts where b.status == "pre" {
                 let mine = [b.red, b.blue].filter { favIDs.contains($0.id) }
                 guard !mine.isEmpty, let start = b.scheduledAt ?? ev.startAt else { continue }

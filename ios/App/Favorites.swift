@@ -66,10 +66,10 @@ struct FavoriteBout {
     let opponent: Fighter
 }
 
-extension EventsFile {
+extension Array where Element == FightEvent {
     /// 還沒打完的賽事中，某選手的場次
     func upcomingBout(for fighterId: String) -> FavoriteBout? {
-        for ev in events.sorted(by: { ($0.startAt ?? .distantFuture) < ($1.startAt ?? .distantFuture) }) where ev.status != "post" {
+        for ev in sorted(by: { ($0.startAt ?? .distantFuture) < ($1.startAt ?? .distantFuture) }) where ev.status != "post" {
             for b in ev.bouts where b.status != "post" {
                 if b.red.id == fighterId { return FavoriteBout(event: ev, bout: b, fighter: b.red, opponent: b.blue) }
                 if b.blue.id == fighterId { return FavoriteBout(event: ev, bout: b, fighter: b.blue, opponent: b.red) }
@@ -83,6 +83,7 @@ extension EventsFile {
 struct FavoritesView: View {
     @EnvironmentObject var store: EventStore
     @EnvironmentObject var favorites: FavoritesStore
+    @EnvironmentObject var history: HistoryStore
 
     var body: some View {
         NavigationStack {
@@ -129,7 +130,7 @@ struct FavoritesView: View {
                     if let c = fav.country { Text(c) }
                 }
                 .font(.caption).foregroundStyle(.secondary)
-                if let fb = store.file?.upcomingBout(for: fav.id) {
+                if let fb = history.upcomingMerged(with: store.file).upcomingBout(for: fav.id) {
                     HStack(spacing: 4) {
                         Image(systemName: "bell.fill").foregroundStyle(Color.octGold)
                         Text("vs \(fb.opponent.name)")

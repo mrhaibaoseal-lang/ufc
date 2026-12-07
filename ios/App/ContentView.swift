@@ -6,7 +6,9 @@ struct ContentView: View {
     var body: some View {
         TabView {
             EventHomeView()
-                .tabItem { Label("賽事", systemImage: "flame.fill") }
+                .tabItem { Label("下一場", systemImage: "flame.fill") }
+            EventListView()
+                .tabItem { Label("賽事", systemImage: "calendar") }
             FavoritesView()
                 .tabItem { Label("收藏", systemImage: "star.fill") }
                 .badge(favorites.list.count)
@@ -17,6 +19,7 @@ struct ContentView: View {
 
 struct EventHomeView: View {
     @EnvironmentObject var store: EventStore
+    @EnvironmentObject var history: HistoryStore
     @State private var notifyText: String?
 
     var body: some View {
@@ -54,7 +57,7 @@ struct EventHomeView: View {
                                 if let ev = store.nextEvent {
                                     await NotificationScheduler.shared.scheduleReminders(for: ev)
                                 }
-                                await NotificationScheduler.shared.scheduleFavoriteAlerts(file: store.file, favorites: FavoritesStore.saved())
+                                await NotificationScheduler.shared.scheduleFavoriteAlerts(events: history.upcomingMerged(with: store.file), favorites: FavoritesStore.saved())
                                 let n = await NotificationScheduler.shared.pendingCount()
                                 notifyText = "10 秒後會收到測試通知，目前已排 \(n) 則提醒"
                             } else {
@@ -147,10 +150,12 @@ struct CountdownCard: View {
                 Text(event.venue!.text).font(.subheadline).foregroundStyle(.secondary)
             }
             if let main = event.mainCardAt {
+                if event.status != "post" {
                 TimelineView(.periodic(from: .now, by: 1)) { ctx in
                     Text(countdown(to: main, now: ctx.date))
                         .font(.system(size: 40, weight: .heavy, design: .monospaced))
                         .foregroundStyle(Color.octRed)
+                }
                 }
                 Text("主卡 \(TW.time(main))").font(.headline)
             }
