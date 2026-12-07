@@ -80,7 +80,10 @@ struct CountdownCard: View {
         VStack(spacing: 0) {
             if bannerURL != nil {
                 // 宣傳圖依原比例完整顯示（寬滿版、高度跟著比例），點一下看大圖
-                RemoteImage(url: bannerURL, contentMode: .fit) { EmptyView() }
+                // 載入前先佔一個 16:9 的位置；用 EmptyView 會讓載入工作根本不啟動（0.4.1 的 bug）
+                RemoteImage(url: bannerURL, contentMode: .fit) {
+                    Color.octCard.aspectRatio(16 / 9, contentMode: .fit).overlay(ProgressView())
+                }
                     .frame(maxWidth: .infinity)
                     .overlay(alignment: .bottomTrailing) {
                         Image(systemName: "arrow.up.left.and.arrow.down.right")
