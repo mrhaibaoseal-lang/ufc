@@ -1,16 +1,17 @@
 # 交接文件（UFC 賽事提醒 App）
 
 規劃文件：https://claude.ai/artifact/LzKpHASYyBoLS2B2BxmbWr
+介面改版規劃：https://claude.ai/artifact/UzwALfwmfCMotsJb17d2DU
 
-## 目前進度：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）
+## 目前進度：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
 
 | 項目 | 位置 | 說明 |
 | --- | --- | --- |
 | 資料管線 | `pipeline/build_events.py`、`.github/workflows/data.yml` | ESPN scoreboard 抓下一場戰卡，The Odds API（secret `ODDS_API_KEY`）補 moneyline，輸出 `events.json` 推到 `data` 分支 |
 | 資料網址 | `https://raw.githubusercontent.com/mrhaibaoseal-lang/ufc/data/events.json` | App 讀這個；GitHub Pages 尚未開（要的話在 repo 設定 → Pages 選 `data` 分支，再改 App 網址） |
 | 排程 | `data.yml` | 平常每 6 小時；比賽日（UTC 週六 22 點～週日 8 點）每 30 分。排程只在 main 上跑 |
-| iOS App | `ios/`（XcodeGen `project.yml`） | SwiftUI、iOS 17+，名稱暫定 Octagon Alert，Bundle ID `app.calcite3909.scorpio3556` |
-| 打包發佈 | `.github/workflows/ios.yml` | macOS runner 打未簽名 IPA → `mrhaibaoseal-lang/feather-source@main` 發 Release；CFBundleVersion = run_number |
+| iOS App | `ios/`（XcodeGen `project.yml`） | SwiftUI、iOS 26+（v0.8 起），名稱暫定 Octagon Alert，Bundle ID `app.calcite3909.scorpio3556` |
+| 打包發佈 | `.github/workflows/ios.yml` | `macos-26` runner（Xcode 26.x） 打未簽名 IPA → `mrhaibaoseal-lang/feather-source@main` 發 Release；CFBundleVersion = run_number |
 | 來源探測 | `pipeline/probe/`、`probe-sources.yml` | 上一階段的來源實測工具 |
 
 ## events.json 結構（schemaVersion 1）
@@ -57,7 +58,36 @@
 - 年份資料（`pipeline/build_history.py`，data.yml 每次排程跑）：ESPN `scoreboard?dates=YYYY` 一次回整年全部賽事＋完整戰卡，寫 data 分支 `years/YYYY.json`（跟 events.json 同結構）與 `years/index.json`。去年、今年、明年每次重建；更早的年份寫一次就保留（`FORMAT` 加 1 會全部重建）。舊賽事 ESPN 沒寫方式，有裁判分數就當判定，其他只有回合與時間。
 - 年份檔沒有海報（TheSportsDB 免費金鑰只給最近幾場），列表用主賽兩位選手頭像。
 
+## 加入行事曆、離線快取、新聞、排名（v0.7.0）
+
+- 底部五個分頁：下一場、賽事、新聞、排名、收藏。
+- 加入行事曆（`App/CalendarExport.swift`）：倒數卡上「加入行事曆」選單（只在賽前顯示），可選主卡／副卡／早場／整場，各段時間取該卡別最早一場的 scheduledAt，結束時間 = 下一段開始，主卡抓 3 小時。用系統 `EKEventEditViewController`（iOS 17 起不需要行事曆權限，按「加入」才寫入），時區 Asia/Taipei、開打前 30 分提醒、備註列出對戰與緯來 Twitch 網址。Info.plist 仍放了行事曆用途說明以防萬一。
+- 離線快取（`App/LocalStore.swift`）：events.json、twitch.json、years/*.json、news.json、rankings.json、新聞翻譯都存 Application Support/data（Caches 會被系統清掉）；讀不到就退回舊版 Caches 的檔案。沒網路時首頁／新聞／排名頂端顯示金色「離線中，顯示 X 下載的資料」，倒數照常跑。選手頁快取仍在 Caches/athletes。
+- 新聞（`pipeline/build_news.py` → data 分支 `news.json`；App `App/NewsView.swift`）：MMA Fighting、Sherdog、MMA Mania、Bloody Elbow、MMA News、Cageside Press 六個 RSS／Atom，留 7 天、最多 160 篇，網址與標題相似度（>0.86）去重（重複的記在 alsoIn），拳擊／摔角分類濾掉。來源抓失敗時沿用上次的文章。App：全部／收藏選手篩選（標題＋摘要比對收藏選手全名或 4 字以上的姓）、左上選來源、點開用 App 內 Safari 看原文。
+- 新聞中文：GitHub Models 已在 2026/7/30 停用，所以改用 iPhone 內建翻譯（Translation 框架，iOS 18 起，免費；第一次會跳下載語言）。翻過的存 `news-zh.json` 不重翻；右上「中／EN」切換。iOS 17 顯示原文。
+- 排名（`pipeline/build_rankings.py` → `rankings.json`；App `App/RankingsView.swift`）：ESPN 排名端點多年沒更新（冠軍還是 Ngannou），改用英文維基「UFC rankings」wikitext。2026/6 起官方是 Meta 數學模型排名（各量級，沒有 P4P）；P4P 取維基上媒體評審版本。每人有名次、國旗 emoji、戰績、名次變動、連勝、衛冕、上一場、下一場。ESPN 選手 id 用最近 5 年年份檔＋events.json 的姓名對（實測 205 人對到 201），有 id 的可點進選手頁。維基解析出少於 8 個量級就保留舊檔。
+- data.yml 新增 Build news.json、Build rankings.json 兩步，跟原本排程一起跑。
+
+## 介面改版（v0.8.0～0.8.3）
+
+使用者決定：五分頁（焦點、賽程、新聞、排名、我的，收藏併入我的）、最低 iOS 26、賠率只在對戰詳情（戰卡只留勝率條）、主卡／副卡／早場用切換、選手名維持英文、固定深色、新增搜尋（選手＋賽事）。
+
+- 設計系統：`Shared/Theme.swift`（背景 #0B0B0D、卡片 #16161A／#202026、品牌紅 #E10600 只給直播與主要按鈕、紅方 #FF5A5F、藍方 #4C8DFF、金 #D4AF37 給冠軍／收藏／勝方、勝場綠；文字 ink2 64%、ink3 42%；`Space` 間距與圓角）。量級中文 `WeightClassName.zh`（Models.swift）。
+- 共用元件 `App/Components.swift`：StatusPill、LiveDot、SectionHeader、WinProbabilityBar、`.octCard()`、`.octScreen()`（深色底＋右上搜尋鈕）、PillButtonStyle。
+- 分頁殼 `App/ContentView.swift`：iOS 26 `Tab` API、`.tabBarMinimizeBehavior(.onScrollDown)`；每個分頁 `.liveBar()`（有場次在打時底部浮一條玻璃 LIVE 小條，點了開 Twitch）。沒用 `tabViewBottomAccessory`（iOS 26 條件顯示有 bug）。
+- 導覽目的地統一用 `.octDestinations()`（FocusView.swift）：Fighter、Bout、FightEvent、SearchIndex.EventEntry。`Bout` 以 id 做 Hashable。
+- 焦點 `App/FocusView.swift`：`EventPage`（焦點與賽程點進去共用）。賽前：`EventHeroCard`（海報當模糊底色、右上看大圖、天／時／分倒數、1 小時內分／秒、提醒我＋加入行事曆）→ `WatchBar` 一行 → `BoutCardSection` 分段切換。比賽時段：大縮圖 `WatchCard` → `LiveNowCard` → `RecentResults` → 分段戰卡。`BoutRow` 整列點進 `BoutDetailView`。
+- 對戰詳情 `App/BoutDetailView.swift`：兩位選手（點頭像進選手頁）、勝率條＋賠率、選手比較（戰績、年齡、身高、臂展、架式、KO／降服勝、國家、近 5 場），用 AthleteService 快取。
+- 選手頁 `App/FighterView.swift`：大頭照＋英文全名＋戰績，排名與連勝膠囊；「概覽」三欄數據格、近 5 場、下一場（點進對戰詳情）、選手資料；「戰史」完整列表＋載入更多。
+- 賽程 `App/EventList.swift`：依月份分組、左邊大日期、右側倒數天數膠囊、收藏選手出賽標星、左滑「提醒我」；即將到來改用 `upcomingMerged`（下一場用 events.json 版本）。
+- 我的 `App/MeView.swift`：收藏選手（下一場）、通知（開啟並排提醒、測試通知）、關於資料（各資料來源更新時間、版本）。原本首頁右上鈴鐺移到這裡。
+- 搜尋 `App/SearchView.swift`：任何分頁右上放大鏡開（sheet）。資料 `pipeline/build_search.py` → data 分支 `search.json`（約 530 KB：2,750 位選手的 id／名字／最新戰績／國家／量級／最後出賽／排名，777 場賽事的名字／日期／主賽），data.yml 排程一起跑。不分大小寫與重音、可多字；範圍「全部／選手／賽事」、最近搜尋、沒打字時列收藏與即將到來。點賽事用 `EventLoaderView` 載入那一年的年份檔。
+- 小工具、動態島：換成新配色（紅藍方用柔和色、倒數用壓縮粗體白字）。
+
 ## 下一步
 
-- 猜勝負遊戲「籠邊預言家」（P2，可用選手頁與賽事列表的資料）。
-- P1 其餘：收藏單場比賽、可自訂提醒時間、加入行事曆、Widget 加收藏選手。
+- 猜勝負遊戲「籠邊預言家」（P2）：版面已定，下注放對戰詳情（BoutDetailView），戰績放「我的」。
+- 「我的」設定：可自訂提醒時間、戰卡顯示賠率開關（規劃裡有，還沒做）。
+- P1 其餘：收藏單場比賽、可自訂提醒時間、Widget 加收藏選手。
+- 排名延伸：選手頁／收藏頁顯示名次、收藏選手名次變動提示（rankings.json 已有 move 欄位）。
+- 新聞延伸：選手頁「相關新聞」（NameMatch 可直接用）。

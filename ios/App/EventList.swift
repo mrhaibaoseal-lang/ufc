@@ -12,20 +12,15 @@ final class HistoryStore: ObservableObject {
     @Published private(set) var errorText: String?
 
     private static let base = "https://raw.githubusercontent.com/mrhaibaoseal-lang/ufc/data/years/"
-    private var dir: URL {
-        let d = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("years")
-        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
-        return d
-    }
     private var fetched: [Int: Date] = [:]
 
     init() {
-        if let data = try? Data(contentsOf: dir.appendingPathComponent("index.json")),
+        if let data = LocalStore.read("years/index.json"),
            let idx = try? JSONDecoder().decode(Index.self, from: data) {
             years = idx.years
         }
         for y in years.map(\.year) {
-            if let data = try? Data(contentsOf: dir.appendingPathComponent("\(y).json")), let f = try? EventsDecoder.decode(data) {
+            if let data = LocalStore.read("years/\(y).json"), let f = try? EventsDecoder.decode(data) {
                 events[y] = f.events
             }
         }
@@ -57,7 +52,7 @@ final class HistoryStore: ObservableObject {
     func refreshIndex() async {
         guard let data = await get("index.json"), let idx = try? JSONDecoder().decode(Index.self, from: data) else { return }
         years = idx.years
-        try? data.write(to: dir.appendingPathComponent("index.json"), options: .atomic)
+        LocalStore.write(data, "years/index.json")
     }
 
     /// 今年、明年每 30 分鐘最多重抓一次；更早的年份有快取就不重抓（結果不會再變）
@@ -74,7 +69,7 @@ final class HistoryStore: ObservableObject {
             events[year] = f.events
             fetched[year] = Date()
             errorText = nil
-            try? data.write(to: dir.appendingPathComponent("\(year).json"), options: .atomic)
+            LocalStore.write(data, "years/\(year).json")
         } else if events[year] == nil {
             errorText = "載入 \(year) 年賽事失敗，請下拉重試"
         }
@@ -111,14 +106,12 @@ struct EventListView: View {
                 if mode == 0 { upcomingSection } else { pastSection }
 
                 if let err = history.errorText {
-                    Text(err).font(.caption).foregroundStyle(Color.octRed).listRowBackground(Color.clear)
+                    Text(err).font(.caption).foregroundStyle(Color.ink2).listRowBackground(Color.clear)
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(Color.octBG.ignoresSafeArea())
-            .navigationTitle("賽事")
-            .navigationDestination(for: FightEvent.self) { EventDetailView(event: $0) }
-            .navigationDestination(for: Fighter.self) { FighterView(fighter: $0) }
+            .octScreen()
+            .navigationTitle("賽程")
+            .octDestinations()
             .toolbar {
                 if mode == 1 {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -156,16 +149,13 @@ struct EventListView: View {
     }
 
     @ViewBuilder private var upcomingSection: some View {
-        let list = history.upcoming
+        let list = history.upcomingMerged(with: store.file)
         if list.isEmpty {
             placeholder(history.loadingYears.isEmpty ? "還沒有已公布的賽事" : nil)
         } else {
-            Section {
-                ForEach(list) { ev in
-                    NavigationLink(value: ev) { EventRow(event: ev) }.listRowBackground(Color.octCard)
-                }
-            } footer: {
-                Text("共 \(list.count) 場已公布賽事，時間為台灣時間。資料來源：ESPN")
+            monthSections(list, upcoming: true)
+            Section {} footer: {
+                Text("共 \(list.count) 場已公布賽事，時間為台灣時間。左滑可開啟提醒。資料來源：ESPN")
             }
         }
     }
@@ -173,27 +163,64 @@ struct EventListView: View {
     @ViewBuilder private var pastSection: some View {
         let list = history.past(in: year)
         if list.isEmpty {
-            placeholder(history.loadingYears.contains(year) || history.events[year] == nil ? nil : "\(year) 年沒有已結束的賽事")
+            placeholder(history.loadingYears.contains(year) || history.events[year] == nil ? nil : "\(String(year)) 年沒有已結束的賽事")
         } else {
-            Section {
-                ForEach(list) { ev in
-                    NavigationLink(value: ev) { EventRow(event: ev) }.listRowBackground(Color.octCard)
-                }
-            } footer: {
-                Text("\(year) 年共 \(list.count) 場賽事。資料來源：ESPN")
+            monthSections(list, upcoming: false)
+            Section {} footer: {
+                Text("\(String(year)) 年共 \(list.count) 場賽事。資料來源：ESPN")
             }
         }
     }
 
+    /// 依月份分組（台灣時間）
+    @ViewBuilder private func monthSections(_ list: [FightEvent], upcoming: Bool) -> some View {
+        let groups = Self.byMonth(list)
+        ForEach(groups, id: \.title) { g in
+            Section {
+                ForEach(g.events) { ev in
+                    NavigationLink(value: ev) { EventRow(event: ev) }
+                        .listRowBackground(Color.octCard)
+                        .swipeActions(edge: .trailing) {
+                            if upcoming && ev.status == "pre" {
+                                Button {
+                                    Task {
+                                        if await NotificationScheduler.shared.requestPermission() {
+                                            await NotificationScheduler.shared.scheduleReminders(for: ev)
+                                        }
+                                    }
+                                } label: { Label("提醒我", systemImage: "bell") }
+                                .tint(Color.octRed)
+                            }
+                        }
+                }
+            } header: {
+                Text(g.title).font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink2)
+            }
+        }
+    }
+
+    static func byMonth(_ list: [FightEvent]) -> [(title: String, events: [FightEvent])] {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TW.zone
+        var out: [(title: String, events: [FightEvent])] = []
+        for ev in list {
+            let d = ev.mainCardAt ?? ev.startAt ?? .distantFuture
+            let c = cal.dateComponents([.year, .month], from: d)
+            let title = "\(String(c.year ?? 0)) 年 \(c.month ?? 0) 月"
+            if out.last?.title == title { out[out.count - 1].events.append(ev) } else { out.append((title, [ev])) }
+        }
+        return out
+    }
+
     private func placeholder(_ text: String?) -> some View {
         Group {
-            if let text { Text(text).foregroundStyle(.secondary) } else { ProgressView() }
+            if let text { Text(text).foregroundStyle(Color.ink2) } else { ProgressView() }
         }
         .frame(maxWidth: .infinity).padding(.vertical, 40).listRowBackground(Color.clear)
     }
 }
 
-/// 列表中的一場賽事：日期、名稱、主賽兩位選手、結果
+/// 列表中的一場賽事：左邊大日期，右邊賽事名＋主賽（賽後是結果），右側倒數天數
 struct EventRow: View {
     let event: FightEvent
     @EnvironmentObject var favorites: FavoritesStore
@@ -201,43 +228,50 @@ struct EventRow: View {
     private var favCount: Int {
         event.bouts.reduce(0) { $0 + (favorites.contains($1.red.id) ? 1 : 0) + (favorites.contains($1.blue.id) ? 1 : 0) }
     }
+    private var date: Date? { event.mainCardAt ?? event.startAt }
 
     var body: some View {
         HStack(spacing: 12) {
             VStack(spacing: 0) {
-                if let d = event.mainCardAt ?? event.startAt {
-                    Text(TW.monthDay(d)).font(.caption.bold()).foregroundStyle(Color.octRed)
-                    Text(TW.weekday(d)).font(.caption2).foregroundStyle(.secondary)
+                if let d = date {
+                    Text(TW.day(d)).font(.octHeavy(28)).monospacedDigit().foregroundStyle(.white)
+                    Text(TW.weekday(d)).font(.caption2).foregroundStyle(Color.ink3)
                 }
             }
-            .frame(width: 44)
-            if let m = event.mainEvent {
-                ZStack(alignment: .bottomTrailing) {
-                    Headshot(fighter: m.red, color: m.winner == "red" ? .octGold : .octRed, size: 40)
-                    Headshot(fighter: m.blue, color: m.winner == "blue" ? .octGold : .octBlue, size: 40)
-                        .offset(x: 22, y: 0)
-                }
-                .padding(.trailing, 22)
-            }
+            .frame(width: 40)
             VStack(alignment: .leading, spacing: 3) {
-                Text(event.title).font(.subheadline.bold()).foregroundStyle(.white).lineLimit(2)
-                if let m = event.mainEvent {
-                    if event.status == "post", let w = m.winner {
-                        let winner = w == "red" ? m.red.name : m.blue.name
-                        Text("\(winner) 勝" + (m.result.map { r in r.summary.isEmpty ? "" : " · \(r.summary)" } ?? ""))
-                            .font(.caption).foregroundStyle(Color.octGold).lineLimit(1)
-                    } else if event.status == "post" {
-                        Text(m.result?.summary ?? m.statusText ?? "已結束").font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                    } else if let t = event.mainCardAt {
-                        Text("主卡 \(TW.short(t)) · \(event.bouts.count) 場").font(.caption).foregroundStyle(.secondary)
-                    }
-                }
+                Text(event.title).font(.subheadline.weight(.semibold)).foregroundStyle(.white).lineLimit(2)
+                Text(line).font(.footnote).foregroundStyle(event.status == "post" && event.mainEvent?.winner != nil ? Color.octGold : Color.ink2)
+                    .lineLimit(1)
                 if favCount > 0 {
-                    Label("\(favCount) 位收藏選手", systemImage: "star.fill").font(.caption2).foregroundStyle(Color.octGold)
+                    Label("\(favCount) 位收藏選手出賽", systemImage: "star.fill").font(.caption2).foregroundStyle(Color.octGold)
                 }
+            }
+            Spacer(minLength: 4)
+            if let pill = pillText {
+                StatusPill(text: pill, kind: event.isInLiveWindow() && event.status != "post" ? .live : .neutral)
             }
         }
         .padding(.vertical, 4)
+    }
+
+    private var line: String {
+        guard let m = event.mainEvent else { return "戰卡未公布" }
+        if event.status == "post" {
+            if let w = m.winner {
+                let r = m.result.map { $0.summary.isEmpty ? "" : " · \($0.summary)" } ?? ""
+                return "\(w == "red" ? m.red.name : m.blue.name) 勝" + r
+            }
+            return m.result?.summary ?? m.statusText ?? "已結束"
+        }
+        return "\(m.red.name) vs \(m.blue.name)" + (event.mainCardAt.map { " · 主卡 \(TW.short($0))" } ?? "")
+    }
+
+    private var pillText: String? {
+        guard event.status != "post", let d = date else { return nil }
+        if event.isInLiveWindow() { return "直播中" }
+        let days = Int(ceil(d.timeIntervalSinceNow / 86_400))
+        return days <= 0 ? "今天" : days == 1 ? "明天" : "\(days) 天"
     }
 }
 
@@ -253,17 +287,12 @@ struct EventDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                CountdownCard(event: shown)
-                if shown.status == "post" || shown.id == store.nextEvent?.id {
-                    WatchCard(event: shown, twitch: store.twitch)
-                }
-                ForEach(shown.segments, id: \.key) { seg in
-                    SegmentSection(key: seg.key, bouts: seg.bouts)
-                }
-                Text("時間為台灣時間。資料來源：ESPN").font(.caption).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: Space.gap) {
+                EventPage(event: shown)
+                Text("時間為台灣時間。資料來源：ESPN").font(.caption).foregroundStyle(Color.ink3)
             }
-            .padding()
+            .padding(.horizontal, Space.screen)
+            .padding(.bottom, Space.section)
         }
         .background(Color.octBG.ignoresSafeArea())
         .navigationTitle(shown.title)

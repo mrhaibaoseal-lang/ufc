@@ -138,3 +138,23 @@ enum SegmentName {
         }
     }
 }
+
+/// 量級中文：ESPN 給英文（女子量級前面有 "W "）
+enum WeightClassName {
+    static func zh(_ s: String?) -> String? {
+        guard let s, !s.isEmpty else { return s }
+        var name = s
+        var women = false
+        for p in ["W ", "Women's ", "Womens "] where name.hasPrefix(p) {
+            name = String(name.dropFirst(p.count)); women = true
+        }
+        let map: [String: String] = [
+            "strawweight": "草量級", "flyweight": "蠅量級", "bantamweight": "雛量級",
+            "featherweight": "羽量級", "lightweight": "輕量級", "welterweight": "次中量級",
+            "middleweight": "中量級", "light heavyweight": "輕重量級", "heavyweight": "重量級",
+            "catchweight": "協議體重", "catch weight": "協議體重", "open weight": "無差別級",
+        ]
+        guard let zh = map[name.lowercased().trimmingCharacters(in: .whitespaces)] else { return s }
+        return (women ? "女子" : "") + zh
+    }
+}

@@ -14,22 +14,17 @@ final class EventStore: ObservableObject {
     /// 「場次-回合」第一次看到的時間，ESPN 沒給時鐘時拿來估回合開始
     private var roundSeen: [String: Date] = [:]
 
-    private var cacheURL: URL {
-        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("events.json")
-    }
-    private var twitchCacheURL: URL {
-        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("twitch.json")
-    }
+    /// 這次更新沒連上（顯示離線提示，資料用上次下載的）
+    @Published private(set) var offline = false
 
     var nextEvent: FightEvent? { file?.nextEvent }
 
     init() {
-        if let data = try? Data(contentsOf: cacheURL), let f = try? EventsDecoder.decode(data) {
+        // 離線快取：最後一份 events.json，沒網路也能看戰卡與倒數
+        if let data = LocalStore.read("events.json"), let f = try? EventsDecoder.decode(data) {
             file = f
         }
-        if let data = try? Data(contentsOf: twitchCacheURL), let t = try? TwitchStatus.decode(data) {
+        if let data = LocalStore.read("twitch.json"), let t = try? TwitchStatus.decode(data) {
             twitch = t
         }
     }
@@ -42,7 +37,7 @@ final class EventStore: ObservableObject {
               (resp as? HTTPURLResponse)?.statusCode == 200,
               let t = try? TwitchStatus.decode(data) else { return }
         twitch = t
-        try? data.write(to: twitchCacheURL, options: .atomic)
+        LocalStore.write(data, "twitch.json")
     }
 
     func refresh() async {
@@ -58,13 +53,16 @@ final class EventStore: ObservableObject {
             let f = try EventsDecoder.decode(data)
             file = f
             errorText = nil
-            try? data.write(to: cacheURL, options: .atomic)
+            offline = false
+            LocalStore.write(data, "events.json")
             WidgetCenter.shared.reloadAllTimelines()
             if let ev = nextEvent {
                 await NotificationScheduler.shared.scheduleReminders(for: ev)
             }
         } catch {
-            errorText = file == nil ? "載入失敗：\(error.localizedDescription)" : "離線中，顯示上次的資料"
+            offline = true
+            errorText = file == nil ? "載入失敗：\(error.localizedDescription)" : "離線中，顯示上次下載的資料"
+            return  // 沒網路就不必再打 Twitch／ESPN
         }
         await refreshTwitch()
         // 每次開 App 都直接問 ESPN 一次，拿到最新的比賽狀態與結果

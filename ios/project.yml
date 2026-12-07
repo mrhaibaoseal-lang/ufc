@@ -2,12 +2,12 @@ name: OctagonAlert
 options:
   bundleIdPrefix: app.calcite3909
   deploymentTarget:
-    iOS: "17.0"
+    iOS: "26.0"
   createIntermediateGroups: true
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.6.0"
+    MARKETING_VERSION: "0.8.3"
     CURRENT_PROJECT_VERSION: "1"
     CODE_SIGNING_ALLOWED: "NO"
     CODE_SIGNING_REQUIRED: "NO"
@@ -45,6 +45,8 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         NSSupportsLiveActivities: true
         NSSupportsLiveActivitiesFrequentUpdates: true
+        NSCalendarsWriteOnlyAccessUsageDescription: 把 UFC 賽事加入你的行事曆。
+        NSCalendarsUsageDescription: 把 UFC 賽事加入你的行事曆。
         LSApplicationQueriesSchemes:
           - twitch
   OctagonAlertWidget:

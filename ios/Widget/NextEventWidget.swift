@@ -49,7 +49,7 @@ struct NextEventWidget: Widget {
         StaticConfiguration(kind: "NextEvent", provider: NextEventProvider()) { entry in
             NextEventView(entry: entry)
                 .containerBackground(for: .widget) {
-                    LinearGradient(colors: [Color.octRed.opacity(0.45), Color.octBG], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    LinearGradient(colors: [Color.octRed.opacity(0.32), Color.octCard, Color.octBG], startPoint: .top, endPoint: .bottom)
                 }
         }
         .configurationDisplayName("下一場賽事")
@@ -76,13 +76,14 @@ struct NextEventView: View {
                 }
                 Spacer(minLength: 0)
                 if ev.isInLiveWindow() {
-                    Text("● 比賽進行中").font(.caption.bold()).foregroundStyle(Color.octRed)
+                    Text("● 直播中").font(.caption.bold()).foregroundStyle(.white)
+                        .padding(.horizontal, 6).padding(.vertical, 2).background(Color.octRed, in: Capsule())
                 } else if let main = ev.mainCardAt, main > entry.date {
-                    Text(main, style: .relative).font(.system(size: family == .systemSmall ? 16 : 20, weight: .heavy, design: .monospaced))
-                        .foregroundStyle(Color.octRed).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(main, style: .relative).font(.octHeavy(family == .systemSmall ? 20 : 26)).monospacedDigit()
+                        .foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6)
                 }
                 if let main = ev.mainCardAt {
-                    Text("主卡 \(TW.time(main))").font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                    Text("主卡 \(TW.time(main))").font(.caption2).foregroundStyle(Color.ink2).lineLimit(1)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

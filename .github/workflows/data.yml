@@ -1,4 +1,4 @@
-name: Build data (events.json, years, twitch.json)
+name: Build data (events, years, news, rankings, twitch)
 
 # 每 6 小時抓一次（UTC 0/6/12/18 點 = 台灣 8/14/20/2 點）；
 # 比賽日（台灣週日早上 = UTC 週六 22 點～週日 8 點）每 30 分鐘。
@@ -19,6 +19,9 @@ on:
       - "pipeline/build_events.py"
       - "pipeline/build_twitch.py"
       - "pipeline/build_history.py"
+      - "pipeline/build_news.py"
+      - "pipeline/build_rankings.py"
+      - "pipeline/build_search.py"
       - ".github/workflows/data.yml"
 
 permissions:
@@ -60,6 +63,21 @@ jobs:
       - name: Build years/*.json
         if: ${{ !cancelled() }}
         run: python pipeline/build_history.py out | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # 新聞：6 個 MMA 媒體 RSS，去重後寫 news.json（翻譯在 iPhone 上用 Apple 內建翻譯）
+      - name: Build news.json
+        if: ${{ !cancelled() }}
+        run: python pipeline/build_news.py out | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # 排名：維基百科 UFC rankings（ESPN 的排名多年沒更新），選手 id 用上面寫好的賽事檔對
+      - name: Build rankings.json
+        if: ${{ !cancelled() }}
+        run: python pipeline/build_rankings.py out | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # 搜尋索引：選手與賽事各一份精簡清單，App 搜尋不用下載全部年份
+      - name: Build search.json
+        if: ${{ !cancelled() }}
+        run: python pipeline/build_search.py out | tee -a "$GITHUB_STEP_SUMMARY"
 
       # 緯來 Twitch 是否直播中＋最新影片（回放）。金鑰只在這裡用，不進 App。
       - name: Build twitch.json
