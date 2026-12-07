@@ -52,6 +52,53 @@ def last_name(name):
     return norm_name(parts[-1]) if parts else ""
 
 
+def headshot(c, a):
+    h = a.get("headshot")
+    if isinstance(h, dict) and h.get("href"):
+        return h["href"]
+    if isinstance(h, str) and h:
+        return h
+    aid = c.get("id") or a.get("id")
+    # ESPN 的選手頭像固定路徑；沒有照片的選手會 404，App 改顯示姓名縮寫
+    return f"https://a.espncdn.com/i/headshots/mma/players/full/{aid}.png" if aid else None
+
+
+SPORTSDB_NEXT = "https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php?id=4443"
+SPORTSDB_PAST = "https://www.thesportsdb.com/api/v1/json/123/eventspastleague.php?id=4443"
+
+
+def attach_posters(events):
+    """Poster from TheSportsDB (free test key), matched by date within 1 day."""
+    rows = []
+    for url in (SPORTSDB_NEXT, SPORTSDB_PAST):
+        try:
+            rows += get_json(url).get("events") or []
+        except (RuntimeError, AttributeError):
+            pass
+    n = 0
+    for ev in events:
+        when = (ev.get("mainCardAt") or ev.get("startAt") or "")[:10]
+        if not when:
+            continue
+        d0 = datetime.strptime(when, "%Y-%m-%d")
+        best = None
+        for r in rows:
+            day = r.get("dateEvent") or ""
+            img = r.get("strPoster") or r.get("strThumb") or r.get("strFanart")
+            if not day or not img:
+                continue
+            if abs((datetime.strptime(day, "%Y-%m-%d") - d0).days) <= 1:
+                best = {"poster": r.get("strPoster"), "thumb": r.get("strThumb") or r.get("strFanart")}
+                break
+        if best:
+            ev["posterUrl"] = best["poster"]
+            ev["thumbUrl"] = best["thumb"]
+            n += 1
+        else:
+            ev["posterUrl"] = ev["thumbUrl"] = None
+    return n
+
+
 def fighter(c):
     a = c.get("athlete") or {}
     rec = next((r.get("summary") for r in c.get("records") or [] if r.get("summary")), None)
@@ -63,6 +110,7 @@ def fighter(c):
         "record": rec,
         "country": flag.get("alt"),
         "flagUrl": flag.get("href"),
+        "headshotUrl": headshot(c, a),
         "winner": c.get("winner"),
     }
 
@@ -223,6 +271,8 @@ def main():
         return 1
 
     sources = ["ESPN"]
+    if attach_posters(events):
+        sources.append("TheSportsDB")
     key = os.environ.get("ODDS_API_KEY", "")
     if key:
         try:
@@ -243,11 +293,11 @@ def main():
     with open(path, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
     for ev in events:
-        print(f"{ev['name']}｜主卡 {ev['mainCardAt']}｜{len(ev['bouts'])} 場")
+        print(f"{ev['name']}｜主卡 {ev['mainCardAt']}｜{len(ev['bouts'])} 場｜海報 {ev.get('posterUrl')}｜縮圖 {ev.get('thumbUrl')}")
         for b in ev["bouts"]:
             o = b["odds"]
             odds = f" ({o['red']:+d} / {o['blue']:+d})" if o else ""
-            print(f"  {b['order']:>2}. [{b['segment']}] {b['red']['name']} vs {b['blue']['name']}"
+            print(f"  {b['order']:>2}. [{b['segment']}] {b['red']['name']} vs {b['blue']['name']} [{b['red']['headshotUrl']}]"
                   f" · {b['weightClass']} · {b['rounds']}R{odds}")
     if os.environ.get("DUMP_RAW"):
         with open(os.path.join(out_dir, "raw-espn-scoreboard.json"), "w", encoding="utf-8") as f:
