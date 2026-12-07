@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-07T08:20:53Z",
+ "generatedAt": "2026-12-07T08:23:56Z",
  "sources": [
   "ESPN",
   "TheSportsDB",
@@ -56,7 +56,7 @@
       "red": -145,
       "blue": 124,
       "books": 6,
-      "updatedAt": "2026-12-07T08:20:50Z"
+      "updatedAt": "2026-12-07T08:23:56Z"
      },
      "order": 1,
      "segment": "main",
@@ -96,7 +96,7 @@
       "red": 160,
       "blue": -200,
       "books": 5,
-      "updatedAt": "2026-12-07T08:20:50Z"
+      "updatedAt": "2026-12-07T08:23:56Z"
      },
      "order": 2,
      "segment": "main"
@@ -135,7 +135,7 @@
       "red": -235,
       "blue": 195,
       "books": 6,
-      "updatedAt": "2026-12-07T08:20:50Z"
+      "updatedAt": "2026-12-07T08:23:56Z"
      },
      "order": 3,
      "segment": "main"
@@ -174,7 +174,7 @@
       "red": -835,
       "blue": 568,
       "books": 4,
-      "updatedAt": "2026-12-07T08:20:50Z"
+      "updatedAt": "2026-12-07T08:23:56Z"
      },
      "order": 4,
      "segment": "main"
@@ -213,7 +213,7 @@
       "red": 220,
       "blue": -270,
       "books": 6,
-      "updatedAt": "2026-12-07T08:20:50Z"
+      "updatedAt": "2026-12-07T08:23:56Z"
      },
      "order": 5,
      "segment": "prelims"
@@ -252,7 +252,7 @@
       "red": 200,
       "blue": -240,
       "books": 6,
-      "updatedAt": "2026-12-07T08:20:50Z"
+      "updatedAt": "2026-12-07T08:23:56Z"
      },
      "order": 6,
      "segment": "prelims"
@@ -291,7 +291,7 @@
       "red": 270,
       "blue": -330,
       "books": 6,
-      "updatedAt": "2026-12-07T08:20:50Z"
+      "updatedAt": "2026-12-07T08:23:56Z"
      },
      "order": 7,
      "segment": "prelims"
@@ -330,7 +330,7 @@
       "red": -360,
       "blue": 285,
       "books": 6,
-      "updatedAt": "2026-12-07T08:20:50Z"
+      "updatedAt": "2026-12-07T08:23:56Z"
      },
      "order": 8,
      "segment": "prelims"
@@ -369,7 +369,7 @@
       "red": 129,
       "blue": -150,
       "books": 6,
-      "updatedAt": "2026-12-07T08:20:50Z"
+      "updatedAt": "2026-12-07T08:23:56Z"
      },
      "order": 9,
      "segment": "early_prelims"
@@ -408,7 +408,7 @@
       "red": -230,
       "blue": 190,
       "books": 6,
-      "updatedAt": "2026-12-07T08:20:50Z"
+      "updatedAt": "2026-12-07T08:23:56Z"
      },
      "order": 10,
      "segment": "early_prelims"
