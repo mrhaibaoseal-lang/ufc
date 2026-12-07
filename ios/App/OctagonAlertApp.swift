@@ -35,6 +35,10 @@ struct OctagonAlertApp: App {
                 .onChange(of: history.upcoming.map { "\($0.id)\($0.startAt?.timeIntervalSince1970 ?? 0)" }) { _, _ in rescheduleFavorites() }
                 .task { await history.load(HistoryStore.thisYear); await history.load(HistoryStore.thisYear + 1) }
                 .task { await search.refresh() }
+                .task { await rankings.refresh() }
+                // 排名更新或收藏有變：比對收藏選手名次，有升降就發本機通知
+                .onChange(of: rankings.file?.generatedAt) { _, _ in checkRankAlerts() }
+                .onChange(of: favorites.list.map(\.id)) { _, _ in checkRankAlerts() }
                 .task {
                     // 頭像索引（沒照片的人不發請求），再預抓賽程前 20 場主賽頭像
                     await HeadshotIndex.shared.refresh()
@@ -46,6 +50,7 @@ struct OctagonAlertApp: App {
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active {
                 Task { await store.refresh() }
+                Task { await rankings.refresh() }
                 store.startLiveLoop()
             } else {
                 store.stopLiveLoop()
@@ -59,6 +64,12 @@ struct OctagonAlertApp: App {
             return [m.red, m.blue].compactMap { $0.headshotUrl.flatMap(URL.init(string:)) }
         }
         await ImageCache.shared.prefetch(urls)
+    }
+
+    private func checkRankAlerts() {
+        guard let file = rankings.file else { return }
+        let list = favorites.list
+        Task { await RankAlerts.check(rankings: file, favorites: list) }
     }
 
     private func rescheduleFavorites() {
