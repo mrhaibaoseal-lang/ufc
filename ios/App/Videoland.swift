@@ -99,62 +99,190 @@ enum Videoland {
     }
 }
 
-/// 賽事頁的「去哪看」卡片
+/// 不用金鑰判斷緯來有沒有在播：Twitch 的公開預覽圖，沒在播時會轉址到 404_preview 圖。
+enum TwitchPreview {
+    static func url(_ bust: Bool = true) -> URL {
+        // 加分鐘數讓 CDN 每分鐘給新的截圖
+        let t = bust ? "?t=\(Int(Date().timeIntervalSince1970 / 60))" : ""
+        return URL(string: "https://static-cdn.jtvnw.net/previews-ttv/live_user_\(Videoland.channel)-640x360.jpg\(t)")!
+    }
+
+    /// 在播就回傳截圖，沒在播或抓不到回傳 nil
+    static func fetch() async -> UIImage? {
+        var req = URLRequest(url: url())
+        req.cachePolicy = .reloadIgnoringLocalCacheData
+        guard let (data, resp) = try? await URLSession.shared.data(for: req),
+              let http = resp as? HTTPURLResponse, http.statusCode == 200,
+              !(http.url?.absoluteString.contains("404_preview") ?? false),
+              let img = UIImage(data: data) else { return nil }
+        return img
+    }
+}
+
+/// 賽事頁的轉播卡：像 YouTube 首頁一樣大縮圖＋標題，點了開 Twitch 直播（賽後開回放）。
 struct WatchCard: View {
     let event: FightEvent
     let twitch: TwitchStatus?
+    @State private var preview: UIImage?
 
     private var finished: Bool { event.status == "post" }
+    /// 預覽圖抓得到＝真的在播；有金鑰時 twitch.json 也能說在播
+    private var isLive: Bool { !finished && (preview != nil || twitch?.isLiveNow == true) }
+    /// 賽程上的轉播時段（早場前 15 分～賽事結束）
+    private var inWindow: Bool { !finished && event.isInLiveWindow() }
+    private var posterURL: URL? { (event.thumbUrl ?? event.posterUrl).flatMap(URL.init(string:)) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Image(systemName: "tv").foregroundStyle(Color.octGold)
-                Text("緯來體育 轉播").font(.headline)
-                Spacer()
-                if !finished, twitch?.isLiveNow == true {
-                    Text("● 直播中").font(.caption.bold()).foregroundStyle(.white)
-                        .padding(.horizontal, 8).padding(.vertical, 3)
-                        .background(Color.octRed).clipShape(Capsule())
+            Button(action: open) {
+                VStack(alignment: .leading, spacing: 10) {
+                    thumbnail
+                    info
                 }
             }
-            if !finished, twitch?.isLiveNow == true, let t = twitch?.stream?.title, !t.isEmpty {
-                Text(t).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
-            }
+            .buttonStyle(.plain)
 
-            if finished {
-                let vod = twitch?.replay(for: event)
-                Button { Videoland.openVideo(vod) } label: {
-                    label(vod == nil ? "到緯來 Twitch 找回放" : "在 Twitch 看回放", icon: "play.rectangle.fill", color: .twitch)
+            Button { Videoland.openVideolandApp() } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "arrow.up.forward.app")
+                    Text("改用緯來電視網 App")
                 }
-                if let v = vod, let title = v.title {
-                    Text(title).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-                }
-            } else {
-                Button { Videoland.openLive() } label: {
-                    label("在 Twitch 看緯來", icon: "play.tv.fill", color: .twitch)
+                .font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        .task(id: finished) {
+            guard !finished else { preview = nil; return }
+            while !Task.isCancelled {
+                preview = await TwitchPreview.fetch()
+                try? await Task.sleep(for: .seconds(60))
+            }
+        }
+    }
+
+    private var thumbnail: some View {
+        Color.octCard
+            .aspectRatio(16 / 9, contentMode: .fit)
+            .overlay {
+                if let preview {
+                    // 直播中：Twitch 即時截圖
+                    Image(uiImage: preview).resizable().aspectRatio(contentMode: .fill)
+                } else {
+                    // 還沒開播／已結束：宣傳圖壓暗當底，上面放專屬畫面
+                    ZStack {
+                        if posterURL != nil {
+                            RemoteImage(url: posterURL, contentMode: .fill) { Color.octCard }
+                                .blur(radius: 3)
+                        } else {
+                            LinearGradient(colors: [Color.twitch.opacity(0.6), Color.octCard],
+                                           startPoint: .topLeading, endPoint: .bottomTrailing)
+                        }
+                        Color.black.opacity(0.62)
+                        if finished { replayScreen } else { notStartedScreen }
+                    }
                 }
             }
-            Button { Videoland.openVideolandApp() } label: {
-                label("緯來電視網 App", icon: "arrow.up.forward.app", color: Color.white.opacity(0.12))
+            .overlay(alignment: .topLeading) { badge.padding(10) }
+            .overlay(alignment: .bottomTrailing) {
+                Text(finished ? "回放" : "Twitch")
+                    .font(.caption2.bold()).foregroundStyle(.white)
+                    .padding(.horizontal, 6).padding(.vertical, 3)
+                    .background(.black.opacity(0.75)).clipShape(RoundedRectangle(cornerRadius: 4))
+                    .padding(8)
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 14)
+                    .stroke(isLive ? Color.octRed : Color.white.opacity(0.08), lineWidth: isLive ? 2 : 1)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .contentShape(Rectangle())
+    }
+
+    /// 尚未開播的專屬畫面：大字「尚未開播」＋開播倒數，和直播截圖一眼分得出來
+    private var notStartedScreen: some View {
+        let target = event.startAt ?? event.mainCardAt
+        return VStack(spacing: 6) {
+            Image(systemName: inWindow ? "antenna.radiowaves.left.and.right" : "tv.slash")
+                .font(.system(size: 28, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.85))
+            Text(inWindow ? "等待直播訊號" : "尚未開播")
+                .font(.octHeavy(26)).foregroundStyle(.white)
+            if let target, !inWindow {
+                TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                    Text(countdown(to: target, now: ctx.date))
+                        .font(.system(size: 22, weight: .heavy, design: .monospaced))
+                        .foregroundStyle(Color.octGold)
+                }
+                Text("\(event.startAt != nil ? "早場" : "主卡") \(TW.time(target)) 開打")
+                    .font(.caption).foregroundStyle(.white.opacity(0.75))
+            } else if inWindow {
+                Text("緯來開播後這裡會出現直播畫面").font(.caption).foregroundStyle(.white.opacity(0.75))
             }
         }
         .padding()
-        .background(Color.octCard)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 
-    private func label(_ text: String, icon: String, color: Color) -> some View {
-        HStack {
-            Image(systemName: icon)
-            Text(text).bold()
-            Spacer()
-            Image(systemName: "chevron.right").font(.caption)
+    private var replayScreen: some View {
+        VStack(spacing: 6) {
+            Image(systemName: "play.circle.fill").font(.system(size: 50)).foregroundStyle(.white.opacity(0.9))
+            Text("觀看回放").font(.octHeavy(22)).foregroundStyle(.white)
         }
-        .foregroundStyle(.white)
-        .padding(.horizontal, 14).padding(.vertical, 12)
-        .background(color)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    private func countdown(to date: Date, now: Date) -> String {
+        let s = max(0, Int(date.timeIntervalSince(now)))
+        let d = s / 86_400, h = s % 86_400 / 3600, m = s % 3600 / 60, sec = s % 60
+        return d > 0 ? String(format: "%d 天 %02d:%02d:%02d", d, h, m, sec) : String(format: "%02d:%02d:%02d", h, m, sec)
+    }
+
+    @ViewBuilder private var badge: some View {
+        if isLive {
+            tag("● 直播中", Color.octRed)
+        } else if inWindow {
+            tag("轉播時段", Color.octRed.opacity(0.8))
+        } else if finished {
+            tag("賽事已結束", Color.black.opacity(0.7))
+        }
+    }
+
+    private func tag(_ text: String, _ color: Color) -> some View {
+        Text(text).font(.caption.bold()).foregroundStyle(.white)
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            .background(color).clipShape(RoundedRectangle(cornerRadius: 4))
+    }
+
+    private var info: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Text("緯").font(.system(size: 17, weight: .heavy)).foregroundStyle(.white)
+                .frame(width: 38, height: 38).background(Color.twitch).clipShape(Circle())
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.headline).foregroundStyle(.white).lineLimit(2)
+                Text(subtitle).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    private var title: String {
+        if finished { return "\(event.title) 回放" }
+        if isLive, let t = twitch?.stream?.title, !t.isEmpty { return t }
+        return event.title
+    }
+
+    private var subtitle: String {
+        if finished {
+            if let v = twitch?.replay(for: event), let c = v.createdAt { return "緯來體育 · Twitch · \(TW.time(c))" }
+            return "緯來體育 · 到 Twitch 影片頁找回放"
+        }
+        if isLive {
+            if let n = twitch?.stream?.viewerCount { return "緯來體育 · 直播中 · \(n) 人觀看" }
+            return "緯來體育 · Twitch 直播中"
+        }
+        if let main = event.mainCardAt { return "緯來體育 · Twitch · 主卡 \(TW.time(main))" }
+        return "緯來體育 · Twitch"
+    }
+
+    private func open() {
+        if finished { Videoland.openVideo(twitch?.replay(for: event)) } else { Videoland.openLive() }
     }
 }
 

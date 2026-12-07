@@ -2,7 +2,7 @@
 
 規劃文件：https://claude.ai/artifact/LzKpHASYyBoLS2B2BxmbWr
 
-## 目前進度：P0 地基＋緯來觀看連動（v0.5.0）
+## 目前進度：P0 地基＋緯來觀看連動（v0.5.0～0.5.1）
 
 | 項目 | 位置 | 說明 |
 | --- | --- | --- |
@@ -29,10 +29,12 @@
 - 圖片（`App/RemoteImage.swift`）：選手大頭照用 ESPN 固定路徑 `a.espncdn.com/i/headshots/mma/players/full/{id}.png`，缺圖（404）顯示姓名縮寫；賽事海報／縮圖來自 TheSportsDB（測試金鑰 123，用日期 ±1 天對應）。圖片快取在 Caches/images，離線可看。
 - 右上鈴鐺：要通知權限、10 秒後測試通知、排「賽前 1 天」「主卡前 30 分」兩則 Time Sensitive 本地通知。
 
-## 緯來觀看連動（v0.5.0）
+## 緯來觀看連動（v0.5.0～0.5.1）
 
 - 使用者有付費訂閱緯來：Twitch 頻道 `vlsportofficial1`、緯來電視網 App（App Store id6756598143）。
-- 賽事頁倒數卡下方「緯來體育 轉播」卡（`App/Videoland.swift` 的 `WatchCard`）：
+- v0.5.2：還沒開播時縮圖是專屬畫面（宣傳圖模糊壓暗＋「尚未開播」＋開打倒數；轉播時段內改「等待直播訊號」），直播中才換成 Twitch 截圖並加紅框，賽後是「觀看回放」畫面。
+- v0.5.1：轉播卡改成 YouTube 首頁式（大 16:9 縮圖＋頻道圓頭像＋標題），整張可點。縮圖：在播時用 Twitch 公開預覽圖 `static-cdn.jtvnw.net/previews-ttv/live_user_vlsportofficial1-640x360.jpg`（沒在播會轉址到 404_preview，用這點判斷「直播中」，不需金鑰，每 60 秒重查）；沒在播用賽事宣傳圖。賽程轉播時段顯示「轉播時段」。使用者手機註冊 Twitch 開發者應用失敗，金鑰暫不設，Helix 程式保留為可選。
+- 賽事頁倒數卡下方「緯來體育 轉播」卡（`App/Videoland.swift` 的 `WatchCard`）：（v0.5.0 原始版本，下面幾點仍適用）
   - 賽前／比賽中：「在 Twitch 看緯來」→ `twitch://stream/vlsportofficial1`，沒裝 Twitch 就開網頁；twitch.json 說直播中（45 分內的資料）顯示紅色「直播中」和直播標題。
   - 賽後：「在 Twitch 看回放」→ 找早場前 3 小時～主卡後 10 小時建立的影片（優先 archive），`twitch://video/{id}`；找不到就開頻道影片頁。
   - 「緯來電視網 App」：查不到公開 URL scheme，開 App Store 頁（已安裝會顯示「打開」），失敗開 sport.videoland.com.tw。
