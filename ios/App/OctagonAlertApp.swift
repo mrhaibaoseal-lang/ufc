@@ -17,6 +17,7 @@ struct OctagonAlertApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .modifier(PicksGrading())   // 要放在 environmentObject 之前才讀得到
                 .environmentObject(store)
                 .environmentObject(favorites)
                 .environmentObject(history)
@@ -26,17 +27,6 @@ struct OctagonAlertApp: App {
                 .environmentObject(favBouts)
                 .environmentObject(reminderPrefs)
                 .environmentObject(picks)
-                // 籠邊預言家：戰卡或即時戰況有變就結算；預測有變就重排提醒
-                .onChange(of: store.file?.generatedAt) { _, _ in gradePicks() }
-                .onChange(of: store.liveUpdatedAt) { _, _ in gradePicks() }
-                .onChange(of: history.events.mapValues(\.count)) { _, _ in gradePicks() }
-                .onChange(of: picks.picks.count) { _, _ in reschedulePicks() }
-                .onChange(of: picks.remind) { _, _ in reschedulePicks() }
-                .task {
-                    // 跨年的預測要載入那一年的年份檔才結算得到
-                    for y in picks.pendingYears where history.events[y] == nil { await history.load(y) }
-                    gradePicks()
-                }
                 .onChange(of: favBouts.list) { _, _ in rescheduleFavorites() }
                 .onChange(of: reminderPrefs.prefs) { _, _ in rescheduleAll() }
                 // 收藏、戰卡（events.json 或年份檔）有變就重排「收藏選手出賽」提醒
@@ -79,19 +69,6 @@ struct OctagonAlertApp: App {
             await NotificationScheduler.shared.scheduleFavoriteAlerts(events: events, favorites: list)
             await NotificationScheduler.shared.scheduleBoutAlerts(events: events, bouts: bouts)
         }
-    }
-
-    private func gradePicks() {
-        let events = history.events.values.flatMap { $0 } + (store.file?.events ?? [])
-        picks.grade(events: events)
-        reschedulePicks()
-    }
-
-    private func reschedulePicks() {
-        let events = history.upcomingMerged(with: store.file)
-        let list = Array(picks.picks.values)
-        let on = picks.remind
-        Task { await NotificationScheduler.shared.schedulePickAlerts(events: events, picks: list, enabled: on) }
     }
 
     /// 提醒時間改了：下一場賽事提醒也要重排

@@ -605,3 +605,42 @@ struct PicksHistoryView: View {
         HStack { Text(a); Spacer(); Text(b).foregroundStyle(Color.octGold) }.font(.subheadline)
     }
 }
+
+// MARK: - 自動結算與提醒（掛在 App 根畫面）
+
+/// 籠邊預言家：戰卡或即時戰況有變就結算；預測有變就重排提醒
+struct PicksGrading: ViewModifier {
+    @EnvironmentObject var store: EventStore
+    @EnvironmentObject var history: HistoryStore
+    @EnvironmentObject var picks: PicksStore
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: store.file?.generatedAt) { _, _ in grade() }
+            .onChange(of: store.liveUpdatedAt) { _, _ in grade() }
+            .onChange(of: yearSignature) { _, _ in grade() }
+            .onChange(of: picks.picks.count) { _, _ in reschedule() }
+            .onChange(of: picks.remind) { _, _ in reschedule() }
+            .task {
+                // 跨年的預測要載入那一年的年份檔才結算得到
+                for y in picks.pendingYears where history.events[y] == nil { await history.load(y) }
+                grade()
+            }
+    }
+
+    private var yearSignature: [Int: Int] { history.events.mapValues { $0.count } }
+
+    private func grade() {
+        let fromYears: [FightEvent] = history.events.values.flatMap { $0 }
+        let events: [FightEvent] = fromYears + (store.file?.events ?? [])
+        picks.grade(events: events)
+        reschedule()
+    }
+
+    private func reschedule() {
+        let events = history.upcomingMerged(with: store.file)
+        let list = Array(picks.picks.values)
+        let on = picks.remind
+        Task { await NotificationScheduler.shared.schedulePickAlerts(events: events, picks: list, enabled: on) }
+    }
+}
