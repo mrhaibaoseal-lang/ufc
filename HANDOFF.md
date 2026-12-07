@@ -4,7 +4,7 @@
 介面改版規劃：https://claude.ai/artifact/UzwALfwmfCMotsJb17d2DU
 v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/artifact/Vh4gGZjR4DkFPMNvmV7EFF
 
-## 目前進度（最新 v0.17.1 穩定性整理）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
+## 目前進度（最新 v0.17.2 預言家改名）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
 
 | 項目 | 位置 | 說明 |
 | --- | --- | --- |
@@ -108,19 +108,19 @@ v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/art
 - 「我的」新增「收藏單場」與「提醒時間」區；改設定自動重排（`OctagonAlertApp.rescheduleAll`）。
 - 行事曆 v0.7.0 已做過。Widget 加收藏選手沒做：小工具不靠 App Group，要先改共用儲存，之後再開。
 
-### v0.11.0 籠邊預言家（猜勝負）【已實作，PR 待合併】
+### v0.11.0 預言家（猜勝負）【已實作，PR 待合併】
 
 - 全部在 `App/Picks.swift`，存 UserDefaults `picks.v1`（以 boutId 為 key），不需要帳號。
 - 計分 `PickScoring`：猜中勝方 +10；押冷門加 美式賠率/10（+250 → +25，最多 +30，賠率是最後一次選擇時的快照）；勝法（KO/TKO、降服、判定）也中 +5；KO／降服再猜中回合 +5。平手、無效比賽不計；賽事已過 3 天戰卡裡找不到該場（取消、換人）作廢。
 - 開打前（status pre 且 scheduledAt 未到）都能改，之後鎖定。
 - 入口：戰卡分段上方 `PredictEntry`（已預測 X/Y 場）→ `PredictCardView` 整張戰卡快速押；對戰詳情 `PredictCard` 加碼勝法／回合；戰卡列 `PickBadge`（紅／藍、結算後 +分或 ✗）。
 - 結算：`OctagonAlertApp.gradePicks()` 在 events.json 更新、即時戰況更新、年份檔載入時跑；跨年的待結算預測會先載入該年份檔。新結算場數在「我的」分頁顯示 badge。
-- 「我的」最上方「籠邊預言家」：積分、命中率、目前／最佳連勝，點進 `PicksHistoryView`（依賽事分組、計分方式說明）。
+- 「我的」最上方「預言家」：積分、命中率、目前／最佳連勝，點進 `PicksHistoryView`（依賽事分組、計分方式說明）。
 - 本地通知（id `pick-`，`NotificationScheduler.schedulePickAlerts`）：最近 3 場賽事早場前 2 小時提醒下注（寫已預測幾場），有預測的賽事主卡後 5 小時提醒回來結算；「我的」可關（UserDefaults `picks.remind`）。
 
 ### v0.12.0 追蹤選手小工具＋賠率開關【已實作，PR 待合併；雲端沒有 swiftc，尚未編譯，請看 Actions 結果】
 
-- 賠率開關：「我的」→「顯示」→「戰卡顯示賠率與勝率」，`@AppStorage("showOdds")`（預設開）；關閉後 `BoutRow` 勝率條與 `BoutDetailView` 賠率區都隱藏。籠邊預言家的冷門加分不受影響。
+- 賠率開關：「我的」→「顯示」→「戰卡顯示賠率與勝率」，`@AppStorage("showOdds")`（預設開）；關閉後 `BoutRow` 勝率條與 `BoutDetailView` 賠率區都隱藏。預言家的冷門加分不受影響。
 - 追蹤選手小工具（`Widget/FavoriteFightersWidget.swift`，小／中尺寸）：**不用 App Group**。Feather 重簽會改 bundle id／entitlements，App Group 很可能失效，所以小工具不讀 App 的收藏，改成 AppIntent 設定：長按小工具 → 編輯小工具 → 搜尋挑最多 3 位選手（名單來自 `search.json`）。賽程自己抓 `events.json`＋`years/今年.json`＋`years/明年.json`，找選手最近一場未打完的比賽，顯示對手、賽事、台灣時間與倒數；大頭照小工具自己下載縮圖，缺圖用縮寫。1 小時刷新，6 小時內有比賽 15 分鐘。
 - 取捨：收藏清單不會自動同步到小工具，要在小工具上自己挑（App Group 在你的簽名環境若能用，之後可再加「同步收藏」）。
 
@@ -174,3 +174,6 @@ v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/art
 ### 其他待辦
 
 （HANDOFF 列的項目已全部完成。）
+
+### v0.17.2 預言家改名【PR 待合併】
+- 全 App「籠邊預言家」一律改稱「預言家」（介面、通知、徽章、分享圖卡、文件）。無邏輯變更。

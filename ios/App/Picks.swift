@@ -1,6 +1,6 @@
 import SwiftUI
 
-// 籠邊預言家：在即將開打的戰卡上預測勝方（可加勝法、回合），賽後依結果自動計分。
+// 預言家：在即將開打的戰卡上預測勝方（可加勝法、回合），賽後依結果自動計分。
 // 全部存在本機 UserDefaults（picks.v1），不需要帳號。
 
 /// 預測的勝法：只分三類，DQ 算 KO/TKO 以外的「其他」不給勝法分
@@ -267,7 +267,7 @@ struct PredictCard: View {
         let p = picks.pick(for: bout.id)
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label("籠邊預言家", systemImage: "wand.and.stars").font(.headline).foregroundStyle(Color.octGold)
+                Label("預言家", systemImage: "wand.and.stars").font(.headline).foregroundStyle(Color.octGold)
                 Spacer()
                 if let p, p.outcome != .pending { outcomePill(p) }
                 else if !PicksStore.isOpen(bout) && p != nil { StatusPill(text: "已鎖定") }
@@ -409,7 +409,7 @@ struct PickBadge: View {
 
 struct PredictCardRoute: Hashable { let event: FightEvent }
 
-/// 戰卡上方「籠邊預言家」入口：已預測幾場，點進快速預測頁
+/// 戰卡上方「預言家」入口：已預測幾場，點進快速預測頁
 struct PredictEntry: View {
     let event: FightEvent
     @EnvironmentObject var picks: PicksStore
@@ -422,7 +422,7 @@ struct PredictEntry: View {
                 HStack(spacing: 10) {
                     Image(systemName: "wand.and.stars").font(.title3).foregroundStyle(Color.octGold)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("籠邊預言家").font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                        Text("預言家").font(.subheadline.weight(.semibold)).foregroundStyle(.white)
                         Text(open.isEmpty ? "已預測 \(made) 場 · 看結算" : "已預測 \(made)/\(event.bouts.count) 場 · 開打前都能改")
                             .font(.caption).foregroundStyle(Color.ink2)
                     }
@@ -469,7 +469,7 @@ struct PredictCardView: View {
             .padding(.bottom, Space.section)
         }
         .background(Color.octBG.ignoresSafeArea())
-        .navigationTitle("籠邊預言家")
+        .navigationTitle("預言家")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -651,7 +651,7 @@ struct PicksHistoryView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 if let img = shareImage, s.settled > 0 {
                     ShareLink(item: Image(uiImage: img),
-                              preview: SharePreview("籠邊預言家戰績", image: Image(uiImage: img))) {
+                              preview: SharePreview("預言家戰績", image: Image(uiImage: img))) {
                         Image(systemName: "square.and.arrow.up")
                     }
                 }
@@ -660,7 +660,7 @@ struct PicksHistoryView: View {
         .overlay {
             if all.isEmpty {
                 ContentUnavailableView("還沒有預測", systemImage: "wand.and.stars",
-                                       description: Text("到焦點或賽程打開戰卡，點「籠邊預言家」開始預測。"))
+                                       description: Text("到焦點或賽程打開戰卡，點「預言家」開始預測。"))
             }
         }
     }
@@ -718,7 +718,7 @@ struct PicksHistoryView: View {
 
 // MARK: - 自動結算與提醒（掛在 App 根畫面）
 
-/// 籠邊預言家：戰卡或即時戰況有變就結算；預測有變就重排提醒
+/// 預言家：戰卡或即時戰況有變就結算；預測有變就重排提醒
 struct PicksGrading: ViewModifier {
     @EnvironmentObject var store: EventStore
     @EnvironmentObject var history: HistoryStore
@@ -770,7 +770,7 @@ struct PicksShareCard: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Image(systemName: "wand.and.stars").foregroundStyle(Color.octGold)
-                Text("籠邊預言家").font(.octHeavy(22)).foregroundStyle(.white)
+                Text("預言家").font(.octHeavy(22)).foregroundStyle(.white)
                 Spacer()
                 Text("Octagon Alert").font(.caption.bold()).foregroundStyle(Color.ink3)
             }
