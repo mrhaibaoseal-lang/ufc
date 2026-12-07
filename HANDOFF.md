@@ -2,7 +2,7 @@
 
 規劃文件：https://claude.ai/artifact/LzKpHASYyBoLS2B2BxmbWr
 
-## 目前進度：P0 地基
+## 目前進度：P0 地基＋緯來觀看連動（v0.5.0）
 
 | 項目 | 位置 | 說明 |
 | --- | --- | --- |
@@ -28,6 +28,17 @@
 - 共用程式碼在 `ios/Shared/`（模型、解碼、台灣時間、即時動態資料）。
 - 圖片（`App/RemoteImage.swift`）：選手大頭照用 ESPN 固定路徑 `a.espncdn.com/i/headshots/mma/players/full/{id}.png`，缺圖（404）顯示姓名縮寫；賽事海報／縮圖來自 TheSportsDB（測試金鑰 123，用日期 ±1 天對應）。圖片快取在 Caches/images，離線可看。
 - 右上鈴鐺：要通知權限、10 秒後測試通知、排「賽前 1 天」「主卡前 30 分」兩則 Time Sensitive 本地通知。
+
+## 緯來觀看連動（v0.5.0）
+
+- 使用者有付費訂閱緯來：Twitch 頻道 `vlsportofficial1`、緯來電視網 App（App Store id6756598143）。
+- 賽事頁倒數卡下方「緯來體育 轉播」卡（`App/Videoland.swift` 的 `WatchCard`）：
+  - 賽前／比賽中：「在 Twitch 看緯來」→ `twitch://stream/vlsportofficial1`，沒裝 Twitch 就開網頁；twitch.json 說直播中（45 分內的資料）顯示紅色「直播中」和直播標題。
+  - 賽後：「在 Twitch 看回放」→ 找早場前 3 小時～主卡後 10 小時建立的影片（優先 archive），`twitch://video/{id}`；找不到就開頻道影片頁。
+  - 「緯來電視網 App」：查不到公開 URL scheme，開 App Store 頁（已安裝會顯示「打開」），失敗開 sport.videoland.com.tw。
+- 通知（`NotificationScheduler`）：賽前 1 天、主卡前 30 分、早場開打、主卡開打；後三則 userInfo 帶 `openURL`，`AppDelegate`（在 Videoland.swift）點通知直接開 Twitch。App 在前景也會跳通知。
+- 直播偵測：`pipeline/build_twitch.py` 用 Twitch Helix（client credentials）查 streams 與 videos，寫 `data` 分支的 `twitch.json`；金鑰只在 GitHub Secrets `TWITCH_CLIENT_ID`、`TWITCH_CLIENT_SECRET`，沒設就略過（App 按鈕照常可用，只是沒有「直播中」與精準回放）。跟 events.json 同一個排程（data.yml）。
+- 注意：排程只在 main 上跑，PR 還沒合併前只有 push 分支或手動 Run workflow 才會更新資料。
 
 ## 下一步（P1）
 

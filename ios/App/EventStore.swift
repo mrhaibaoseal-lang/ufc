@@ -7,6 +7,8 @@ final class EventStore: ObservableObject {
     @Published private(set) var errorText: String?
     @Published private(set) var loading = false
     @Published private(set) var liveUpdatedAt: Date?
+    /// 緯來 Twitch 直播狀態與影片（twitch.json）
+    @Published private(set) var twitch: TwitchStatus?
 
     private var liveTask: Task<Void, Never>?
     /// 「場次-回合」第一次看到的時間，ESPN 沒給時鐘時拿來估回合開始
@@ -16,6 +18,10 @@ final class EventStore: ObservableObject {
         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("events.json")
     }
+    private var twitchCacheURL: URL {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("twitch.json")
+    }
 
     var nextEvent: FightEvent? { file?.nextEvent }
 
@@ -23,6 +29,20 @@ final class EventStore: ObservableObject {
         if let data = try? Data(contentsOf: cacheURL), let f = try? EventsDecoder.decode(data) {
             file = f
         }
+        if let data = try? Data(contentsOf: twitchCacheURL), let t = try? TwitchStatus.decode(data) {
+            twitch = t
+        }
+    }
+
+    /// 讀 twitch.json；失敗就沿用上次的（排程還沒設金鑰時檔案不存在，按鈕照樣能用）
+    func refreshTwitch() async {
+        var req = URLRequest(url: Videoland.twitchDataURL)
+        req.cachePolicy = .reloadIgnoringLocalCacheData
+        guard let (data, resp) = try? await URLSession.shared.data(for: req),
+              (resp as? HTTPURLResponse)?.statusCode == 200,
+              let t = try? TwitchStatus.decode(data) else { return }
+        twitch = t
+        try? data.write(to: twitchCacheURL, options: .atomic)
     }
 
     func refresh() async {
@@ -46,6 +66,7 @@ final class EventStore: ObservableObject {
         } catch {
             errorText = file == nil ? "載入失敗：\(error.localizedDescription)" : "離線中，顯示上次的資料"
         }
+        await refreshTwitch()
         // 每次開 App 都直接問 ESPN 一次，拿到最新的比賽狀態與結果
         await refreshLive()
     }
@@ -106,7 +127,7 @@ final class EventStore: ObservableObject {
                 let live = self?.nextEvent?.isInLiveWindow() ?? false
                 try? await Task.sleep(for: .seconds(live ? 60 : 600))
                 if Task.isCancelled { break }
-                if live { await self?.refreshLive() } else { await self?.refresh() }
+                if live { await self?.refreshLive(); await self?.refreshTwitch() } else { await self?.refresh() }
             }
         }
     }

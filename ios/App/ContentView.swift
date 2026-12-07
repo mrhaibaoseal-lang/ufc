@@ -10,6 +10,7 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     if let ev = store.nextEvent {
                         CountdownCard(event: ev)
+                        WatchCard(event: ev, twitch: store.twitch)
                         ForEach(ev.segments, id: \.key) { seg in
                             SegmentSection(key: seg.key, bouts: seg.bouts)
                         }
