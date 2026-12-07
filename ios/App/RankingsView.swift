@@ -136,8 +136,8 @@ struct RankingsView: View {
                         Button { selected = d.key } label: {
                             Text(d.nameZh).font(.subheadline.bold())
                                 .padding(.horizontal, 12).padding(.vertical, 7)
-                                .background(d.key == current?.key ? Color.octRed : Color.octCard)
-                                .foregroundStyle(.white)
+                                .background(d.key == current?.key ? Color.white : Color.octCard)
+                                .foregroundStyle(d.key == current?.key ? Color.black : .white)
                                 .clipShape(Capsule())
                         }
                         .id(d.key)
@@ -243,7 +243,7 @@ private struct RankRow: View {
         HStack(spacing: 10) {
             Text(f.rank).font(.octHeavy(20)).monospacedDigit().frame(width: 34)
             Headshot(fighter: f.fighter ?? Fighter(id: "", name: f.name, record: nil, country: nil, headshotUrl: nil),
-                     color: fav ? .octGold : .octRed, size: 40)
+                     color: fav ? .octGold : .hairline, size: 40)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     if let flag = f.flag { Text(flag).font(.caption) }
@@ -275,7 +275,7 @@ private struct FightLine: View {
             Text(note).font(.caption).foregroundStyle(.secondary).lineLimit(1)
         } else if let n = f.next, let ev = n.event {
             Text("下一場 " + (n.opponent.map { "vs \($0) · " } ?? "") + ev)
-                .font(.caption).foregroundStyle(Color.octRed).lineLimit(1)
+                .font(.caption).foregroundStyle(Color.ink2).lineLimit(1)
         } else if let l = f.last, let opp = l.opponent {
             Text("上一場 \(resultZh(l.result)) vs \(opp)")
                 .font(.caption).foregroundStyle(.secondary).lineLimit(1)
@@ -301,9 +301,9 @@ private struct MoveBadge: View {
         case .new:
             Text("NEW").font(.caption2.bold()).foregroundStyle(Color.octGold)
         case .change(let n) where n > 0:
-            Label("\(n)", systemImage: "arrowtriangle.up.fill").font(.caption2.bold()).foregroundStyle(.green)
+            Label("\(n)", systemImage: "arrowtriangle.up.fill").font(.caption2.bold()).foregroundStyle(Color.octWin)
         case .change(let n) where n < 0:
-            Label("\(-n)", systemImage: "arrowtriangle.down.fill").font(.caption2.bold()).foregroundStyle(Color.octRed)
+            Label("\(-n)", systemImage: "arrowtriangle.down.fill").font(.caption2.bold()).foregroundStyle(Color.ink3)
         default:
             Text("–").font(.caption2).foregroundStyle(.tertiary)
         }

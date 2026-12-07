@@ -12,15 +12,15 @@ struct FightLiveActivity: Widget {
             let s = ctx.state
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Text(s.redName).font(.caption.bold()).foregroundStyle(Color.octRed).lineLimit(1)
+                    Text(s.redName).font(.caption.bold()).foregroundStyle(Color.cornerRed).lineLimit(1)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Text(s.blueName).font(.caption.bold()).foregroundStyle(Color.octBlue).lineLimit(1)
+                    Text(s.blueName).font(.caption.bold()).foregroundStyle(Color.cornerBlue).lineLimit(1)
                 }
                 DynamicIslandExpandedRegion(.center) {
                     VStack(spacing: 0) {
                         Text(s.roundText).font(.octHeavy(16))
-                        RoundTimer(s: s).font(.system(size: 20, weight: .heavy, design: .monospaced))
+                        RoundTimer(s: s).font(.octHeavy(22)).monospacedDigit()
                     }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
@@ -71,7 +71,7 @@ struct LockScreenView: View {
                     Text("● LIVE").font(.caption2.bold()).padding(.horizontal, 5).padding(.vertical, 1)
                         .background(Color.octRed).clipShape(Capsule())
                 } else if s.phase == "next" {
-                    Text("下一場").font(.caption2.bold()).foregroundStyle(.secondary)
+                    Text("下一場").font(.caption2.bold()).foregroundStyle(Color.ink2)
                 }
                 Text(name).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                 Spacer()
@@ -79,13 +79,13 @@ struct LockScreenView: View {
             }
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(s.redName).font(.headline).foregroundStyle(.white).lineLimit(1)
-                    Text(s.blueName).font(.headline).foregroundStyle(.white.opacity(0.8)).lineLimit(1)
+                    HStack(spacing: 6) { Circle().fill(Color.cornerRed).frame(width: 6, height: 6); Text(s.redName).font(.headline).lineLimit(1) }
+                    HStack(spacing: 6) { Circle().fill(Color.cornerBlue).frame(width: 6, height: 6); Text(s.blueName).font(.headline).lineLimit(1) }
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 0) {
-                    Text(s.roundText).font(.octHeavy(18)).foregroundStyle(Color.octRed)
-                    RoundTimer(s: s).font(.system(size: 26, weight: .heavy, design: .monospaced))
+                    Text(s.roundText).font(.octHeavy(18)).foregroundStyle(Color.ink2)
+                    RoundTimer(s: s).font(.octHeavy(30)).monospacedDigit()
                         .frame(maxWidth: 110, alignment: .trailing)
                 }
             }
