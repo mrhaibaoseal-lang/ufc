@@ -2,7 +2,7 @@ import SwiftUI
 import UserNotifications
 
 /// 焦點分頁：只回答「下一場什麼時候、誰打誰、去哪看」。
-/// 賽前：賽事卡 → 轉播一行 → 分段戰卡。比賽時段：直播大縮圖 → 正在打 → 剛結束 → 分段戰卡。
+/// 賽前：賽事卡（頂端海報橫幅）→ 轉播列 → 分段戰卡。比賽時段：直播大縮圖 → 正在打 → 剛結束 → 分段戰卡。
 struct EventHomeView: View {
     @EnvironmentObject var store: EventStore
 
@@ -81,7 +81,7 @@ struct EventTitleLine: View {
     }
 }
 
-/// 賽事主卡：賽前倒數＋提醒／行事曆，賽後顯示主賽結果。海報只當底色，點右上看大圖。
+/// 賽事主卡：頂端海報橫幅（點一下看大圖），下方賽前倒數＋提醒／行事曆，賽後顯示主賽結果。
 struct EventHeroCard: View {
     let event: FightEvent
     @EnvironmentObject var favorites: FavoritesStore
@@ -92,54 +92,89 @@ struct EventHeroCard: View {
     private var finished: Bool { event.status == "post" }
 
     var body: some View {
-        VStack(spacing: 14) {
-            header
-            if let m = event.mainEvent {
-                NavigationLink(value: m) { faceOff(m) }.buttonStyle(.plain)
-            }
-            if finished {
-                resultLine
-            } else {
-                if let main = event.mainCardAt { CountdownView(target: main) }
-                timeChips
-                if event.status == "pre" {
-                    HStack(spacing: 10) {
-                        RemindButton(event: event)
-                        AddToCalendarButton(event: event)
+        VStack(spacing: 0) {
+            banner
+            VStack(spacing: 14) {
+                header
+                if let m = event.mainEvent {
+                    NavigationLink(value: m) { faceOff(m) }.buttonStyle(.plain)
+                }
+                if finished {
+                    resultLine
+                } else {
+                    if let main = event.mainCardAt { CountdownView(target: main) }
+                    timeChips
+                    if event.status == "pre" {
+                        HStack(spacing: 10) {
+                            RemindButton(event: event)
+                            AddToCalendarButton(event: event)
+                        }
                     }
                 }
             }
+            .padding(Space.cardPad)
         }
-        .padding(Space.cardPad)
         .frame(maxWidth: .infinity)
-        .background { background }
+        .background(Color.octCard)
         .clipShape(RoundedRectangle(cornerRadius: Space.bigRadius, style: .continuous))
         .sheet(isPresented: $showPoster) { PosterViewer(url: posterURL) }
     }
 
-    private var header: some View {
-        VStack(spacing: 4) {
-            HStack(alignment: .top) {
+    /// 頂端 16:9 清楚橫幅：下緣漸層融進卡片，賽事名壓在圖底；有海報時點一下看大圖
+    private var banner: some View {
+        Color.octCard2
+            .aspectRatio(16 / 9, contentMode: .fit)
+            .overlay {
+                if bannerURL != nil {
+                    RemoteImage(url: bannerURL, contentMode: .fill) { fallbackBanner }
+                } else {
+                    fallbackBanner
+                }
+            }
+            .overlay {
+                LinearGradient(stops: [.init(color: .clear, location: 0.35),
+                                       .init(color: Color.octCard, location: 1)],
+                               startPoint: .top, endPoint: .bottom)
+            }
+            .overlay(alignment: .bottomLeading) {
                 Text(event.title.uppercased())
                     .font(.octHeavy(28)).foregroundStyle(.white)
                     .lineLimit(2).minimumScaleFactor(0.7)
-                Spacer()
-                if posterURL != nil {
-                    Button { showPoster = true } label: {
-                        Image(systemName: "photo").font(.subheadline)
-                            .frame(width: 36, height: 36)
-                    }
-                    .buttonStyle(.glass)
-                    .accessibilityLabel("看宣傳海報")
+                    .shadow(color: .black.opacity(0.6), radius: 6)
+                    .padding(.horizontal, Space.cardPad).padding(.bottom, 4)
+            }
+            .clipped()
+            .contentShape(Rectangle())
+            .onTapGesture { if posterURL != nil { showPoster = true } }
+            .accessibilityAddTraits(posterURL != nil ? .isButton : [])
+            .accessibilityLabel(posterURL != nil ? "\(event.title)，點一下看大圖" : event.title)
+    }
+
+    /// 沒海報：主賽兩位頭像左右對切＋紅藍漸層
+    private var fallbackBanner: some View {
+        ZStack {
+            HStack(spacing: 0) {
+                Color.cornerRed.opacity(0.45)
+                Color.cornerBlue.opacity(0.45)
+            }
+            if let m = event.mainEvent {
+                HStack(spacing: 0) {
+                    RemoteImage(url: m.red.headshotUrl.flatMap(URL.init(string:)), contentMode: .fill) { Color.clear }
+                        .frame(maxWidth: .infinity).clipped()
+                    RemoteImage(url: m.blue.headshotUrl.flatMap(URL.init(string:)), contentMode: .fill) { Color.clear }
+                        .frame(maxWidth: .infinity).clipped()
                 }
             }
-            HStack(spacing: 6) {
-                if event.mainEvent?.titleFight == true { StatusPill(text: "冠軍戰", kind: .title) }
-                if let v = event.venue?.text, !v.isEmpty {
-                    Text(v).font(.footnote).foregroundStyle(Color.ink2).lineLimit(1)
-                }
-                Spacer()
+        }
+    }
+
+    private var header: some View {
+        HStack(spacing: 6) {
+            if event.mainEvent?.titleFight == true { StatusPill(text: "冠軍戰", kind: .title) }
+            if let v = event.venue?.text, !v.isEmpty {
+                Text(v).font(.footnote).foregroundStyle(Color.ink2).lineLimit(1)
             }
+            Spacer()
         }
     }
 
@@ -189,18 +224,6 @@ struct EventHeroCard: View {
             }
         } else {
             StatusPill(text: "賽事已結束", kind: .finished)
-        }
-    }
-
-    private var background: some View {
-        ZStack {
-            Color.octCard
-            if bannerURL != nil {
-                RemoteImage(url: bannerURL, contentMode: .fill) { Color.clear }
-                    .blur(radius: 18).opacity(0.35)
-            }
-            LinearGradient(colors: [Color.octRed.opacity(0.32), Color.octCard.opacity(0.4), Color.octCard],
-                           startPoint: .top, endPoint: .bottom)
         }
     }
 }
@@ -276,36 +299,75 @@ struct RemindButton: View {
 
 // MARK: - 轉播一行
 
-/// 賽前、賽後的轉播列：一行就好，開播時段才換成大縮圖（WatchCard）
+/// 賽前、賽後的轉播列：YouTube 側欄式（左小縮圖、右標題），開播時段才換成大縮圖（WatchCard）
 struct WatchBar: View {
     let event: FightEvent
     let twitch: TwitchStatus?
 
     private var finished: Bool { event.status == "post" }
+    private var target: Date? { event.startAt ?? event.mainCardAt }
 
     var body: some View {
-        Button(action: open) {
-            HStack(spacing: 12) {
-                Text("緯").font(.system(size: 16, weight: .heavy)).foregroundStyle(.white)
-                    .frame(width: 36, height: 36).background(Color.twitch, in: Circle())
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("緯來體育 Twitch").font(.subheadline.weight(.semibold)).foregroundStyle(.white)
-                    Text(subtitle).font(.footnote).foregroundStyle(Color.ink2).lineLimit(1)
+        HStack(alignment: .top, spacing: 12) {
+            Button(action: open) { thumb }.buttonStyle(.plain)
+            Button(action: open) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(finished ? "\(event.title) 回放" : event.title)
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(.white).lineLimit(2)
+                    Text("緯來體育 · Twitch").font(.footnote).foregroundStyle(Color.ink2).lineLimit(1)
+                    Text(subtitle).font(.footnote).foregroundStyle(Color.ink3).lineLimit(1)
                 }
-                Spacer(minLength: 4)
-                Text(finished ? "回放" : "觀看").font(.footnote.weight(.semibold)).foregroundStyle(.white)
-                    .padding(.horizontal, 12).padding(.vertical, 6)
-                    .background(Color.octCard2, in: Capsule())
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            .padding(12)
-            .background(Color.octCard, in: RoundedRectangle(cornerRadius: Space.rowRadius, style: .continuous))
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            Menu {
+                Button { Videoland.openVideolandApp() } label: { Label("改用緯來電視網 App", systemImage: "arrow.up.forward.app") }
+                Button { Videoland.openLive() } label: { Label("開 Twitch 直播頁", systemImage: "play.tv") }
+            } label: {
+                Image(systemName: "ellipsis").font(.subheadline.weight(.bold)).foregroundStyle(Color.ink2)
+                    .frame(width: 32, height: 32).contentShape(Rectangle())
+            }
+            .accessibilityLabel("更多")
         }
-        .buttonStyle(.plain)
-        .contextMenu {
-            Button { Videoland.openVideolandApp() } label: { Label("改用緯來電視網 App", systemImage: "arrow.up.forward.app") }
-            Button { Videoland.openLive() } label: { Label("開 Twitch 直播頁", systemImage: "play.tv") }
+        .padding(10)
+        .background(Color.octCard, in: RoundedRectangle(cornerRadius: Space.rowRadius, style: .continuous))
+    }
+
+    /// 小縮圖：紫色緯來底，不用海報（避免跟頂端橫幅重複）
+    private var thumb: some View {
+        ZStack {
+            LinearGradient(colors: [Color.twitch.opacity(0.85), Color.twitch.opacity(0.35), Color.octCard2],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            if finished {
+                Image(systemName: "play.circle.fill").font(.system(size: 28)).foregroundStyle(.white.opacity(0.92))
+            } else {
+                VStack(spacing: 2) {
+                    Text("尚未開播").font(.caption.weight(.heavy)).foregroundStyle(.white)
+                    if let target {
+                        TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                            Text(short(to: target, now: ctx.date))
+                                .font(.system(size: 12, weight: .bold, design: .monospaced))
+                                .foregroundStyle(Color.octGold)
+                        }
+                    }
+                }
+            }
         }
+        .frame(width: 116, height: 65)
+        .overlay(alignment: .bottomTrailing) {
+            Text(finished ? "回放" : "Twitch").font(.system(size: 10, weight: .bold)).foregroundStyle(.white)
+                .padding(.horizontal, 5).padding(.vertical, 2)
+                .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 3)).padding(4)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+    }
+
+    private func short(to date: Date, now: Date) -> String {
+        let s = max(0, Int(date.timeIntervalSince(now)))
+        let d = s / 86_400, h = s % 86_400 / 3600, m = s % 3600 / 60, sec = s % 60
+        if d > 0 { return "\(d) 天 \(h) 時" }
+        return String(format: "%02d:%02d:%02d", h, m, sec)
     }
 
     private var subtitle: String {
@@ -313,7 +375,7 @@ struct WatchBar: View {
             if let v = twitch?.replay(for: event), let c = v.createdAt { return "回放 · \(TW.time(c))" }
             return "到 Twitch 影片頁找回放"
         }
-        if let s = event.startAt ?? event.mainCardAt { return "\(TW.time(s)) 開播 · 尚未開播" }
+        if let t = target { return "\(TW.time(t)) 開播" }
         return "尚未開播"
     }
 
