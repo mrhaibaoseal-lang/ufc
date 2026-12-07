@@ -4,7 +4,7 @@
 介面改版規劃：https://claude.ai/artifact/UzwALfwmfCMotsJb17d2DU
 v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/artifact/Vh4gGZjR4DkFPMNvmV7EFF
 
-## 目前進度（最新 v0.13.0）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
+## 目前進度（最新 v0.14.0）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
 
 | 項目 | 位置 | 說明 |
 | --- | --- | --- |
@@ -128,7 +128,12 @@ v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/art
 
 - `FighterView` 概覽在「下一場」後新增「相關新聞」：從 `NewsStore`（news.json，7 天）用 `NameMatch.mentions` 比對標題＋摘要，最多 5 則，用 `NewsRow`，點開 App 內 Safari；中文標題用新聞頁已翻好的（跟新聞頁「中／EN」開關同步，沒翻過顯示原文）。進頁時順便 `news.refresh()`。
 
+### v0.14.0 排名顯示與名次變動通知【已實作，PR 待合併；雲端沒有 swiftc，請看 Actions 結果】
+
+- 選手頁頭部排名膠囊加名次變動（「輕量級 #3 ▲2」，`RankText`、`RankingsStore.entries(forFighter:)`）；「我的」收藏列名字旁顯示排名＋變動，冠軍金色。
+- `App/RankAlerts.swift`：App 啟動／回前景／收藏變動時讀 rankings.json，跟 UserDefaults `rankSnapshot.v1`（收藏選手各量級名次）比對，升降、進榜、跌出榜外發本機通知（`NotificationScheduler.notifyRankChanges`，2 秒後響，最多 10 則）。第一次看到某位收藏選手只記錄不通知。「我的」→ 提醒時間有開關（`rank.alerts`，預設開）。
+- 限制：側載沒有推播，App 沒開就偵測不到；排名資料本身每 6 小時排程更新（維基來源，官方通常每週二更新）。
+
 ### 其他待辦
 
 - 猜勝負延伸：分享戰績圖卡、各量級命中率、跟賠率熱門比較（「莊家命中率」）。
-- 排名延伸：選手頁／收藏頁顯示名次、收藏選手名次變動提示（rankings.json 已有 move 欄位）。

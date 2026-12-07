@@ -124,6 +124,20 @@ final class NotificationScheduler {
         }
     }
 
+    /// 排名有變：馬上發一則本機通知（側載沒有推播，只能在 App 開著讀到新排名時發）
+    func notifyRankChanges(_ lines: [(id: String, name: String, text: String)]) async {
+        let settings = await center.notificationSettings()
+        guard settings.authorizationStatus == .authorized else { return }
+        for l in lines.prefix(10) {
+            let content = UNMutableNotificationContent()
+            content.title = "📈 \(l.name) 排名變動"
+            content.body = l.text
+            content.sound = .default
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 2, repeats: false)
+            try? await center.add(UNNotificationRequest(identifier: "rank-\(l.id)-\(Int(Date().timeIntervalSince1970))", content: content, trigger: trigger))
+        }
+    }
+
     func scheduleTest(after seconds: TimeInterval = 10) async {
         await add(id: "test-\(UUID().uuidString)", title: "Octagon Alert", body: "測試通知：提醒功能正常 🥊",
                   at: Date().addingTimeInterval(seconds))

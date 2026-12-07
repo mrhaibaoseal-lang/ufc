@@ -107,10 +107,10 @@ struct FighterView: View {
         return parts.joined(separator: " · ")
     }
 
-    /// 排名（不含 P4P 以外的重複），例「輕量級 #3」
+    /// 排名，例「輕量級 #3 ▲2」
     private var rankText: [String] {
-        rankings.ranks(forFighter: fighter.id).prefix(2).map { r in
-            r.rank == "C" ? "\(r.division)冠軍" : r.rank == "IC" ? "\(r.division)暫定冠軍" : "\(r.division) #\(r.rank)"
+        rankings.entries(forFighter: fighter.id).prefix(2).map { e in
+            RankText.label(division: e.division.nameZh, rank: e.entry.rank) + (RankText.moveText(e.entry.move).map { " \($0)" } ?? "")
         }
     }
 

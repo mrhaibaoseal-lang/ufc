@@ -87,6 +87,13 @@ final class RankingsStore: ObservableObject {
         LocalStore.write(data, "rankings.json")
     }
 
+    /// 某位選手在各量級的排名列（含名次變動），給選手頁、收藏頁用
+    func entries(forFighter id: String) -> [(division: RankingsFile.Division, entry: RankingsFile.Ranked)] {
+        (file?.divisions ?? []).compactMap { d in
+            d.fighters.first { $0.id == id }.map { (d, $0) }
+        }
+    }
+
     /// 收藏選手的名次（給選手頁、收藏頁用）
     func ranks(forFighter id: String) -> [(division: String, rank: String)] {
         (file?.divisions ?? []).compactMap { d in

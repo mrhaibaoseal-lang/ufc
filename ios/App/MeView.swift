@@ -11,6 +11,7 @@ struct MeView: View {
     @EnvironmentObject var reminder: ReminderPrefsStore
     @EnvironmentObject var picks: PicksStore
     @AppStorage("showOdds") private var showOdds = true
+    @AppStorage(RankAlerts.enabledKey) private var rankAlerts = true
     @State private var notifyText: String?
     @State private var pending: Int?
 
@@ -86,7 +87,7 @@ struct MeView: View {
                 if !favorites.list.isEmpty { Text("\(favorites.list.count) 位") }
             }
         } footer: {
-            if !favorites.list.isEmpty { Text("左滑可取消收藏。") }
+            if !favorites.list.isEmpty { Text("左滑可取消收藏。收藏選手的名次有變時，App 開著會發通知。") }
         }
     }
 
@@ -94,7 +95,14 @@ struct MeView: View {
         HStack(spacing: 12) {
             Headshot(fighter: fav.fighter, color: .octGold, size: 44)
             VStack(alignment: .leading, spacing: 2) {
-                Text(fav.name).font(.headline).foregroundStyle(.white).lineLimit(1)
+                HStack(spacing: 6) {
+                    Text(fav.name).font(.headline).foregroundStyle(.white).lineLimit(1)
+                    if let e = rankings.entries(forFighter: fav.id).first {
+                        Text(RankText.label(division: e.division.nameZh, rank: e.entry.rank) + (RankText.moveText(e.entry.move).map { " \($0)" } ?? ""))
+                            .font(.caption2.bold()).foregroundStyle(e.entry.isChampion ? Color.octGold : Color.ink2)
+                            .lineLimit(1)
+                    }
+                }
                 if let fb = history.upcomingMerged(with: store.file).upcomingBout(for: fav.id) {
                     let t = fb.bout.scheduledAt ?? fb.event.startAt
                     Text("下一場 " + (t.map { TW.monthDay($0) + " · " } ?? "") + "vs \(fb.opponent.name)")
@@ -167,6 +175,7 @@ struct MeView: View {
             Toggle("主卡開打時提醒", isOn: $reminder.prefs.mainAlert)
             menu("收藏選手出賽前", \.favFighterBefore, ReminderPrefs.minuteOptions)
             menu("收藏單場開打前", \.boutBefore, ReminderPrefs.minuteOptions)
+            Toggle("收藏選手名次變動時通知", isOn: $rankAlerts).tint(.octGold)
         } header: {
             Text("提醒時間")
         } footer: {
