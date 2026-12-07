@@ -2,7 +2,7 @@
 
 規劃文件：https://claude.ai/artifact/LzKpHASYyBoLS2B2BxmbWr
 
-## 目前進度：P0 地基＋緯來觀看連動（v0.5.0～0.5.1）
+## 目前進度：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）
 
 | 項目 | 位置 | 說明 |
 | --- | --- | --- |
@@ -41,6 +41,22 @@
 - 直播偵測：`pipeline/build_twitch.py` 用 Twitch Helix（client credentials）查 streams 與 videos，寫 `data` 分支的 `twitch.json`；金鑰只在 GitHub Secrets `TWITCH_CLIENT_ID`、`TWITCH_CLIENT_SECRET`，沒設就略過（App 按鈕照常可用，只是沒有「直播中」與精準回放）。跟 events.json 同一個排程（data.yml）。
 - 注意：排程只在 main 上跑，PR 還沒合併前只有 push 分支或手動 Run workflow 才會更新資料。
 
-## 下一步（P1）
+## 選手頁、收藏選手、賽事列表（v0.6.0）
 
-賽事列表與過去賽果、選手頁、收藏選手／比賽、可自訂提醒、Widget、行事曆、SwiftData 快取。
+- App 底部三個分頁：下一場（原首頁）、賽事（列表）、收藏。
+- 選手頁（`App/FighterView.swift`、資料 `App/AthleteService.swift`）：App 直接讀 ESPN，不經 pipeline。
+  - 個人資料：`site.web.api.espn.com/apis/common/v3/sports/mma/athletes/{id}`（戰績、KO／降服勝敗、身高、體重、臂展、年齡、架式、風格、團隊、國旗）。
+  - 戰史：`sports.core.api.espn.com/v2/sports/mma/athletes/{id}/eventlog?limit=200`（新到舊，含未打的下一場），每場再抓 competition（日期、量級、勝方、對手 id）、status（方式、回合、時間）、對手 athlete、event（賽事名）。先抓 6 場（近 5 場＋下一場），「載入更多」每次 10 場。core 的 $ref 是 http://，要換 https（ATS）。
+  - 快取：Caches/athletes/{id}.json，6 小時內不重抓，下拉強制更新；已打完的場次沿用快取。
+  - 沒有單次就能拿完整戰史的端點（試過 fightlog／fighthistory／gamelog 等都 404）；UFCStats 被擋不用。
+- 從戰卡點選手（首頁倒數卡大頭照、每場兩邊）進選手頁；戰史裡點對手也能進對手的選手頁。
+- 收藏（`App/Favorites.swift`）：UserDefaults `favoriteFighters.v1`，選手頁右上星星切換；收藏分頁顯示戰績與下一場，左滑取消。戰卡上收藏的選手名字旁有星星、頭像框變金色。
+- 收藏選手出賽提醒（`NotificationScheduler.scheduleFavoriteAlerts`）：所有已公布賽事中，收藏選手所在卡別開打前 15 分鐘，id `fav-{boutId}`，最多 20 則；收藏、events.json、年份檔有變就整批重排（`OctagonAlertApp.rescheduleFavorites`）。
+- 賽事列表（`App/EventList.swift`）：「即將到來」＝今年＋明年未結束賽事；「過去賽事」依年份（右上選年份，2010 起）。點進去是完整戰卡（勝方、方式、回合、裁判分數），已結束的賽事有緯來 Twitch 回放卡。下一場用 events.json 版本（有賠率、即時戰況）。
+- 年份資料（`pipeline/build_history.py`，data.yml 每次排程跑）：ESPN `scoreboard?dates=YYYY` 一次回整年全部賽事＋完整戰卡，寫 data 分支 `years/YYYY.json`（跟 events.json 同結構）與 `years/index.json`。去年、今年、明年每次重建；更早的年份寫一次就保留（`FORMAT` 加 1 會全部重建）。舊賽事 ESPN 沒寫方式，有裁判分數就當判定，其他只有回合與時間。
+- 年份檔沒有海報（TheSportsDB 免費金鑰只給最近幾場），列表用主賽兩位選手頭像。
+
+## 下一步
+
+- 猜勝負遊戲「籠邊預言家」（P2，可用選手頁與賽事列表的資料）。
+- P1 其餘：收藏單場比賽、可自訂提醒時間、加入行事曆、Widget 加收藏選手。
