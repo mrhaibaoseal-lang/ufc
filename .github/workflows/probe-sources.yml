@@ -26,7 +26,10 @@ jobs:
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           PROBE_ONLY: ${{ github.event.inputs.only }}
+        if: github.event_name == 'workflow_dispatch'
         run: python pipeline/probe/probe_sources.py
+      - name: Probe schedule endpoints
+        run: python pipeline/probe/probe_schedule.py
       - uses: actions/upload-artifact@v4
         if: hashFiles('probe-results.md') != ''
         with:

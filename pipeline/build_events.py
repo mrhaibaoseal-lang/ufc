@@ -142,6 +142,8 @@ def result(comp, comps):
         scores = [f"{int(x['value'])}-{int(y['value'])}" for x, y in zip(a, b)]
     except (KeyError, IndexError, TypeError, ValueError):
         pass
+    if not method and scores:
+        method = "Decision"  # 舊賽事 ESPN 沒寫方式，有裁判分數就是判定
     return {"method": method, "round": st.get("period"), "time": st.get("displayClock"),
             "scores": scores or None}
 

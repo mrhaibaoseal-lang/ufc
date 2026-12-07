@@ -4,12 +4,21 @@ import SwiftUI
 struct OctagonAlertApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var store = EventStore()
+    @StateObject private var favorites = FavoritesStore()
+    @StateObject private var history = HistoryStore()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .environmentObject(store)
+                .environmentObject(favorites)
+                .environmentObject(history)
+                // 收藏、戰卡（events.json 或年份檔）有變就重排「收藏選手出賽」提醒
+                .onChange(of: favorites.list) { _, _ in rescheduleFavorites() }
+                .onChange(of: store.file?.generatedAt) { _, _ in rescheduleFavorites() }
+                .onChange(of: history.upcoming.map { "\($0.id)\($0.startAt?.timeIntervalSince1970 ?? 0)" }) { _, _ in rescheduleFavorites() }
+                .task { await history.load(HistoryStore.thisYear); await history.load(HistoryStore.thisYear + 1) }
                 .preferredColorScheme(.dark)
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
@@ -20,5 +29,11 @@ struct OctagonAlertApp: App {
                 store.stopLiveLoop()
             }
         }
+    }
+
+    private func rescheduleFavorites() {
+        let events = history.upcomingMerged(with: store.file)
+        let list = favorites.list
+        Task { await NotificationScheduler.shared.scheduleFavoriteAlerts(events: events, favorites: list) }
     }
 }
