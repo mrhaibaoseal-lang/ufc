@@ -10,6 +10,7 @@ struct MeView: View {
     @EnvironmentObject var favBouts: FavoriteBoutsStore
     @EnvironmentObject var reminder: ReminderPrefsStore
     @EnvironmentObject var picks: PicksStore
+    @AppStorage("showOdds") private var showOdds = true
     @State private var notifyText: String?
     @State private var pending: Int?
 
@@ -21,6 +22,7 @@ struct MeView: View {
                 favoriteBoutsSection
                 notifySection
                 timingSection
+                displaySection
                 aboutSection
             }
             .listStyle(.insetGrouped)
@@ -139,6 +141,20 @@ struct MeView: View {
                 Text("在戰卡或對戰詳情按鈴鐺收藏；已結束的場次自動隱藏。左滑可取消。")
             }
         }
+    }
+
+    // MARK: - 顯示
+
+    private var displaySection: some View {
+        Section {
+            Toggle("戰卡顯示賠率與勝率", isOn: $showOdds)
+        } header: {
+            Text("顯示")
+        } footer: {
+            Text("關閉後戰卡列與對戰詳情都不顯示賠率、勝率條。籠邊預言家的冷門加分仍會顯示。")
+        }
+        .listRowBackground(Color.octCard)
+        .tint(.octGold)
     }
 
     // MARK: - 提醒時間

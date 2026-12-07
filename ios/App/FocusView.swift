@@ -472,6 +472,7 @@ struct BoutCardSection: View {
 /// 戰卡一列：量級＋時間／兩位選手＋戰績／勝率條。整列可點進對戰詳情。
 struct BoutRow: View {
     let bout: Bout
+    @AppStorage("showOdds") private var showOdds = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -483,7 +484,7 @@ struct BoutRow: View {
                 trailing
             }
             BoutNames(bout: bout, avatar: 36)
-            if bout.status == "pre", let o = bout.odds {
+            if showOdds, bout.status == "pre", let o = bout.odds {
                 WinProbabilityBar(odds: o)
             }
         }
