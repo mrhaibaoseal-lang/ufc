@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-07T06:46:52Z",
+ "generatedAt": "2026-12-07T06:55:14Z",
  "sources": [
   "ESPN",
   "The Odds API"
@@ -46,11 +46,14 @@
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png"
      },
      "winner": null,
+     "round": 0,
+     "clock": "-",
+     "result": null,
      "odds": {
       "red": -145,
       "blue": 124,
       "books": 6,
-      "updatedAt": "2026-12-07T06:46:47Z"
+      "updatedAt": "2026-12-07T06:55:06Z"
      },
      "order": 1,
      "segment": "main",
@@ -81,11 +84,14 @@
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/rus.png"
      },
      "winner": null,
+     "round": 0,
+     "clock": "-",
+     "result": null,
      "odds": {
       "red": 160,
       "blue": -200,
       "books": 5,
-      "updatedAt": "2026-12-07T06:46:47Z"
+      "updatedAt": "2026-12-07T06:55:06Z"
      },
      "order": 2,
      "segment": "main"
@@ -115,11 +121,14 @@
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png"
      },
      "winner": null,
+     "round": 0,
+     "clock": "-",
+     "result": null,
      "odds": {
       "red": -235,
       "blue": 195,
       "books": 6,
-      "updatedAt": "2026-12-07T06:46:47Z"
+      "updatedAt": "2026-12-07T06:55:06Z"
      },
      "order": 3,
      "segment": "main"
@@ -149,11 +158,14 @@
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/chi.png"
      },
      "winner": null,
+     "round": 0,
+     "clock": "-",
+     "result": null,
      "odds": {
       "red": -835,
       "blue": 568,
       "books": 4,
-      "updatedAt": "2026-12-07T06:46:47Z"
+      "updatedAt": "2026-12-07T06:55:06Z"
      },
      "order": 4,
      "segment": "main"
@@ -183,11 +195,14 @@
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png"
      },
      "winner": null,
+     "round": 0,
+     "clock": "-",
+     "result": null,
      "odds": {
       "red": 220,
       "blue": -270,
       "books": 6,
-      "updatedAt": "2026-12-07T06:46:47Z"
+      "updatedAt": "2026-12-07T06:55:06Z"
      },
      "order": 5,
      "segment": "prelims"
@@ -217,11 +232,14 @@
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png"
      },
      "winner": null,
+     "round": 0,
+     "clock": "-",
+     "result": null,
      "odds": {
       "red": 200,
       "blue": -240,
       "books": 6,
-      "updatedAt": "2026-12-07T06:46:47Z"
+      "updatedAt": "2026-12-07T06:55:06Z"
      },
      "order": 6,
      "segment": "prelims"
@@ -251,11 +269,14 @@
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png"
      },
      "winner": null,
+     "round": 0,
+     "clock": "-",
+     "result": null,
      "odds": {
       "red": 270,
       "blue": -330,
       "books": 6,
-      "updatedAt": "2026-12-07T06:46:47Z"
+      "updatedAt": "2026-12-07T06:55:06Z"
      },
      "order": 7,
      "segment": "prelims"
@@ -285,11 +306,14 @@
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png"
      },
      "winner": null,
+     "round": 0,
+     "clock": "-",
+     "result": null,
      "odds": {
       "red": -345,
       "blue": 280,
       "books": 6,
-      "updatedAt": "2026-12-07T06:46:47Z"
+      "updatedAt": "2026-12-07T06:55:06Z"
      },
      "order": 8,
      "segment": "prelims"
@@ -319,11 +343,14 @@
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/nzl.png"
      },
      "winner": null,
+     "round": 0,
+     "clock": "-",
+     "result": null,
      "odds": {
       "red": 129,
       "blue": -150,
       "books": 6,
-      "updatedAt": "2026-12-07T06:46:47Z"
+      "updatedAt": "2026-12-07T06:55:06Z"
      },
      "order": 9,
      "segment": "early_prelims"
@@ -353,11 +380,14 @@
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/chi.png"
      },
      "winner": null,
+     "round": 0,
+     "clock": "-",
+     "result": null,
      "odds": {
       "red": -230,
       "blue": 190,
       "books": 6,
-      "updatedAt": "2026-12-07T06:46:47Z"
+      "updatedAt": "2026-12-07T06:55:06Z"
      },
      "order": 10,
      "segment": "early_prelims"
