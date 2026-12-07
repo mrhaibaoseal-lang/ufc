@@ -167,6 +167,12 @@ v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/art
 - pipeline：`build_history` ESPN 回空或少一半以上保留舊年份檔；`build_news` 全部來源失敗不重寫；`build_search` 選手數為 0 或少一半以上保留舊檔；新增 `pipeline/validate_data.py`（data.yml 發佈前一步）：每個 JSON 要解得開且不空，不合格就還原 data 分支上一版（新檔刪除），以 `::error` 標出。
 - ios.yml：feather-source 建 Release 沒指定 commit，tag 會建在當下 main 最新 commit（分支建置也是），所以以前的 tag 都不可信。現在發佈後把 `feather-v{版本}-{run}` tag 移到這次建置的 commit（`GITHUB_SHA`）。v0.17.0 以前的舊 tag 沒改。
 
+### v0.18.0 比賽日即時模式＋戰史圖表【PR 待合併；雲端沒有 swiftc，尚未編譯，請看 Actions 結果】
+- 比賽日即時模式（`App/LiveMode.swift` 新檔；`EventPage` 比賽時段改用 `LiveModePanel`，取代 `LiveNowCard`，該 struct 已無人用）：整場進度條與「幾秒前更新」、正在打的場次（52pt 頭像、R1..Rn 回合進度、依 ESPN 本回合已打時間＋上次更新後經過時間推估的回合倒數，標「推估」）、下一場預告（order 大的先打）、場間休息／即將開打／全部打完狀態。畫面出現時 `isIdleTimerDisabled = true` 不自動鎖屏。
+- 更積極更新（`EventStore.startLiveLoop`）：有場次在打每 15 秒、比賽時段其他時間每 30 秒讀 ESPN scoreboard；Twitch 狀態約每 60 秒。非比賽時段維持 10 分鐘。
+- 選手頁新增「圖表」分頁（`App/FighterCharts.swift` 新檔，Swift Charts）：勝敗趨勢（累積淨勝場折線＋勝敗點）、勝法比例（環圈圖，勝／敗切換，KO/TKO、降服、判定）、量級分布（各量級勝敗長條）。戰史是分批載入，沒載完時頂端提示並有「載入全部戰史」（`FighterView.loadAll`）。
+- 取捨：ESPN 沒有每位對手的量級，「量級分布」是這位選手自己出賽的量級；深淺色切換依使用者指示不做。
+
 ### 小工具同步收藏（評估結論）
 
 不做 App Group 同步：Feather 重簽會改 bundle id 與 entitlements，App Group 在側載環境很可能失效。v0.12.0 已改成小工具用 AppIntent 自選最多 3 位選手，不依賴 App Group。
