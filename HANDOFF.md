@@ -4,7 +4,7 @@
 介面改版規劃：https://claude.ai/artifact/UzwALfwmfCMotsJb17d2DU
 v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/artifact/Vh4gGZjR4DkFPMNvmV7EFF
 
-## 目前進度（最新 v0.14.0）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
+## 目前進度（最新 v0.15.0）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
 
 | 項目 | 位置 | 說明 |
 | --- | --- | --- |
@@ -134,6 +134,17 @@ v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/art
 - `App/RankAlerts.swift`：App 啟動／回前景／收藏變動時讀 rankings.json，跟 UserDefaults `rankSnapshot.v1`（收藏選手各量級名次）比對，升降、進榜、跌出榜外發本機通知（`NotificationScheduler.notifyRankChanges`，2 秒後響，最多 10 則）。第一次看到某位收藏選手只記錄不通知。「我的」→ 提醒時間有開關（`rank.alerts`，預設開）。
 - 限制：側載沒有推播，App 沒開就偵測不到；排名資料本身每 6 小時排程更新（維基來源，官方通常每週二更新）。
 
+### v0.15.0 猜勝負延伸【已實作，PR 待合併；雲端沒有 swiftc，請看 Actions 結果】
+
+- `Pick` 新增 `weightClass`、`favSide`（賠率熱門那方，`Odds.favoriteSide`＝美式賠率數字小的）、`winnerSide`（皆 optional，舊資料相容；結算與每次開 App 時從戰卡補）。
+- 戰績頁（`PicksHistoryView`）新增「各量級命中率」「你 vs 莊家」（只算有賠率的已結算場；莊家＝賠率熱門那方的預測）。
+- 分享戰績圖卡：`PicksShareCard`（360×480，`ImageRenderer` 3 倍轉圖）＋右上 `ShareLink`，有結算過才出現。
+- 注意：舊預測若結算時戰卡已沒有賠率，就不列入莊家比較。
+
+### 小工具同步收藏（評估結論）
+
+不做 App Group 同步：Feather 重簽會改 bundle id 與 entitlements，App Group 在側載環境很可能失效。v0.12.0 已改成小工具用 AppIntent 自選最多 3 位選手，不依賴 App Group。
+
 ### 其他待辦
 
-- 猜勝負延伸：分享戰績圖卡、各量級命中率、跟賠率熱門比較（「莊家命中率」）。
+（HANDOFF 列的項目已全部完成。）

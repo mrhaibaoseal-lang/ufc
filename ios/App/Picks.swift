@@ -35,8 +35,21 @@ struct Pick: Codable, Identifiable, Hashable {
     var resultText: String?
     var gradedAt: Date?
 
+    // v0.15：量級命中率、莊家（賠率熱門）比較用。舊預測缺的欄位在結算時補
+    var weightClass: String?
+    var favSide: String?      // 賠率熱門那方（賠率數字較小的）；沒賠率 nil
+    var winnerSide: String?   // 實際勝方
+
     var pickedName: String { side == "red" ? redName : blueName }
     var isUnderdog: Bool { (odds ?? 0) > 0 }
+}
+
+extension Odds {
+    /// 賠率熱門那方（美式賠率數字小的）；兩邊一樣或缺 → nil
+    var favoriteSide: String? {
+        if red == blue { return nil }
+        return red < blue ? "red" : "blue"
+    }
 }
 
 /// 計分規則（顯示在說明頁，改這裡就好）
@@ -57,6 +70,9 @@ enum PickScoring {
         guard b.status == "post" else { return nil }
         var g = p
         g.gradedAt = Date()
+        g.weightClass = g.weightClass ?? b.weightClass
+        g.favSide = g.favSide ?? b.odds?.favoriteSide
+        g.winnerSide = b.winner
         g.resultText = [b.winner.map { ($0 == "red" ? b.red.name : b.blue.name) + " 勝" }, b.result?.summary]
             .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
         guard let w = b.winner else {   // 平手、無效比賽：不計
@@ -88,7 +104,20 @@ enum PickScoring {
     }
 }
 
+/// 某量級的命中情況
+struct DivisionStat: Identifiable {
+    let name: String
+    var won = 0, total = 0
+    var id: String { name }
+    var rate: Double { total > 0 ? Double(won) / Double(total) : 0 }
+}
+
 struct PickStats {
+    var divisions: [DivisionStat] = []
+    /// 有賠率的已結算場次：你猜中幾場、賠率熱門（莊家）猜中幾場
+    var bookSample = 0, bookHits = 0, bookYouHits = 0
+    var bookRateText: String { bookSample > 0 ? "\(Int((Double(bookHits) / Double(bookSample) * 100).rounded()))%" : "—" }
+    var bookYouRateText: String { bookSample > 0 ? "\(Int((Double(bookYouHits) / Double(bookSample) * 100).rounded()))%" : "—" }
     var settled = 0, won = 0, points = 0, streak = 0, bestStreak = 0, underdogWins = 0, methodHits = 0, pending = 0
     var hitRate: Double? { settled > 0 ? Double(won) / Double(settled) : nil }
     var hitRateText: String { hitRate.map { "\(Int(($0 * 100).rounded()))%" } ?? "—" }
@@ -99,7 +128,18 @@ struct PickStats {
         let done = picks.filter { $0.outcome == .won || $0.outcome == .lost }
             .sorted { ($0.scheduledAt ?? $0.madeAt) < ($1.scheduledAt ?? $1.madeAt) }
         var run = 0
+        var divs: [String: DivisionStat] = [:]
         for p in done {
+            let dn = WeightClassName.zh(p.weightClass) ?? "其他"
+            var d = divs[dn] ?? DivisionStat(name: dn)
+            d.total += 1
+            if p.outcome == .won { d.won += 1 }
+            divs[dn] = d
+            if let fav = p.favSide, let w = p.winnerSide {
+                bookSample += 1
+                if fav == w { bookHits += 1 }
+                if p.outcome == .won { bookYouHits += 1 }
+            }
             settled += 1
             points += p.points
             if p.outcome == .won {
@@ -112,6 +152,7 @@ struct PickStats {
             }
         }
         streak = run
+        divisions = divs.values.sorted { $0.total != $1.total ? $0.total > $1.total : $0.name < $1.name }
     }
 }
 
@@ -156,6 +197,8 @@ final class PicksStore: ObservableObject {
                                     side: side, method: nil, round: nil, odds: nil, madeAt: Date())
         if p.side != side { p.side = side }
         p.odds = b.odds.map { side == "red" ? $0.red : $0.blue }
+        p.weightClass = b.weightClass ?? p.weightClass
+        p.favSide = b.odds?.favoriteSide ?? p.favSide
         p.scheduledAt = b.scheduledAt ?? p.scheduledAt
         if let event { p.eventId = event.id; p.eventTitle = event.title }
         p.madeAt = Date()
@@ -184,6 +227,8 @@ final class PicksStore: ObservableObject {
         var changed = 0, dirty = false
         for (id, p) in picks where p.outcome == .pending {
             if let b = byId[id] {
+                if p.weightClass == nil, let w = b.weightClass { picks[id]?.weightClass = w; dirty = true }
+                if p.favSide == nil, let f = b.odds?.favoriteSide { picks[id]?.favSide = f; dirty = true }
                 if let g = PickScoring.grade(p, bout: b) { picks[id] = g; changed += 1 }
                 else if b.scheduledAt != nil, b.scheduledAt != p.scheduledAt {
                     picks[id]?.scheduledAt = b.scheduledAt   // 改期
@@ -509,6 +554,7 @@ struct PickStatsGrid: View {
 
 struct PicksHistoryView: View {
     @EnvironmentObject var picks: PicksStore
+    @State private var shareImage: UIImage?
 
     var body: some View {
         let s = picks.stats
@@ -524,6 +570,36 @@ struct PicksHistoryView: View {
                 .font(.footnote).foregroundStyle(Color.ink2)
             }
             .listRowBackground(Color.octCard)
+
+            if !s.divisions.isEmpty {
+                Section {
+                    ForEach(s.divisions) { d in
+                        HStack {
+                            Text(d.name).font(.subheadline)
+                            Spacer()
+                            Text("\(d.won)/\(d.total)").font(.footnote.monospacedDigit()).foregroundStyle(Color.ink3)
+                            Text("\(Int((d.rate * 100).rounded()))%")
+                                .font(.subheadline.bold().monospacedDigit())
+                                .foregroundStyle(d.rate >= 0.5 ? Color.octGold : Color.ink2)
+                                .frame(width: 48, alignment: .trailing)
+                        }
+                    }
+                } header: { Text("各量級命中率") }
+                .listRowBackground(Color.octCard)
+            }
+
+            if s.bookSample > 0 {
+                Section {
+                    HStack {
+                        bookCell("你", s.bookYouRateText, "\(s.bookYouHits)/\(s.bookSample)", you: true)
+                        bookCell("莊家（賠率熱門）", s.bookRateText, "\(s.bookHits)/\(s.bookSample)", you: false)
+                    }
+                    .padding(.vertical, 4)
+                } header: { Text("你 vs 莊家") } footer: {
+                    Text("只算有賠率的已結算場次：賠率數字較小的一方當作莊家的預測。\(s.bookYouHits > s.bookHits ? "你比莊家準 🎯" : s.bookYouHits == s.bookHits ? "跟莊家打平" : "莊家目前領先")")
+                }
+                .listRowBackground(Color.octCard)
+            }
 
             let groups = Dictionary(grouping: all, by: \.eventId)
             let order = all.map(\.eventId).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
@@ -561,13 +637,40 @@ struct PicksHistoryView: View {
         .scrollContentBackground(.hidden)
         .background(Color.octBG.ignoresSafeArea())
         .navigationTitle("我的預言戰績")
-        .onAppear { picks.newlyGraded = 0 }
+        .onAppear { picks.newlyGraded = 0; renderShare() }
+        .onChange(of: s.points) { _, _ in renderShare() }
+        .onChange(of: s.settled) { _, _ in renderShare() }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if let img = shareImage, s.settled > 0 {
+                    ShareLink(item: Image(uiImage: img),
+                              preview: SharePreview("籠邊預言家戰績", image: Image(uiImage: img))) {
+                        Image(systemName: "square.and.arrow.up")
+                    }
+                }
+            }
+        }
         .overlay {
             if all.isEmpty {
                 ContentUnavailableView("還沒有預測", systemImage: "wand.and.stars",
                                        description: Text("到焦點或賽程打開戰卡，點「籠邊預言家」開始預測。"))
             }
         }
+    }
+
+    private func bookCell(_ title: String, _ rate: String, _ frac: String, you: Bool) -> some View {
+        VStack(spacing: 2) {
+            Text(rate).font(.octHeavy(28).monospacedDigit()).foregroundStyle(you ? Color.octGold : .white)
+            Text(title).font(.caption).foregroundStyle(Color.ink2).lineLimit(1).minimumScaleFactor(0.7)
+            Text(frac).font(.caption2.monospacedDigit()).foregroundStyle(Color.ink3)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    @MainActor private func renderShare() {
+        let r = ImageRenderer(content: PicksShareCard(stats: picks.stats).environment(\.colorScheme, .dark))
+        r.scale = 3
+        shareImage = r.uiImage
     }
 
     private func row(_ p: Pick) -> some View {
@@ -642,5 +745,71 @@ struct PicksGrading: ViewModifier {
         let list = Array(picks.picks.values)
         let on = picks.remind
         Task { await NotificationScheduler.shared.schedulePickAlerts(events: events, picks: list, enabled: on) }
+    }
+}
+
+
+// MARK: - 分享戰績圖卡
+
+/// 戰績圖卡（用 ImageRenderer 轉成圖片分享）：360×480 pt，渲染 3 倍
+struct PicksShareCard: View {
+    let stats: PickStats
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Image(systemName: "wand.and.stars").foregroundStyle(Color.octGold)
+                Text("籠邊預言家").font(.octHeavy(22)).foregroundStyle(.white)
+                Spacer()
+                Text("Octagon Alert").font(.caption.bold()).foregroundStyle(Color.ink3)
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text("\(stats.points)").font(.octHeavy(64).monospacedDigit()).foregroundStyle(Color.octGold)
+                Text("分").font(.title3.bold()).foregroundStyle(Color.ink2)
+            }
+            HStack(spacing: 0) {
+                cell(stats.hitRateText, "命中率 \(stats.won)/\(stats.settled)")
+                cell("\(stats.streak)", "目前連勝")
+                cell("\(stats.bestStreak)", "最佳連勝")
+            }
+            Divider().overlay(Color.hairline)
+            if stats.bookSample > 0 {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("你 vs 莊家").font(.caption).foregroundStyle(Color.ink3)
+                        Text("\(stats.bookYouRateText) vs \(stats.bookRateText)")
+                            .font(.octHeavy(24).monospacedDigit()).foregroundStyle(.white)
+                    }
+                    Spacer()
+                    Text(stats.bookYouHits > stats.bookHits ? "贏過賠率 🎯" : stats.bookYouHits == stats.bookHits ? "跟賠率打平" : "還在追")
+                        .font(.footnote.bold()).foregroundStyle(stats.bookYouHits > stats.bookHits ? Color.octGold : Color.ink2)
+                }
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(stats.divisions.prefix(4)) { d in
+                    HStack {
+                        Text(d.name).font(.footnote).foregroundStyle(.white)
+                        Spacer()
+                        Text("\(d.won)/\(d.total)").font(.caption.monospacedDigit()).foregroundStyle(Color.ink3)
+                        Text("\(Int((d.rate * 100).rounded()))%").font(.footnote.bold().monospacedDigit())
+                            .foregroundStyle(d.rate >= 0.5 ? Color.octGold : Color.ink2).frame(width: 44, alignment: .trailing)
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+            Text("押冷門命中 \(stats.underdogWins) 場 · 勝法命中 \(stats.methodHits) 場")
+                .font(.caption).foregroundStyle(Color.ink3)
+        }
+        .padding(20)
+        .frame(width: 360, height: 480)
+        .background(LinearGradient(colors: [Color(red: 0.16, green: 0.13, blue: 0.05), Color.octBG], startPoint: .topLeading, endPoint: .bottomTrailing))
+    }
+
+    private func cell(_ v: String, _ l: String) -> some View {
+        VStack(spacing: 2) {
+            Text(v).font(.octHeavy(28).monospacedDigit()).foregroundStyle(.white)
+            Text(l).font(.caption2).foregroundStyle(Color.ink3).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity)
     }
 }
