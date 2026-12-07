@@ -135,8 +135,13 @@ enum AthleteService {
         async let logJSON = json(coreBase + id + "/eventlog?limit=200")
         let bio = parseBio(try await bioJSON, id: id)
         let items = (((try? await logJSON)?["events"] as? [String: Any])?["items"] as? [[String: Any]]) ?? []
-        let refs = items.compactMap { ($0["competition"] as? [String: Any])?["$ref"] as? String }
-        let flags = items.map { ($0["played"] as? Bool) ?? true }
+        // ref 與 played 一起取，缺 ref 的項目整筆略過，兩個陣列才會對齊
+        let pairs = items.compactMap { item -> (String, Bool)? in
+            guard let ref = (item["competition"] as? [String: Any])?["$ref"] as? String else { return nil }
+            return (ref, (item["played"] as? Bool) ?? true)
+        }
+        let refs = pairs.map(\.0)
+        let flags = pairs.map(\.1)
         // 已打完的場次不會變，沿用快取；未打的每次重抓
         let known = Dictionary((previous?.fights ?? []).filter(\.played).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let want = max(firstBatch, min(previous?.fights.count ?? 0, refs.count))
@@ -150,9 +155,12 @@ enum AthleteService {
         let start = p.fights.count
         let end = min(start + pageSize, p.logRefs.count)
         guard start < end else { return p }
-        let more = await entries(refs: Array(p.logRefs[start..<end]), flags: Array(p.playedFlags[start..<end]),
+        let flags = (start..<end).map { $0 < p.playedFlags.count ? p.playedFlags[$0] : true }
+        let more = await entries(refs: Array(p.logRefs[start..<end]), flags: flags,
                                  athleteId: p.bio.id, known: [:])
-        p.fights += more
+        // 前一批有場次抓失敗時 start 會往回對到已有的場次：用 id 去重，不重複顯示
+        let have = Set(p.fights.map(\.id))
+        p.fights += more.filter { !have.contains($0.id) }
         return p
     }
 

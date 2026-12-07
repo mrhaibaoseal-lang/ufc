@@ -1,7 +1,7 @@
 import Foundation
 
-/// 離線資料：最後一份成功下載的 JSON 存在 Application Support/data（系統空間不足時不會被清掉，Caches 會）。
-/// 讀取時找不到就退回舊版放在 Caches 的檔案，升級後第一次開 App 也有資料。
+/// 離線資料：最後一份成功下載（而且解得開、不是空的）的 JSON 存在 Application Support/data
+/// （系統空間不足時不會被清掉，Caches 會）。v0.7 以前放 Caches 的舊檔退回機制已移除。
 enum LocalStore {
     static let dir: URL = {
         let d = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -14,14 +14,9 @@ enum LocalStore {
         return d
     }()
 
-    private static var legacy: URL {
-        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-    }
-
     /// name 可以帶子資料夾，例如 "years/2026.json"
     static func read(_ name: String) -> Data? {
-        if let d = try? Data(contentsOf: dir.appendingPathComponent(name)) { return d }
-        return try? Data(contentsOf: legacy.appendingPathComponent(name))
+        try? Data(contentsOf: dir.appendingPathComponent(name))
     }
 
     static func write(_ data: Data, _ name: String) {

@@ -43,8 +43,11 @@ struct FighterView: View {
                     }
                 } else if loading {
                     ProgressView("載入選手資料…").frame(maxWidth: .infinity).padding(.top, 40)
+                } else if let errorText {
+                    ErrorStateView(title: "載入失敗", message: errorText, retry: { await load(force: true) })
+                        .padding(.top, 20)
                 }
-                if let errorText {
+                if profile != nil, let errorText {
                     Text(errorText).font(.footnote).foregroundStyle(Color.ink2)
                 }
                 if let p = profile {
@@ -344,7 +347,7 @@ struct FighterView: View {
             AthleteService.save(p)
             favorites.refresh(from: p.bio.fighter)
         } catch {
-            errorText = profile == nil ? "載入失敗：\(error.localizedDescription)" : "離線中，顯示上次的資料"
+            errorText = profile == nil ? "連不上 ESPN 選手資料，請確認網路後重試" : "離線中，顯示上次的資料"
         }
     }
 

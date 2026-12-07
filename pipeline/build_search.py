@@ -81,6 +81,11 @@ def main():
         "events": list(reversed(ev_rows)),
     }
     path = os.path.join(out_dir, "search.json")
+    prev_n = len((load(path) or {}).get("fighters") or [])
+    if not doc["fighters"] or (prev_n >= 100 and len(doc["fighters"]) < prev_n * 0.5):
+        # 年份檔讀不到或大量缺漏：保留上一版，不讓 App 搜尋變空
+        print(f"::error::search.json 只整理出 {len(doc['fighters'])} 位選手（上次 {prev_n}），保留上一版")
+        return 1
     with open(path, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
     print(f"search.json：{len(doc['fighters'])} 位選手、{len(doc['events'])} 場賽事，{os.path.getsize(path) // 1024} KB")

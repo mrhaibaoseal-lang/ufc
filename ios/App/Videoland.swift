@@ -309,3 +309,16 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         await MainActor.run { Videoland.openFromNotification(s) }
     }
 }
+
+// MARK: - 寬鬆解碼：twitch.json 欄位缺漏時當作沒在直播
+
+extension TwitchStatus {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        generatedAt = c.soft(Date.self, .generatedAt) ?? Date(timeIntervalSince1970: 0)
+        channel = c.soft(String.self, .channel) ?? Videoland.channel
+        live = c.soft(Bool.self, .live) ?? false
+        stream = c.soft(Stream.self, .stream)
+        videos = c.lossy(Video.self, .videos)
+    }
+}

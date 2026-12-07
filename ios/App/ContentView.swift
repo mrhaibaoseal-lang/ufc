@@ -55,17 +55,63 @@ struct PosterViewer: View {
 /// 沒網路時的提示：資料是上次下載的，倒數照常走
 struct OfflineBanner: View {
     let updatedAt: Date?
+    /// 有給就在右邊放「重試」
+    var retry: (() async -> Void)? = nil
+    /// 連得上但資料格式有問題時，改用「資料暫時有問題」的說法
+    var badData = false
+    @State private var retrying = false
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "wifi.slash")
-            Text("離線中，顯示" + (updatedAt.map { " \(TW.time($0)) " } ?? "上次") + "下載的資料")
+            Image(systemName: badData ? "exclamationmark.triangle" : "wifi.slash")
+            Text((badData ? "資料暫時有問題，顯示" : "離線中，顯示") + (updatedAt.flatMap(Self.when) ?? "上次") + "下載的資料")
             Spacer()
+            if let retry {
+                Button {
+                    Task { retrying = true; await retry(); retrying = false }
+                } label: {
+                    if retrying { ProgressView().tint(.black) } else { Text("重試").underline() }
+                }
+                .disabled(retrying)
+            }
         }
         .font(.footnote.bold())
         .foregroundStyle(.black)
         .padding(.horizontal, 12).padding(.vertical, 8)
         .background(Color.octGold)
         .clipShape(RoundedRectangle(cornerRadius: 10))
+    }
+}
+
+extension OfflineBanner {
+    /// 解碼時補的預設時間（1970）不顯示
+    static func when(_ d: Date) -> String? { d.timeIntervalSince1970 > 86400 ? " \(TW.time(d)) " : nil }
+}
+
+/// 沒資料時的空狀態：說明原因＋重試按鈕（不讓畫面一片空白）
+struct ErrorStateView: View {
+    let title: String
+    var message: String? = nil
+    var systemImage = "exclamationmark.icloud"
+    var retry: (() async -> Void)? = nil
+    @State private var retrying = false
+
+    var body: some View {
+        ContentUnavailableView {
+            Label(title, systemImage: systemImage)
+        } description: {
+            if let message { Text(message) }
+        } actions: {
+            if let retry {
+                Button {
+                    Task { retrying = true; await retry(); retrying = false }
+                } label: {
+                    if retrying { ProgressView() } else { Text("重試") }
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.octRed)
+                .disabled(retrying)
+            }
+        }
     }
 }

@@ -56,9 +56,20 @@ def main():
             print(f"::warning::{year} 抓取失敗，保留舊檔：{e}")
             failed += 1
             continue
+        old_n = index.get(year, {}).get("events") or 0
         if not events:
-            print(f"{year}：沒有賽事")
-            index.pop(year, None)
+            if old_n and os.path.exists(path):
+                # ESPN 偶爾回空陣列：有舊檔就保留，不把整年清掉
+                print(f"::warning::{year} 這次回傳沒有賽事，保留舊檔（{old_n} 場）")
+                failed += 1
+            else:
+                print(f"{year}：沒有賽事")
+                index.pop(year, None)
+            continue
+        if old_n >= 10 and len(events) < old_n * 0.5:
+            # 賽事數突然少一半以上，多半是來源異常：保留舊檔
+            print(f"::warning::{year} 只抓到 {len(events)} 場（上次 {old_n} 場），疑似來源異常，保留舊檔")
+            failed += 1
             continue
         doc = {"schemaVersion": 1, "generatedAt": stamp, "sources": ["ESPN"], "events": events}
         with open(path, "w", encoding="utf-8") as f:

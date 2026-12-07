@@ -23,6 +23,7 @@ on:
       - "pipeline/build_rankings.py"
       - "pipeline/build_search.py"
       - "pipeline/build_headshots.py"
+      - "pipeline/validate_data.py"
       - ".github/workflows/data.yml"
 
 permissions:
@@ -92,6 +93,11 @@ jobs:
           TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
           TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
         run: python pipeline/build_twitch.py out | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # 最後一道關：解不開或空的 JSON 還原成上一版，絕不把壞資料推到 data 分支
+      - name: Validate data
+        if: ${{ !cancelled() }}
+        run: python pipeline/validate_data.py out | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Publish to data branch
         if: ${{ !cancelled() }}

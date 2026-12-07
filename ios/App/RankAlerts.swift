@@ -34,6 +34,7 @@ enum RankAlerts {
     private static let snapKey = "rankSnapshot.v1"   // [fighterId: [divisionKey: rank]]
 
     static func check(rankings: RankingsFile, favorites: [FavoriteFighter]) async {
+        guard !rankings.divisions.isEmpty else { return }
         let old = (UserDefaults.standard.dictionary(forKey: snapKey) as? [String: [String: String]]) ?? [:]
         var new: [String: [String: String]] = [:]
         var lines: [(id: String, name: String, text: String)] = []
@@ -58,8 +59,12 @@ enum RankAlerts {
                 }
             }
             for (key, prev) in before where now[key] == nil {
-                let div = rankings.divisions.first { $0.key == key }?.nameZh ?? ""
-                lines.append((fav.id, fav.name, "跌出\(div)排名（原 \(short(prev))）"))
+                // 這次的排名檔根本沒有這個量級（來源暫時缺資料）：不算跌出，名次先留著
+                guard let d = rankings.divisions.first(where: { $0.key == key }) else {
+                    new[fav.id]?[key] = prev
+                    continue
+                }
+                lines.append((fav.id, fav.name, "跌出\(d.nameZh)排名（原 \(short(prev))）"))
             }
         }
         UserDefaults.standard.set(new, forKey: snapKey)

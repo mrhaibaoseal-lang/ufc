@@ -64,3 +64,16 @@ jobs:
           ipa: OctagonAlert.ipa
           icon: ios/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png
           description: UFC 賽事提醒：戰卡、台灣時間、賠率、開打通知、籠邊預言家猜勝負、加入行事曆、新聞與排名、搜尋選手與賽事，一鍵到 Twitch 看緯來。
+
+      # feather-source 用 gh release create 建 Release 時沒指定 commit，tag 會建在「當下 main 最新的 commit」，
+      # 所以從 claude/** 分支打的包、或 main 之後又有新 commit 時，tag 都指錯（多個 tag 擠在同一個 commit）。
+      # 這裡把剛建的 tag 移到這次實際建置的 commit，之後看 tag 就知道 IPA 是哪一版程式碼。
+      - name: Point release tag at the built commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APP=$(find "$RUNNER_TEMP/OctagonAlert.xcarchive/Products/Applications" -maxdepth 1 -name "*.app" | head -n1)
+          VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist")
+          TAG="feather-v${VER}-${{ github.run_number }}"
+          gh api -X PATCH "repos/${{ github.repository }}/git/refs/tags/$TAG" -f sha="$GITHUB_SHA" -F force=true --jq '"\(.ref) → \(.object.sha)"' \
+            || echo "::warning::無法移動 $TAG（不影響 Feather 安裝）"

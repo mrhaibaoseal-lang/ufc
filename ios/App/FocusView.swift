@@ -11,15 +11,18 @@ struct EventHomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.gap) {
                     if store.offline, let f = store.file {
-                        OfflineBanner(updatedAt: f.generatedAt)
+                        OfflineBanner(updatedAt: f.generatedAt, retry: { await store.refresh() }, badData: store.badData)
                     }
                     if let ev = store.nextEvent {
                         EventPage(event: ev)
                     } else if store.loading {
                         ProgressView().frame(maxWidth: .infinity).padding(.top, 80)
+                    } else if let err = store.errorText {
+                        ErrorStateView(title: "載入失敗", message: err, retry: { await store.refresh() })
+                            .padding(.top, 60)
                     } else {
-                        ContentUnavailableView("目前沒有賽事資料", systemImage: "calendar.badge.exclamationmark",
-                                               description: Text(store.errorText ?? "下拉重新整理"))
+                        ErrorStateView(title: "目前沒有已公布的賽事", message: "新戰卡公布後會自動出現",
+                                       systemImage: "calendar.badge.exclamationmark", retry: { await store.refresh() })
                             .padding(.top, 60)
                     }
                 }

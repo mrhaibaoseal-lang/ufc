@@ -181,11 +181,12 @@ def main():
     except (OSError, ValueError):
         prev = {}
 
-    items, report = [], []
+    items, report, ok_feeds = [], [], 0
     for key, name, url in FEEDS:
         try:
             got = parse_feed(key, name, fetch(url))
             items += got
+            ok_feeds += 1
             report.append(f"| {name} | {len(got)} |")
         except Exception as e:  # 一個來源壞掉不影響其他
             report.append(f"| {name} | 失敗：{type(e).__name__} {str(e)[:80]} |")
@@ -197,6 +198,14 @@ def main():
     items += [p for p in prev.values() if p["source"] not in fresh_sources and p["publishedAt"] >= cutoff]
     items = [i for i in items if i["publishedAt"] >= cutoff]
     items = dedupe(items)[:MAX_ITEMS]
+
+    if ok_feeds == 0:
+        # 全部來源都失敗：不重寫檔案（generatedAt 不更新，App 不會以為有新資料）
+        print("::error::新聞來源全部抓取失敗，保留上一版 news.json")
+        return 1
+    if not items and prev:
+        print("::warning::這次整理後沒有任何文章，保留上一版 news.json")
+        return 1
 
     doc = {
         "schemaVersion": 1,

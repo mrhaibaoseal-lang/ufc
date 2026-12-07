@@ -15,10 +15,12 @@ private enum WidgetData {
     /// 先網路、失敗用上次存的
     static func fetch(_ path: String) async -> Data? {
         let cache = dir.appendingPathComponent("widget-" + path.replacingOccurrences(of: "/", with: "-"))
-        var req = URLRequest(url: URL(string: base + path)!)
+        guard let url = URL(string: base + path) else { return try? Data(contentsOf: cache) }
+        var req = URLRequest(url: url)
         req.cachePolicy = .reloadIgnoringLocalCacheData
         req.timeoutInterval = 15
-        if let (data, resp) = try? await URLSession.shared.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200 {
+        if let (data, resp) = try? await URLSession.shared.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200,
+           (try? JSONSerialization.jsonObject(with: data)) != nil {   // 不是合法 JSON 就不蓋掉快取
             try? data.write(to: cache, options: .atomic)
             return data
         }
@@ -118,6 +120,8 @@ struct FighterEntry: TimelineEntry {
     let date: Date
     let items: [FighterItem]
     let configured: Bool
+    /// 賽程檔一個都抓不到（也沒快取）：顯示「暫時抓不到賽程」而不是「尚無已公布賽程」
+    var noData = false
 }
 
 struct FavoriteFightersProvider: AppIntentTimelineProvider {
@@ -129,7 +133,7 @@ struct FavoriteFightersProvider: AppIntentTimelineProvider {
 
     func timeline(for configuration: FavoriteFightersIntent, in context: Context) async -> Timeline<FighterEntry> {
         let e = await build(configuration)
-        let soon = e.items.contains { $0.live || ($0.date.map { $0.timeIntervalSinceNow < 6 * 3600 } ?? false) }
+        let soon = e.noData || e.items.contains { $0.live || ($0.date.map { $0.timeIntervalSinceNow < 6 * 3600 } ?? false) }
         return Timeline(entries: [e], policy: .after(Date().addingTimeInterval(soon ? 15 * 60 : 60 * 60)))
     }
 
@@ -140,8 +144,17 @@ struct FavoriteFightersProvider: AppIntentTimelineProvider {
         // events.json 優先（有即時戰況），再補今年、明年的年份檔
         let year = Calendar(identifier: .gregorian).component(.year, from: Date())
         var events: [FightEvent] = []
+        var loaded = 0
         for path in ["events.json", "years/\(year).json", "years/\(year + 1).json"] {
-            if let d = await WidgetData.fetch(path), let f = try? EventsDecoder.decode(d) { events += f.events }
+            if let d = await WidgetData.fetch(path), let f = try? EventsDecoder.decode(d) { events += f.events; loaded += 1 }
+        }
+
+        // 頭像同時抓（逐一抓最多要 30 秒，小工具可能被系統中斷）
+        let shots: [String: UIImage] = await withTaskGroup(of: (String, UIImage?).self) { g in
+            for p in picked { g.addTask { (p.id, await WidgetData.headshot(p.id)) } }
+            var out: [String: UIImage] = [:]
+            for await (id, img) in g { if let img { out[id] = img } }
+            return out
         }
 
         var items: [FighterItem] = []
@@ -152,10 +165,10 @@ struct FavoriteFightersProvider: AppIntentTimelineProvider {
             for ev in events {
                 for b in ev.bouts where (b.red.id == p.id || b.blue.id == p.id) && b.status != "post" && seen.insert(b.id).inserted {
                     guard let d = b.scheduledAt ?? ev.startAt, d > now.addingTimeInterval(-6 * 3600) || b.status == "in" else { continue }
-                    if best == nil || d < best!.date { best = (b, ev, d) }
+                    if d < (best?.date ?? .distantFuture) { best = (b, ev, d) }
                 }
             }
-            let img = await WidgetData.headshot(p.id)
+            let img = shots[p.id]
             if let (b, ev, d) = best {
                 let opp = b.red.id == p.id ? b.blue.name : b.red.name
                 items.append(FighterItem(id: p.id, name: p.name, opponent: opp, date: d, eventName: ev.shortName ?? ev.title,
@@ -165,7 +178,7 @@ struct FavoriteFightersProvider: AppIntentTimelineProvider {
             }
         }
         items.sort { ($0.date ?? .distantFuture) < ($1.date ?? .distantFuture) }
-        return FighterEntry(date: Date(), items: items, configured: true)
+        return FighterEntry(date: Date(), items: items, configured: true, noData: loaded == 0)
     }
 }
 
@@ -198,6 +211,7 @@ struct FavoriteFightersView: View {
                 }
             } else if entry.items.isEmpty {
                 Text("載入中…").font(.caption).foregroundStyle(.secondary)
+                    .redacted(reason: .placeholder)
             } else if family == .systemSmall, let it = entry.items.first {
                 small(it)
             } else {
@@ -236,7 +250,7 @@ struct FavoriteFightersView: View {
                 countdown(it, big: 20)
                 if let d = it.date { Text(TW.time(d)).font(.caption2).foregroundStyle(Color.ink2).lineLimit(1) }
             } else {
-                Text("尚無已公布賽程").font(.caption).foregroundStyle(Color.ink2)
+                Text(entry.noData ? "暫時抓不到賽程" : "尚無已公布賽程").font(.caption).foregroundStyle(Color.ink2)
             }
         }
     }
@@ -252,7 +266,7 @@ struct FavoriteFightersView: View {
                         Text((it.eventName.map { $0 + " · " } ?? "") + TW.time(d)).font(.caption2).foregroundStyle(Color.ink3).lineLimit(1)
                     }
                 } else {
-                    Text("尚無已公布賽程").font(.caption).foregroundStyle(Color.ink2)
+                    Text(entry.noData ? "暫時抓不到賽程" : "尚無已公布賽程").font(.caption).foregroundStyle(Color.ink2)
                 }
             }
             Spacer(minLength: 4)

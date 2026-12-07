@@ -75,7 +75,11 @@ enum PickScoring {
         g.winnerSide = b.winner
         g.resultText = [b.winner.map { ($0 == "red" ? b.red.name : b.blue.name) + " 勝" }, b.result?.summary]
             .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
-        guard let w = b.winner else {   // 平手、無效比賽：不計
+        guard let w = b.winner else {
+            // 平手、無效比賽：不計。ESPN 剛轉 post 時可能還沒寫勝方，結果也沒寫就先等（開打 1 天後仍沒有才作廢）
+            let settledDraw = ["Draw", "No Contest"].contains(b.result?.method ?? "")
+            let old = (b.scheduledAt ?? p.scheduledAt).map { Date().timeIntervalSince($0) > 86400 } ?? true
+            guard settledDraw || old else { return nil }
             g.outcome = .void; g.points = 0
             return g
         }
@@ -175,7 +179,6 @@ final class PicksStore: ObservableObject {
               let l = try? JSONDecoder().decode([Pick].self, from: d) else { return [:] }
         return Dictionary(l.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
     }
-    nonisolated static var remindEnabled: Bool { UserDefaults.standard.object(forKey: picksRemindKey) as? Bool ?? true }
 
     private func save() {
         if let d = try? JSONEncoder().encode(Array(picks.values)) { UserDefaults.standard.set(d, forKey: picksKey) }

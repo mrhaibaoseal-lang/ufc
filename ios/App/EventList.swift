@@ -10,6 +10,8 @@ final class HistoryStore: ObservableObject {
     @Published private(set) var events: [Int: [FightEvent]] = [:]
     @Published private(set) var loadingYears: Set<Int> = []
     @Published private(set) var errorText: String?
+    /// 抓過但失敗、手上也沒快取的年份（畫面顯示重試，而不是一直轉圈）
+    @Published private(set) var failedYears: Set<Int> = []
 
     private static let base = "https://raw.githubusercontent.com/mrhaibaoseal-lang/ufc/data/years/"
     private var fetched: [Int: Date] = [:]
@@ -65,13 +67,16 @@ final class HistoryStore: ObservableObject {
         guard !loadingYears.contains(year) else { return }
         loadingYears.insert(year)
         defer { loadingYears.remove(year) }
-        if let data = await get("\(year).json"), let f = try? EventsDecoder.decode(data) {
+        if let data = await get("\(year).json"), let f = try? EventsDecoder.decode(data),
+           !(f.events.isEmpty && !(events[year] ?? []).isEmpty) {   // 空檔不蓋掉手上有資料的年份
             events[year] = f.events
             fetched[year] = Date()
             errorText = nil
+            failedYears.remove(year)
             LocalStore.write(data, "years/\(year).json")
         } else if events[year] == nil {
             errorText = "載入 \(year) 年賽事失敗，請下拉重試"
+            failedYears.insert(year)
         }
     }
 
@@ -105,7 +110,7 @@ struct EventListView: View {
 
                 if mode == 0 { upcomingSection } else { pastSection }
 
-                if let err = history.errorText {
+                if let err = history.errorText, !hasErrorState {
                     Text(err).font(.caption).foregroundStyle(Color.ink2).listRowBackground(Color.clear)
                 }
             }
@@ -143,6 +148,12 @@ struct EventListView: View {
         }
     }
 
+    /// 已經顯示整塊錯誤狀態時，底部不再重複一行錯誤字
+    private var hasErrorState: Bool {
+        mode == 0 ? (history.upcomingMerged(with: store.file).isEmpty && history.failedYears.contains(HistoryStore.thisYear) && store.file == nil)
+                  : history.failedYears.contains(year)
+    }
+
     private var yearOptions: [Int] {
         let ys = history.years.map(\.year).filter { $0 <= HistoryStore.thisYear }
         return ys.isEmpty ? Array((2010...HistoryStore.thisYear).reversed()) : ys
@@ -151,7 +162,13 @@ struct EventListView: View {
     @ViewBuilder private var upcomingSection: some View {
         let list = history.upcomingMerged(with: store.file)
         if list.isEmpty {
-            placeholder(history.loadingYears.isEmpty ? "還沒有已公布的賽事" : nil)
+            if !history.loadingYears.isEmpty {
+                placeholder(nil)
+            } else if history.failedYears.contains(HistoryStore.thisYear) && store.file == nil {
+                failed { await history.load(HistoryStore.thisYear, force: true); await history.load(HistoryStore.thisYear + 1, force: true) }
+            } else {
+                placeholder("還沒有已公布的賽事")
+            }
         } else {
             monthSections(list, upcoming: true)
             Section {} footer: {
@@ -163,7 +180,13 @@ struct EventListView: View {
     @ViewBuilder private var pastSection: some View {
         let list = history.past(in: year)
         if list.isEmpty {
-            placeholder(history.loadingYears.contains(year) || history.events[year] == nil ? nil : "\(String(year)) 年沒有已結束的賽事")
+            if history.loadingYears.contains(year) || (history.events[year] == nil && !history.failedYears.contains(year)) {
+                placeholder(nil)
+            } else if history.failedYears.contains(year) {
+                failed { await history.load(year, force: true) }
+            } else {
+                placeholder("\(String(year)) 年沒有已結束的賽事")
+            }
         } else {
             monthSections(list, upcoming: false)
             Section {} footer: {
@@ -210,6 +233,12 @@ struct EventListView: View {
             if out.last?.title == title { out[out.count - 1].events.append(ev) } else { out.append((title, [ev])) }
         }
         return out
+    }
+
+    /// 抓不到也沒有快取：說明＋重試，不要一直轉圈
+    private func failed(_ retry: @escaping () async -> Void) -> some View {
+        ErrorStateView(title: "載入失敗", message: "連不上賽程資料，請確認網路後重試", retry: retry)
+            .frame(maxWidth: .infinity).listRowBackground(Color.clear)
     }
 
     private func placeholder(_ text: String?) -> some View {
