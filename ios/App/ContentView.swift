@@ -73,22 +73,37 @@ struct CountdownCard: View {
     let event: FightEvent
     @State private var showPoster = false
 
+    private var bannerURL: URL? { (event.thumbUrl ?? event.posterUrl).flatMap(URL.init(string:)) }
+    private var posterURL: URL? { (event.posterUrl ?? event.thumbUrl).flatMap(URL.init(string:)) }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top) {
-                Text(event.title.uppercased())
-                    .font(.octHeavy(28))
-                    .foregroundStyle(.white)
-                Spacer()
-                if (event.posterUrl ?? event.thumbUrl) != nil {
-                    Button { showPoster = true } label: {
-                        Label("海報", systemImage: "photo").font(.caption.bold())
-                            .padding(.horizontal, 8).padding(.vertical, 4)
-                            .background(.black.opacity(0.5)).clipShape(Capsule())
+        VStack(spacing: 0) {
+            if bannerURL != nil {
+                // 宣傳圖依原比例完整顯示（寬滿版、高度跟著比例），點一下看大圖
+                RemoteImage(url: bannerURL, contentMode: .fit) { EmptyView() }
+                    .frame(maxWidth: .infinity)
+                    .overlay(alignment: .bottomTrailing) {
+                        Image(systemName: "arrow.up.left.and.arrow.down.right")
+                            .font(.caption.bold()).padding(6)
+                            .background(.black.opacity(0.5)).clipShape(Circle())
+                            .padding(8).foregroundStyle(.white)
                     }
-                    .foregroundStyle(.white)
-                }
+                    .contentShape(Rectangle())
+                    .onTapGesture { showPoster = true }
             }
+            details
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .sheet(isPresented: $showPoster) {
+            PosterViewer(url: posterURL)
+        }
+    }
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(event.title.uppercased())
+                .font(.octHeavy(28))
+                .foregroundStyle(.white)
             if let m = event.mainEvent {
                 HStack(alignment: .center) {
                     faceOff(m.red, color: .octRed)
@@ -124,22 +139,9 @@ struct CountdownCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .background {
-            ZStack {
-                LinearGradient(colors: [Color.octRed.opacity(0.35), Color.octCard], startPoint: .topLeading, endPoint: .bottomTrailing)
-                RemoteImage(url: (event.thumbUrl ?? event.posterUrl).flatMap(URL.init(string:))) { Color.clear }
-                    .opacity(0.9)
-                LinearGradient(colors: [.black.opacity(0.35), .black.opacity(0.85)], startPoint: .top, endPoint: .bottom)
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .sheet(isPresented: $showPoster) {
-            ZStack {
-                Color.black.ignoresSafeArea()
-                RemoteImage(url: (event.posterUrl ?? event.thumbUrl).flatMap(URL.init(string:)), contentMode: .fit) { ProgressView() }
-            }
-            .presentationDragIndicator(.visible)
-        }
+        .background(
+            LinearGradient(colors: [Color.octRed.opacity(0.35), Color.octCard], startPoint: .topLeading, endPoint: .bottomTrailing)
+        )
     }
 
     private func faceOff(_ f: Fighter, color: Color) -> some View {
@@ -249,5 +251,34 @@ struct BoutRow: View {
             }
             .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
         }
+    }
+}
+
+/// 海報大圖：保持原比例完整顯示不裁切，可雙指縮放、點兩下放大／還原。
+struct PosterViewer: View {
+    let url: URL?
+    @Environment(\.dismiss) private var dismiss
+    @State private var scale: CGFloat = 1
+    @State private var base: CGFloat = 1
+
+    var body: some View {
+        ZStack(alignment: .topTrailing) {
+            Color.black.ignoresSafeArea()
+            RemoteImage(url: url, contentMode: .fit) { ProgressView().tint(.white) }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .scaleEffect(scale)
+                .gesture(MagnifyGesture()
+                    .onChanged { scale = max(1, min(4, base * $0.magnification)) }
+                    .onEnded { _ in base = scale })
+                .onTapGesture(count: 2) {
+                    withAnimation { scale = scale > 1 ? 1 : 2; base = scale }
+                }
+                .padding(.vertical, 24)
+            Button { dismiss() } label: {
+                Image(systemName: "xmark.circle.fill").font(.title).foregroundStyle(.white.opacity(0.8))
+            }
+            .padding()
+        }
+        .presentationDragIndicator(.visible)
     }
 }
