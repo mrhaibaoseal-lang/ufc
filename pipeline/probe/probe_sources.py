@@ -78,7 +78,14 @@ def check_json_any(body):
 def check_odds(body):
     data = json.loads(body)
     if isinstance(data, list):
-        sample = [f"{d.get('home_team')} vs {d.get('away_team')}" for d in data[:3]]
+        sample = []
+        for d in data[:4]:
+            books = d.get("bookmakers", [])
+            price = ""
+            if books:
+                outs = books[0]["markets"][0]["outcomes"]
+                price = " / ".join(f"{o['name']} {o['price']}" for o in outs)
+            sample.append(f"{d.get('commence_time')} {price} ({len(books)} 家)")
         return f"對戰數={len(data)}；樣本={sample}"
     return f"回應={str(data)[:120]}"
 
