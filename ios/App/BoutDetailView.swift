@@ -130,7 +130,6 @@ struct BoutDetailView: View {
         // 防暴雷：最近一場還沒揭曉的選手，戰績與 KO／降服勝都會洩漏結果
         let hr = red?.played.contains { spoiler.isHidden(entry: $0) } ?? false
         let hb = blue?.played.contains { spoiler.isHidden(entry: $0) } ?? false
-        func guarded(_ v: String?, _ hide: Bool) -> String? { hide && v != nil ? "?" : v }
         let rows: [(String, String?, String?)] = [
             ("戰績", guarded(rb?.record ?? b.red.record, hr), guarded(bb?.record ?? b.blue.record, hb)),
             ("年齡", rb?.age.map { "\($0) 歲" }, bb?.age.map { "\($0) 歲" }),
@@ -185,6 +184,8 @@ struct BoutDetailView: View {
         .lineLimit(1).minimumScaleFactor(0.7)
         .padding(.vertical, 10)
     }
+
+    private func guarded(_ v: String?, _ hide: Bool) -> String? { hide && v != nil ? "?" : v }
 
     private func wins(_ wl: String?) -> String? {
         wl?.split(separator: "-").first.map(String.init)
