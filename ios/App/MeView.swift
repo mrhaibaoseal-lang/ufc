@@ -10,6 +10,7 @@ struct MeView: View {
     @EnvironmentObject var favBouts: FavoriteBoutsStore
     @EnvironmentObject var reminder: ReminderPrefsStore
     @EnvironmentObject var picks: PicksStore
+    @EnvironmentObject var badges: BadgeStore
     @AppStorage("showOdds") private var showOdds = true
     @AppStorage(RankAlerts.enabledKey) private var rankAlerts = true
     @State private var notifyText: String?
@@ -54,6 +55,9 @@ struct MeView: View {
             }
             .listRowBackground(Color.octCard)
             Toggle("開打前提醒我下注、賽後提醒結算", isOn: $picks.remind)
+                .listRowBackground(Color.octCard)
+                .tint(.octGold)
+            Toggle("解鎖成就徽章時通知（\(badges.unlockedBadges.count)/\(BadgeCatalog.all.count)）", isOn: $badges.notify)
                 .listRowBackground(Color.octCard)
                 .tint(.octGold)
         } header: {

@@ -124,6 +124,15 @@ final class NotificationScheduler {
         }
     }
 
+    /// 解鎖成就徽章：2 秒後發本機通知（App 在前景也會跳）
+    func notifyBadges(_ items: [(id: String, name: String, desc: String)]) async {
+        let settings = await center.notificationSettings()
+        guard settings.authorizationStatus == .authorized else { return }
+        for it in items.prefix(5) {
+            await add(id: "badge-\(it.id)", title: "🏅 解鎖徽章：\(it.name)", body: it.desc, at: Date().addingTimeInterval(2))
+        }
+    }
+
     /// 排名有變：馬上發一則本機通知（側載沒有推播，只能在 App 開著讀到新排名時發）
     func notifyRankChanges(_ lines: [(id: String, name: String, text: String)]) async {
         let settings = await center.notificationSettings()

@@ -4,7 +4,7 @@
 介面改版規劃：https://claude.ai/artifact/UzwALfwmfCMotsJb17d2DU
 v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/artifact/Vh4gGZjR4DkFPMNvmV7EFF
 
-## 目前進度（最新 v0.15.0）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
+## 目前進度（最新 v0.17.0）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
 
 | 項目 | 位置 | 說明 |
 | --- | --- | --- |
@@ -140,6 +140,14 @@ v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/art
 - 戰績頁（`PicksHistoryView`）新增「各量級命中率」「你 vs 莊家」（只算有賠率的已結算場；莊家＝賠率熱門那方的預測）。
 - 分享戰績圖卡：`PicksShareCard`（360×480，`ImageRenderer` 3 倍轉圖）＋右上 `ShareLink`，有結算過才出現。
 - 注意：舊預測若結算時戰卡已沒有賠率，就不列入莊家比較。
+
+### v0.17.0 預言家成就徽章【已實作，PR 待合併；雲端沒有 swiftc，請看 Actions 結果】
+
+- `App/Badges.swift`（新檔，盡量不碰其他檔）：`BadgeCatalog` 9 枚徽章（首戰告捷、3／5／10 連勝、冷門 KO 王＝押冷門＋猜中 KO/TKO、主卡全對＝主卡至少 3 場全中、累積 100／500 分、預測過 10 場賽事＝不同 eventId）。`BadgeEngine` 由 picks＋戰卡算進度；`BadgeStore`（UserDefaults `badges.v1` id→解鎖時間、`badges.notify` 通知開關、`badges.seeded`）。
+- 接線：`PicksGrading.grade()` 結算後呼叫 `badges.evaluate`；根畫面 overlay `BadgeUnlockOverlay`（解鎖動畫，排隊一次一枚，點一下關）；`NotificationScheduler.notifyBadges`（id `badge-*`，不用 `pick-` 前綴，免得被預測提醒重排清掉）。
+- 升級上來第一次評估只靜靜補上已達成的徽章，不跳動畫、不通知。
+- 戰績頁 `BadgeWallSection`（徽章牆，未解鎖顯示進度）；分享圖卡 `PicksShareCard(stats:badges:)` 底部帶已解鎖徽章；「我的」預言家區有徽章通知開關。
+- 新增徽章：在 `BadgeCatalog.all` 加一項並在 `BadgeEngine.progress` 補進度。
 
 ### 小工具同步收藏（評估結論）
 
