@@ -4,7 +4,7 @@
 介面改版規劃：https://claude.ai/artifact/UzwALfwmfCMotsJb17d2DU
 v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/artifact/Vh4gGZjR4DkFPMNvmV7EFF
 
-## 目前進度（最新 v0.20.0 首次導覽與載入骨架）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
+## 目前進度（最新 v0.21.0 預言家與賽後重點改版）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
 
 | 項目 | 位置 | 說明 |
 | --- | --- | --- |
@@ -197,6 +197,11 @@ v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/art
 - 更新說明（`App/ReleaseNotes.swift`，新檔）：`ReleaseCatalog.all` 手動維護（新版加在最前面，版本號要跟 project.yml 一致）。更新後第一次開啟自動跳 sheet（只列上次看過之後的版本，最多 4 則；UserDefaults `releaseNotes.lastSeen`）；全新安裝（沒有舊資料）不跳，只記版本。「我的 → 關於資料 → 更新說明」看全部。
 - 舊 release tag 校正沒做：使用者說舊 tag 不用校正，v0.17.1 起 ios.yml 已自動把新 tag 指向實際建置的 commit。
 - 與其他分支併行：其他 PR（v0.17.3 圖示、v0.18.0 即時模式）不會自動加更新說明條目，合併後記得在 `ReleaseCatalog.all` 補一筆。
+
+### v0.21.0 預言家與賽後重點改版【PR 待合併；雲端沒有 swiftc，請看 Actions 結果】
+- 純介面改版，計分與資料格式沒變。新檔 `App/PicksUI.swift`：`Octagon` 形狀、`CornerPickPanel`（紅藍角卡面，大／compact 兩種，狀態 idle/picked/faded/winner/loser）、`VSBadge`、`MethodTiles`、`RoundPips`、`PointsLadder`（勝方／冷門／勝法／回合四格＋總分）、`ResultStamp`、`ProgressRing`、`CardProgressStrip`、`PressScaleStyle`、`Pick.maxPoints`。
+- `Picks.swift`：`PredictCard`（對戰卡面→勝法磚→八角回合→積分階梯；開打後票根＋印章）、`PredictEntry`（進度圓環＋每場一格進度條）、`PredictCardView`（每場迷你卡面、底部玻璃浮動列）、`PickStatsGrid`（命中率圓環＋積分大字＋連勝）。觸覺用 `.sensoryFeedback`。
+- `PostFight.swift`：`FinishStyle`（勝法顏色／圖示：KO 品牌紅、降服藍、判定金）、`PostFightCard`（勝者橫幅、`RoundTimeline`、裁判計分卡）、`PostEventRecap`（主賽對決卡、勝法分布條、最快終結）。
 
 ## 路線圖（2026-12-07 重新排序，使用者確認）
 **P1 體驗打磨**
