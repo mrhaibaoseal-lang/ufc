@@ -51,9 +51,11 @@ final class NewsStore: ObservableObject {
 
     func refresh(force: Bool = false) async {
         if !force, let t = fetchedAt, Date().timeIntervalSince(t) < 900 { return }
+        guard !loading else { return }
         loading = true
         defer { loading = false }
-        guard let data = await LocalStore.download(Self.url), let f = try? NewsFile.decode(data) else {
+        guard let data = await LocalStore.download(Self.url), let f = try? NewsFile.decode(data),
+              !(f.items.isEmpty && !(file?.items.isEmpty ?? true)) else {   // 空檔不蓋掉舊新聞
             offline = true
             return
         }
@@ -109,7 +111,7 @@ struct NewsView: View {
         NavigationStack {
             List {
                 if news.offline, let f = news.file {
-                    OfflineBanner(updatedAt: f.generatedAt).listRowBackground(Color.clear)
+                    OfflineBanner(updatedAt: f.generatedAt, retry: { await news.refresh(force: true) }).listRowBackground(Color.clear)
                 }
                 Picker("篩選", selection: $onlyFavorites) {
                     Text("全部").tag(false)
@@ -119,7 +121,13 @@ struct NewsView: View {
                 .listRowBackground(Color.clear)
 
                 if news.file == nil {
-                    Text(news.loading ? "載入中…" : "還沒有新聞資料，下拉重試").foregroundStyle(.secondary)
+                    if news.loading {
+                        ProgressView().frame(maxWidth: .infinity).padding(.vertical, 40).listRowBackground(Color.clear)
+                    } else {
+                        ErrorStateView(title: "還沒有新聞資料", message: "連不上新聞資料，請確認網路後重試",
+                                       retry: { await news.refresh(force: true) })
+                            .listRowBackground(Color.clear)
+                    }
                 } else if shown.isEmpty {
                     Text(onlyFavorites ? (favorites.list.isEmpty ? "還沒有收藏選手。在選手頁按右上星星收藏。" : "最近 7 天沒有提到收藏選手的新聞") : "沒有新聞")
                         .foregroundStyle(.secondary)
@@ -282,5 +290,16 @@ private struct NewsTranslator18: ViewModifier {
         } else {
             config?.invalidate()
         }
+    }
+}
+
+// MARK: - 寬鬆解碼：單篇文章格式壞掉只略過那篇
+
+extension NewsFile {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        generatedAt = c.soft(Date.self, .generatedAt) ?? Date(timeIntervalSince1970: 0)
+        sources = c.soft([String].self, .sources) ?? []
+        items = c.lossy(NewsItem.self, .items)
     }
 }

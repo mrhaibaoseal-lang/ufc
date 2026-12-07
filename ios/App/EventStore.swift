@@ -31,38 +31,44 @@ final class EventStore: ObservableObject {
 
     /// 讀 twitch.json；失敗就沿用上次的（排程還沒設金鑰時檔案不存在，按鈕照樣能用）
     func refreshTwitch() async {
-        var req = URLRequest(url: Videoland.twitchDataURL)
-        req.cachePolicy = .reloadIgnoringLocalCacheData
-        guard let (data, resp) = try? await URLSession.shared.data(for: req),
-              (resp as? HTTPURLResponse)?.statusCode == 200,
+        guard let data = await LocalStore.download(Videoland.twitchDataURL),
               let t = try? TwitchStatus.decode(data) else { return }
         twitch = t
         LocalStore.write(data, "twitch.json")
     }
 
+    /// 連得上但資料格式壞掉或是空的（顯示「資料暫時有問題」而不是「離線中」）
+    @Published private(set) var badData = false
+    private var refreshing = false
+
     func refresh() async {
+        // 回到前景、下拉、排程迴圈可能同時觸發，同一時間只跑一次
+        guard !refreshing else { return }
+        refreshing = true
         loading = true
-        defer { loading = false }
-        do {
-            var req = URLRequest(url: AppConfig.dataURL)
-            req.cachePolicy = .reloadIgnoringLocalCacheData
-            let (data, resp) = try await URLSession.shared.data(for: req)
-            guard (resp as? HTTPURLResponse)?.statusCode == 200 else {
-                throw URLError(.badServerResponse)
-            }
-            let f = try EventsDecoder.decode(data)
-            file = f
-            errorText = nil
-            offline = false
-            LocalStore.write(data, "events.json")
-            WidgetCenter.shared.reloadAllTimelines()
-            if let ev = nextEvent {
-                await NotificationScheduler.shared.scheduleReminders(for: ev)
-            }
-        } catch {
+        defer { loading = false; refreshing = false }
+
+        guard let data = await LocalStore.download(AppConfig.dataURL) else {
             offline = true
-            errorText = file == nil ? "載入失敗：\(error.localizedDescription)" : "離線中，顯示上次下載的資料"
+            badData = false
+            errorText = file == nil ? "連不上資料伺服器，請確認網路後重試" : nil
             return  // 沒網路就不必再打 Twitch／ESPN
+        }
+        // 格式壞掉或沒有任何戰卡：不蓋掉手上的舊資料
+        guard let f = try? EventsDecoder.decode(data), f.events.contains(where: { !$0.bouts.isEmpty }) else {
+            offline = true
+            badData = true
+            errorText = file == nil ? "賽事資料暫時有問題，稍後再試" : nil
+            return
+        }
+        file = f
+        errorText = nil
+        offline = false
+        badData = false
+        LocalStore.write(data, "events.json")
+        WidgetCenter.shared.reloadAllTimelines()
+        if let ev = nextEvent {
+            await NotificationScheduler.shared.scheduleReminders(for: ev)
         }
         await refreshTwitch()
         // 每次開 App 都直接問 ESPN 一次，拿到最新的比賽狀態與結果
@@ -71,14 +77,17 @@ final class EventStore: ObservableObject {
 
     /// 直接讀 ESPN，把各場狀態、回合、結果蓋到目前的資料上。
     func refreshLive() async {
-        guard var f = file, let updates = try? await LiveService.fetch() else { return }
+        guard file != nil, let updates = try? await LiveService.fetch(), var f = file else { return }
+        // 上面 await 期間 refresh() 可能已換上新的 events.json：用最新的 file 再套即時資料，不把新資料蓋回舊的
         var changed = false
         for i in f.events.indices {
             guard let entry = updates[f.events[i].id] else { continue }
             let (evStatus, bouts) = entry
-            f.events[i].status = evStatus
+            if !(f.events[i].status == "post" && evStatus == "pre") { f.events[i].status = evStatus }
             for j in f.events[i].bouts.indices {
                 guard let u = bouts[f.events[i].bouts[j].id] else { continue }
+                // 已經有結果的場次，不被 ESPN 暫時回的 pre／空資料蓋掉
+                if f.events[i].bouts[j].status == "post", u.status != "post" { continue }
                 f.events[i].bouts[j].status = u.status
                 f.events[i].bouts[j].statusText = u.statusText
                 f.events[i].bouts[j].round = u.round

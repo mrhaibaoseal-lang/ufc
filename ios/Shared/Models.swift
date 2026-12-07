@@ -121,11 +121,14 @@ struct Odds: Codable {
     /// 去掉莊家抽水後的隱含勝率（紅角）
     var redProbability: Double {
         let r = Self.implied(red), b = Self.implied(blue)
-        return r / (r + b)
+        return r + b > 0 ? r / (r + b) : 0.5
     }
 
+    /// 美式賠率 → 隱含機率。-100～+100 之間不是合法賠率（0 會除以零），當 0.5
     static func implied(_ american: Int) -> Double {
-        american < 0 ? Double(-american) / Double(-american + 100) : 100 / Double(american + 100)
+        if american <= -100 { return Double(-american) / Double(-american + 100) }
+        if american >= 100 { return 100 / Double(american + 100) }
+        return 0.5
     }
 }
 
@@ -156,5 +159,79 @@ enum WeightClassName {
         ]
         guard let zh = map[name.lowercased().trimmingCharacters(in: .whitespaces)] else { return s }
         return (women ? "女子" : "") + zh
+    }
+}
+
+// MARK: - 寬鬆解碼
+// 資料來源（ESPN 經 pipeline）改版、少欄位或型別變了時：能補預設值的補預設值，
+// 單一賽事／場次壞掉只略過那一筆，不讓整份 events.json 解不開而整頁空白。
+// 寫在 extension 裡，保留自動產生的成員初始化器。
+
+extension EventsFile {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        schemaVersion = c.soft(Int.self, .schemaVersion) ?? 1
+        generatedAt = c.soft(Date.self, .generatedAt) ?? Date(timeIntervalSince1970: 0)
+        sources = c.soft([String].self, .sources) ?? []
+        events = c.lossy(FightEvent.self, .events)
+    }
+}
+
+extension FightEvent {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        name = c.soft(String.self, .name)
+        shortName = c.soft(String.self, .shortName)
+        startAt = c.soft(Date.self, .startAt)
+        mainCardAt = c.soft(Date.self, .mainCardAt)
+        status = c.soft(String.self, .status) ?? "pre"
+        venue = c.soft(Venue.self, .venue)
+        bouts = c.lossy(Bout.self, .bouts)
+        posterUrl = c.soft(String.self, .posterUrl)
+        thumbUrl = c.soft(String.self, .thumbUrl)
+    }
+}
+
+extension Bout {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        red = try c.decode(Fighter.self, forKey: .red)
+        blue = try c.decode(Fighter.self, forKey: .blue)
+        order = c.soft(Int.self, .order) ?? 99
+        segment = c.soft(String.self, .segment) ?? "main"
+        weightClass = c.soft(String.self, .weightClass)
+        rounds = c.soft(Int.self, .rounds)
+        titleFight = c.soft(Bool.self, .titleFight)
+        scheduledAt = c.soft(Date.self, .scheduledAt)
+        status = c.soft(String.self, .status) ?? "pre"
+        statusText = c.soft(String.self, .statusText)
+        winner = c.soft(String.self, .winner)
+        round = c.soft(Int.self, .round)
+        clock = c.soft(String.self, .clock)
+        result = c.soft(BoutResult.self, .result)
+        odds = c.soft(Odds.self, .odds)
+    }
+}
+
+extension Fighter {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        name = c.soft(String.self, .name) ?? "TBA"
+        record = c.soft(String.self, .record)
+        country = c.soft(String.self, .country)
+        headshotUrl = c.soft(String.self, .headshotUrl)
+    }
+}
+
+extension BoutResult {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        method = c.soft(String.self, .method)
+        round = c.soft(Int.self, .round)
+        time = c.soft(String.self, .time)
+        scores = c.soft([String].self, .scores)
     }
 }

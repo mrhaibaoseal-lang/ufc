@@ -46,7 +46,6 @@ actor ImageCache {
 
     private let memory = NSCache<NSString, UIImage>()
     private var failed: [String: Date] = [:]
-    private var failedDirty = false
     private var inflight: [String: Task<UIImage?, Never>] = [:]
     private let dir: URL = {
         let d = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("images")

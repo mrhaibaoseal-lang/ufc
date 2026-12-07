@@ -2,8 +2,10 @@ import SwiftUI
 import WidgetKit
 
 struct NextEventEntry: TimelineEntry {
+    enum State { case ok, placeholder, noData, noEvent }
     let date: Date
     let event: FightEvent?
+    var state: State = .ok
 }
 
 struct NextEventProvider: TimelineProvider {
@@ -11,34 +13,41 @@ struct NextEventProvider: TimelineProvider {
         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("widget-events.json")
     }
 
-    func placeholder(in context: Context) -> NextEventEntry { NextEventEntry(date: Date(), event: nil) }
+    func placeholder(in context: Context) -> NextEventEntry { NextEventEntry(date: Date(), event: nil, state: .placeholder) }
 
     func getSnapshot(in context: Context, completion: @escaping (NextEventEntry) -> Void) {
-        Task { completion(NextEventEntry(date: Date(), event: await load())) }
+        Task { completion(await entry()) }
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<NextEventEntry>) -> Void) {
         Task {
-            let ev = await load()
-            let live = ev?.isInLiveWindow() ?? false
-            let next = Date().addingTimeInterval(live ? 15 * 60 : 60 * 60)
-            completion(Timeline(entries: [NextEventEntry(date: Date(), event: ev)], policy: .after(next)))
+            let e = await entry()
+            let live = e.event?.isInLiveWindow() ?? false
+            // 沒資料時 15 分鐘後再試，不要等一小時
+            let next = Date().addingTimeInterval(live || e.state == .noData ? 15 * 60 : 60 * 60)
+            completion(Timeline(entries: [e], policy: .after(next)))
         }
     }
 
-    /// 小工具自己抓 events.json（不靠 App Group），失敗就用上次存的。
-    private func load() async -> FightEvent? {
+    private func entry() async -> NextEventEntry {
+        guard let f = await load() else { return NextEventEntry(date: Date(), event: nil, state: .noData) }
+        guard let ev = f.nextEvent else { return NextEventEntry(date: Date(), event: nil, state: .noEvent) }
+        return NextEventEntry(date: Date(), event: ev)
+    }
+
+    /// 小工具自己抓 events.json（不靠 App Group），失敗或格式壞掉就用上次存的。
+    private func load() async -> EventsFile? {
         var req = URLRequest(url: AppConfig.dataURL)
         req.cachePolicy = .reloadIgnoringLocalCacheData
         req.timeoutInterval = 15
         if let result = try? await URLSession.shared.data(for: req),
            (result.1 as? HTTPURLResponse)?.statusCode == 200,
-           let f = try? EventsDecoder.decode(result.0) {
+           let f = try? EventsDecoder.decode(result.0), !f.events.isEmpty {
             try? result.0.write(to: cacheURL, options: .atomic)
-            return f.nextEvent
+            return f
         }
         if let data = try? Data(contentsOf: cacheURL), let f = try? EventsDecoder.decode(data) {
-            return f.nextEvent
+            return f
         }
         return nil
     }
@@ -89,7 +98,23 @@ struct NextEventView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .foregroundStyle(.white)
         } else {
-            Text("載入中…").font(.caption).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 4) {
+                Image(systemName: entry.state == .noData ? "wifi.slash" : "calendar.badge.clock")
+                    .font(.title3).foregroundStyle(Color.ink2)
+                Spacer(minLength: 0)
+                Text(message).font(.caption.bold()).foregroundStyle(.white)
+                Text(entry.state == .noData ? "稍後會自動重試" : "打開 App 看賽程").font(.caption2).foregroundStyle(Color.ink2)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .redacted(reason: entry.state == .placeholder ? .placeholder : [])
+        }
+    }
+
+    private var message: String {
+        switch entry.state {
+        case .noData: return "暫時抓不到賽程"
+        case .noEvent: return "還沒有公布下一場"
+        default: return "下一場賽事"
         }
     }
 

@@ -47,9 +47,11 @@ final class SearchStore: ObservableObject {
 
     func refresh() async {
         if let t = fetchedAt, Date().timeIntervalSince(t) < 3600 { return }
+        guard !loading else { return }
         loading = true
         defer { loading = false }
-        guard let d = await LocalStore.download(Self.url), let i = try? JSONDecoder().decode(SearchIndex.self, from: d) else { return }
+        guard let d = await LocalStore.download(Self.url), let i = try? JSONDecoder().decode(SearchIndex.self, from: d),
+              !i.fighters.isEmpty || index == nil else { return }   // 空索引不蓋掉舊的
         index = i
         fetchedAt = Date()
         LocalStore.write(d, "search.json")
@@ -179,8 +181,17 @@ struct SearchView: View {
         }
         if search.index == nil {
             Section {
-                HStack { Spacer(); if search.loading { ProgressView() } else { Text("搜尋資料下載失敗，連上網路再試").foregroundStyle(Color.ink2) }; Spacer() }
-                    .listRowBackground(Color.clear)
+                HStack {
+                    Spacer()
+                    if search.loading { ProgressView() } else {
+                        VStack(spacing: 8) {
+                            Text("搜尋資料下載失敗，連上網路再試").foregroundStyle(Color.ink2)
+                            Button("重試") { Task { await search.refresh() } }.font(.subheadline.bold())
+                        }
+                    }
+                    Spacer()
+                }
+                .listRowBackground(Color.clear)
             }
         }
     }
@@ -307,6 +318,8 @@ struct EventLoaderView: View {
         Group {
             if let event {
                 EventDetailView(event: event)
+            } else if let y = entry.year, history.failedYears.contains(y), !history.loadingYears.contains(y) {
+                ErrorStateView(title: "載入失敗", message: "連不上 \(String(y)) 年賽程資料", retry: { await history.load(y, force: true) })
             } else if let y = entry.year, history.loadingYears.contains(y) || history.events[y] == nil {
                 ProgressView("載入 \(String(y)) 年賽事…").frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -317,5 +330,30 @@ struct EventLoaderView: View {
         .task {
             if let y = entry.year, event == nil { await history.load(y) }
         }
+    }
+}
+
+// MARK: - 寬鬆解碼：單筆壞掉只略過那筆
+
+extension SearchIndex {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        generatedAt = c.soft(String.self, .generatedAt) ?? ""
+        fighters = c.lossy(FighterEntry.self, .fighters)
+        events = c.lossy(EventEntry.self, .events)
+    }
+}
+
+extension SearchIndex.FighterEntry {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        fights = c.soft(Int.self, .fights) ?? 0
+        record = c.soft(String.self, .record)
+        country = c.soft(String.self, .country)
+        weightClass = c.soft(String.self, .weightClass)
+        last = c.soft(String.self, .last)
+        rank = c.soft(String.self, .rank)
     }
 }

@@ -75,9 +75,11 @@ final class RankingsStore: ObservableObject {
 
     func refresh(force: Bool = false) async {
         if !force, let t = fetchedAt, Date().timeIntervalSince(t) < 3600 { return }
+        guard !loading else { return }
         loading = true
         defer { loading = false }
-        guard let data = await LocalStore.download(Self.url), let f = try? RankingsFile.decode(data) else {
+        guard let data = await LocalStore.download(Self.url), let f = try? RankingsFile.decode(data),
+              !f.divisions.isEmpty || file == nil else {   // 空檔不蓋掉舊排名
             offline = true
             return
         }
@@ -94,12 +96,6 @@ final class RankingsStore: ObservableObject {
         }
     }
 
-    /// 收藏選手的名次（給選手頁、收藏頁用）
-    func ranks(forFighter id: String) -> [(division: String, rank: String)] {
-        (file?.divisions ?? []).compactMap { d in
-            d.fighters.first { $0.id == id }.map { (d.nameZh, $0.rank) }
-        }
-    }
 }
 
 struct RankingsView: View {
@@ -114,11 +110,16 @@ struct RankingsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if rankings.offline, let f = rankings.file {
-                        OfflineBanner(updatedAt: f.generatedAt)
+                        OfflineBanner(updatedAt: f.generatedAt, retry: { await rankings.refresh(force: true) })
                     }
                     if divisions.isEmpty {
-                        Text(rankings.loading ? "載入中…" : "還沒有排名資料，下拉重試")
-                            .foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(.top, 80)
+                        if rankings.loading {
+                            ProgressView().frame(maxWidth: .infinity).padding(.top, 80)
+                        } else {
+                            ErrorStateView(title: "還沒有排名資料", message: "連不上排名資料，請確認網路後重試",
+                                           retry: { await rankings.refresh(force: true) })
+                                .padding(.top, 60)
+                        }
                     } else {
                         picker
                         if let d = current { DivisionView(division: d) }
@@ -314,5 +315,52 @@ private struct MoveBadge: View {
         default:
             Text("–").font(.caption2).foregroundStyle(.tertiary)
         }
+    }
+}
+
+// MARK: - 寬鬆解碼：維基改版時單一量級或選手壞掉只略過那筆
+
+extension RankingsFile {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        generatedAt = c.soft(Date.self, .generatedAt) ?? Date(timeIntervalSince1970: 0)
+        source = c.soft(String.self, .source) ?? ""
+        sourceUrl = c.soft(String.self, .sourceUrl)
+        released = c.soft(String.self, .released)
+        releasedAfter = c.soft(String.self, .releasedAfter)
+        divisions = c.lossy(Division.self, .divisions).filter { !$0.fighters.isEmpty }
+    }
+}
+
+extension RankingsFile.Division {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        key = try c.decode(String.self, forKey: .key)
+        name = c.soft(String.self, .name) ?? key
+        nameZh = c.soft(String.self, .nameZh) ?? name
+        women = c.soft(Bool.self, .women) ?? false
+        p4p = c.soft(Bool.self, .p4p) ?? false
+        source = c.soft(String.self, .source)
+        weightLimit = c.soft(String.self, .weightLimit)
+        released = c.soft(String.self, .released)
+        fighters = c.lossy(RankingsFile.Ranked.self, .fighters)
+    }
+}
+
+extension RankingsFile.Ranked {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        rank = try c.decode(String.self, forKey: .rank)
+        name = try c.decode(String.self, forKey: .name)
+        id = c.soft(String.self, .id)
+        country = c.soft(String.self, .country)
+        flag = c.soft(String.self, .flag)
+        note = c.soft(String.self, .note)
+        record = c.soft(String.self, .record)
+        move = c.soft(RankingsFile.Move.self, .move)
+        streak = c.soft(Int.self, .streak)
+        defenses = c.soft(Int.self, .defenses)
+        last = c.soft(Fight.self, .last)
+        next = c.soft(Fight.self, .next)
     }
 }

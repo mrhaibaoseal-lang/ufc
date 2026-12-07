@@ -81,6 +81,8 @@ struct OctagonAlertApp: App {
         Task {
             await NotificationScheduler.shared.scheduleFavoriteAlerts(events: events, favorites: list)
             await NotificationScheduler.shared.scheduleBoutAlerts(events: events, bouts: bouts)
+            // 賽事提醒（下一場、左滑「提醒我」的）跟著改期或取消
+            await NotificationScheduler.shared.refreshEventReminders(events: events)
         }
     }
 

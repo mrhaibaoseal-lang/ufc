@@ -4,7 +4,7 @@
 介面改版規劃：https://claude.ai/artifact/UzwALfwmfCMotsJb17d2DU
 v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/artifact/Vh4gGZjR4DkFPMNvmV7EFF
 
-## 目前進度（最新 v0.17.0）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
+## 目前進度（最新 v0.17.1 穩定性整理）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
 
 | 項目 | 位置 | 說明 |
 | --- | --- | --- |
@@ -153,6 +153,19 @@ v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/art
 - 升級上來第一次評估只靜靜補上已達成的徽章，不跳動畫、不通知。
 - 戰績頁 `BadgeWallSection`（徽章牆，未解鎖顯示進度）；分享圖卡 `PicksShareCard(stats:badges:)` 底部帶已解鎖徽章；「我的」預言家區有徽章通知開關。
 - 新增徽章：在 `BadgeCatalog.all` 加一項並在 `BadgeEngine.progress` 補進度。
+
+### v0.17.1 穩定性整理【PR 待合併，請看 Actions 結果】
+
+- 寬鬆解碼（`Shared/Shared.swift` 的 `Lossy`、`KeyedDecodingContainer.soft/lossy`）：events.json、年份檔、rankings、news、search、twitch 欄位缺漏或型別變了補預設值，單一賽事／場次／文章壞掉只略過那筆，不會整份解不開。自訂 `init(from:)` 寫在 extension 裡，保留成員初始化器。
+- 離線快取：下載成功但解不開或是空的（沒有戰卡、0 篇新聞、0 個量級、0 位選手），不覆蓋手上的資料與 Application Support 快取；橫幅區分「離線中」與「資料暫時有問題」，都有「重試」。移除 v0.7 以前 Caches 舊檔退回。
+- 空狀態：共用 `ErrorStateView`（說明＋重試），焦點、賽程（即將到來／過去年份，`HistoryStore.failedYears`）、新聞、排名、搜尋、選手頁、搜尋點進的賽事都不會一直轉圈或空白。
+- 競態：`EventStore.refresh` 同時只跑一次；`refreshLive` 在 ESPN 回來後才取最新 file 套用，不把新 events.json 蓋回舊的；已結束的場次不被 ESPN 暫時的 pre 蓋掉。News／Rankings／Search 也防重入。
+- 通知：所有重排經 `SerialGate` 一次跑一個（避免交錯留下舊通知）；`refreshEventReminders` 讓已排的賽事提醒（下一場、左滑提醒我）跟著改期或在取消／結束時移除；收藏選手／單場上限各 16（iOS 待發上限 64）；同一場不重複；結果提醒只算未結算的預測；排名通知 id 加序號（同選手兩量級不互蓋）；排名檔少了某量級不報「跌出排名」。
+- 預言家：ESPN 剛轉 post 還沒寫勝方時先不判作廢（平手／無效比賽或開打 1 天後才作廢）。
+- 小工具：下一場小工具區分「暫時抓不到賽程」（15 分鐘後重試）與「還沒有公布下一場」，placeholder 用 redacted；追蹤選手小工具頭像並行下載、抓不到任何賽程時不誤顯示「尚無已公布賽程」、移除強制解包；網路回來的不是合法 JSON 不蓋快取。
+- 其他：`Odds` 非法賠率不除以零、`TW` 日期格式器快取、`AthleteService` ref／played 對齊與載入更多去重、移除死碼（`RankingsStore.ranks`、`PicksStore.remindEnabled`、`octBlue`、`failedDirty`）。
+- pipeline：`build_history` ESPN 回空或少一半以上保留舊年份檔；`build_news` 全部來源失敗不重寫；`build_search` 選手數為 0 或少一半以上保留舊檔；新增 `pipeline/validate_data.py`（data.yml 發佈前一步）：每個 JSON 要解得開且不空，不合格就還原 data 分支上一版（新檔刪除），以 `::error` 標出。
+- ios.yml：feather-source 建 Release 沒指定 commit，tag 會建在當下 main 最新 commit（分支建置也是），所以以前的 tag 都不可信。現在發佈後把 `feather-v{版本}-{run}` tag 移到這次建置的 commit（`GITHUB_SHA`）。v0.17.0 以前的舊 tag 沒改。
 
 ### 小工具同步收藏（評估結論）
 

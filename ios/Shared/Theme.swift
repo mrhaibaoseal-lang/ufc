@@ -14,8 +14,6 @@ extension Color {
     static let cornerRed = Color(red: 0xFF / 255, green: 0x5A / 255, blue: 0x5F / 255)
     /// 藍方 #4C8DFF
     static let cornerBlue = Color(red: 0x4C / 255, green: 0x8D / 255, blue: 0xFF / 255)
-    /// 舊名稱，等同藍方
-    static let octBlue = cornerBlue
     /// 金：冠軍、收藏、勝方 #D4AF37
     static let octGold = Color(red: 0xD4 / 255, green: 0xAF / 255, blue: 0x37 / 255)
     /// 勝場：系統綠
