@@ -1,0 +1,96 @@
+{
+ "schemaVersion": 1,
+ "generatedAt": "2026-12-07T08:07:48Z",
+ "years": [
+  {
+   "year": 2027,
+   "events": 6,
+   "finished": 0
+  },
+  {
+   "year": 2026,
+   "events": 53,
+   "finished": 52
+  },
+  {
+   "year": 2025,
+   "events": 52,
+   "finished": 52
+  },
+  {
+   "year": 2024,
+   "events": 52,
+   "finished": 52
+  },
+  {
+   "year": 2023,
+   "events": 57,
+   "finished": 57
+  },
+  {
+   "year": 2022,
+   "events": 55,
+   "finished": 55
+  },
+  {
+   "year": 2021,
+   "events": 56,
+   "finished": 56
+  },
+  {
+   "year": 2020,
+   "events": 53,
+   "finished": 53
+  },
+  {
+   "year": 2019,
+   "events": 52,
+   "finished": 52
+  },
+  {
+   "year": 2018,
+   "events": 50,
+   "finished": 50
+  },
+  {
+   "year": 2017,
+   "events": 48,
+   "finished": 48
+  },
+  {
+   "year": 2016,
+   "events": 41,
+   "finished": 41
+  },
+  {
+   "year": 2015,
+   "events": 41,
+   "finished": 41
+  },
+  {
+   "year": 2014,
+   "events": 46,
+   "finished": 46
+  },
+  {
+   "year": 2013,
+   "events": 33,
+   "finished": 33
+  },
+  {
+   "year": 2012,
+   "events": 31,
+   "finished": 31
+  },
+  {
+   "year": 2011,
+   "events": 27,
+   "finished": 27
+  },
+  {
+   "year": 2010,
+   "events": 24,
+   "finished": 24
+  }
+ ]
+}
