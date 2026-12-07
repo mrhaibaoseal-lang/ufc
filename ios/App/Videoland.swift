@@ -164,18 +164,21 @@ struct WatchCard: View {
             .aspectRatio(16 / 9, contentMode: .fit)
             .overlay {
                 if let preview {
+                    // 直播中：Twitch 即時截圖
                     Image(uiImage: preview).resizable().aspectRatio(contentMode: .fill)
-                } else if posterURL != nil {
-                    RemoteImage(url: posterURL, contentMode: .fill) { Color.octCard }
-                        .overlay(Color.black.opacity(0.35))
                 } else {
-                    LinearGradient(colors: [Color.twitch.opacity(0.6), Color.octCard], startPoint: .topLeading, endPoint: .bottomTrailing)
-                }
-            }
-            .overlay {
-                if preview == nil {
-                    Image(systemName: "play.circle.fill")
-                        .font(.system(size: 54)).foregroundStyle(.white.opacity(0.9)).shadow(radius: 6)
+                    // 還沒開播／已結束：宣傳圖壓暗當底，上面放專屬畫面
+                    ZStack {
+                        if posterURL != nil {
+                            RemoteImage(url: posterURL, contentMode: .fill) { Color.octCard }
+                                .blur(radius: 3)
+                        } else {
+                            LinearGradient(colors: [Color.twitch.opacity(0.6), Color.octCard],
+                                           startPoint: .topLeading, endPoint: .bottomTrailing)
+                        }
+                        Color.black.opacity(0.62)
+                        if finished { replayScreen } else { notStartedScreen }
+                    }
                 }
             }
             .overlay(alignment: .topLeading) { badge.padding(10) }
@@ -186,8 +189,49 @@ struct WatchCard: View {
                     .background(.black.opacity(0.75)).clipShape(RoundedRectangle(cornerRadius: 4))
                     .padding(8)
             }
+            .overlay {
+                RoundedRectangle(cornerRadius: 14)
+                    .stroke(isLive ? Color.octRed : Color.white.opacity(0.08), lineWidth: isLive ? 2 : 1)
+            }
             .clipShape(RoundedRectangle(cornerRadius: 14))
             .contentShape(Rectangle())
+    }
+
+    /// 尚未開播的專屬畫面：大字「尚未開播」＋開播倒數，和直播截圖一眼分得出來
+    private var notStartedScreen: some View {
+        let target = event.startAt ?? event.mainCardAt
+        return VStack(spacing: 6) {
+            Image(systemName: inWindow ? "antenna.radiowaves.left.and.right" : "tv.slash")
+                .font(.system(size: 28, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.85))
+            Text(inWindow ? "等待直播訊號" : "尚未開播")
+                .font(.octHeavy(26)).foregroundStyle(.white)
+            if let target, !inWindow {
+                TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                    Text(countdown(to: target, now: ctx.date))
+                        .font(.system(size: 22, weight: .heavy, design: .monospaced))
+                        .foregroundStyle(Color.octGold)
+                }
+                Text("\(event.startAt != nil ? "早場" : "主卡") \(TW.time(target)) 開打")
+                    .font(.caption).foregroundStyle(.white.opacity(0.75))
+            } else if inWindow {
+                Text("緯來開播後這裡會出現直播畫面").font(.caption).foregroundStyle(.white.opacity(0.75))
+            }
+        }
+        .padding()
+    }
+
+    private var replayScreen: some View {
+        VStack(spacing: 6) {
+            Image(systemName: "play.circle.fill").font(.system(size: 50)).foregroundStyle(.white.opacity(0.9))
+            Text("觀看回放").font(.octHeavy(22)).foregroundStyle(.white)
+        }
+    }
+
+    private func countdown(to date: Date, now: Date) -> String {
+        let s = max(0, Int(date.timeIntervalSince(now)))
+        let d = s / 86_400, h = s % 86_400 / 3600, m = s % 3600 / 60, sec = s % 60
+        return d > 0 ? String(format: "%d 天 %02d:%02d:%02d", d, h, m, sec) : String(format: "%02d:%02d:%02d", h, m, sec)
     }
 
     @ViewBuilder private var badge: some View {
