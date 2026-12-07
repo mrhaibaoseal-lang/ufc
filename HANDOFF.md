@@ -4,7 +4,7 @@
 介面改版規劃：https://claude.ai/artifact/UzwALfwmfCMotsJb17d2DU
 v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/artifact/Vh4gGZjR4DkFPMNvmV7EFF
 
-## 目前進度（最新 v0.18.0 首次導覽與載入骨架）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
+## 目前進度（最新 v0.20.0 首次導覽與載入骨架）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
 
 | 項目 | 位置 | 說明 |
 | --- | --- | --- |
@@ -85,7 +85,7 @@ v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/art
 - 搜尋 `App/SearchView.swift`：任何分頁右上放大鏡開（sheet）。資料 `pipeline/build_search.py` → data 分支 `search.json`（約 530 KB：2,750 位選手的 id／名字／最新戰績／國家／量級／最後出賽／排名，777 場賽事的名字／日期／主賽），data.yml 排程一起跑。不分大小寫與重音、可多字；範圍「全部／選手／賽事」、最近搜尋、沒打字時列收藏與即將到來。點賽事用 `EventLoaderView` 載入那一年的年份檔。
 - 小工具、動態島：換成新配色（紅藍方用柔和色、倒數用壓縮粗體白字）。
 
-## 首次導覽與載入骨架（v0.18.0）
+## 首次導覽與載入骨架（v0.20.0）
 
 - `App/Onboarding.swift`：首次啟動全螢幕導覽（4 頁功能介紹＋通知權限頁，可略過），完成旗標 `@AppStorage("onboardingDone.v1")`；「我的」關於資料有「重看新手導覽」。
 - `App/Skeleton.swift`：`.shimmer()` 流光、`SkeletonRow/SkeletonList/FocusSkeleton`；焦點、賽程、新聞、排名載入中改用骨架取代轉圈。深淺色主題使用者說不做。
