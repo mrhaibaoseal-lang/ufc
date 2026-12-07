@@ -1,0 +1,27 @@
+name: Probe data sources
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - "pipeline/probe/**"
+      - ".github/workflows/probe-sources.yml"
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probe sources
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: python pipeline/probe/probe_sources.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe-results
+          path: probe-results.md
