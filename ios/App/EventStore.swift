@@ -63,6 +63,7 @@ final class EventStore: ObservableObject {
             if let ev = nextEvent {
                 await NotificationScheduler.shared.scheduleReminders(for: ev)
             }
+            await NotificationScheduler.shared.scheduleFavoriteAlerts(file: f, favorites: FavoritesStore.saved())
         } catch {
             errorText = file == nil ? "載入失敗：\(error.localizedDescription)" : "離線中，顯示上次的資料"
         }

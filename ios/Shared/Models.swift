@@ -105,7 +105,7 @@ struct BoutResult: Codable, Equatable {
     }
 }
 
-struct Fighter: Codable {
+struct Fighter: Codable, Hashable {
     let id: String
     let name: String
     let record: String?

@@ -1,6 +1,21 @@
 import SwiftUI
 
 struct ContentView: View {
+    @EnvironmentObject var favorites: FavoritesStore
+
+    var body: some View {
+        TabView {
+            EventHomeView()
+                .tabItem { Label("賽事", systemImage: "flame.fill") }
+            FavoritesView()
+                .tabItem { Label("收藏", systemImage: "star.fill") }
+                .badge(favorites.list.count)
+        }
+        .tint(Color.octRed)
+    }
+}
+
+struct EventHomeView: View {
     @EnvironmentObject var store: EventStore
     @State private var notifyText: String?
 
@@ -28,6 +43,7 @@ struct ContentView: View {
             .background(Color.octBG.ignoresSafeArea())
             .refreshable { await store.refresh() }
             .navigationTitle("下一場賽事")
+            .navigationDestination(for: Fighter.self) { FighterView(fighter: $0) }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -38,6 +54,7 @@ struct ContentView: View {
                                 if let ev = store.nextEvent {
                                     await NotificationScheduler.shared.scheduleReminders(for: ev)
                                 }
+                                await NotificationScheduler.shared.scheduleFavoriteAlerts(file: store.file, favorites: FavoritesStore.saved())
                                 let n = await NotificationScheduler.shared.pendingCount()
                                 notifyText = "10 秒後會收到測試通知，目前已排 \(n) 則提醒"
                             } else {
@@ -149,12 +166,15 @@ struct CountdownCard: View {
     }
 
     private func faceOff(_ f: Fighter, color: Color) -> some View {
-        VStack(spacing: 4) {
-            Headshot(fighter: f, color: color, size: 84)
-            Text(f.name).font(.subheadline.bold()).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
-            if let r = f.record { Text(r).font(.caption.monospacedDigit()).foregroundStyle(.secondary) }
+        NavigationLink(value: f) {
+            VStack(spacing: 4) {
+                Headshot(fighter: f, color: color, size: 84)
+                Text(f.name).font(.subheadline.bold()).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+                if let r = f.record { Text(r).font(.caption.monospacedDigit()).foregroundStyle(.secondary) }
+            }
+            .frame(maxWidth: .infinity)
         }
-        .frame(maxWidth: .infinity)
+        .buttonStyle(.plain)
     }
 
     private func countdown(to date: Date, now: Date) -> String {
@@ -185,6 +205,7 @@ struct SegmentSection: View {
 
 struct BoutRow: View {
     let bout: Bout
+    @EnvironmentObject var favorites: FavoritesStore
 
     var body: some View {
         VStack(spacing: 6) {
@@ -232,21 +253,28 @@ struct BoutRow: View {
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
+    /// 點選手進選手頁；收藏的選手名字旁加星星
     private func corner(_ f: Fighter, color: Color, won: Bool, odds: Int?, align: HorizontalAlignment) -> some View {
-        HStack(spacing: 8) {
-            if align == .leading { Headshot(fighter: f, color: color, size: 40) }
-            info(f, color: color, won: won, odds: odds, align: align)
-            if align == .trailing { Headshot(fighter: f, color: color, size: 40) }
+        NavigationLink(value: f) {
+            HStack(spacing: 8) {
+                if align == .leading { Headshot(fighter: f, color: favorites.contains(f.id) ? .octGold : color, size: 40) }
+                info(f, color: color, won: won, odds: odds, align: align)
+                if align == .trailing { Headshot(fighter: f, color: favorites.contains(f.id) ? .octGold : color, size: 40) }
+            }
+            .frame(maxWidth: .infinity, alignment: align == .leading ? .leading : .trailing)
+            .contentShape(Rectangle())
         }
-        .frame(maxWidth: .infinity, alignment: align == .leading ? .leading : .trailing)
+        .buttonStyle(.plain)
     }
 
     private func info(_ f: Fighter, color: Color, won: Bool, odds: Int?, align: HorizontalAlignment) -> some View {
         VStack(alignment: align, spacing: 2) {
             HStack(spacing: 4) {
                 if won && align == .trailing { Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.octGold) }
+                if favorites.contains(f.id) && align == .trailing { Image(systemName: "star.fill").font(.caption2).foregroundStyle(Color.octGold) }
                 Text(f.name).font(.headline).foregroundStyle(.white)
                     .lineLimit(1).minimumScaleFactor(0.7)
+                if favorites.contains(f.id) && align == .leading { Image(systemName: "star.fill").font(.caption2).foregroundStyle(Color.octGold) }
                 if won && align == .leading { Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.octGold) }
             }
             HStack(spacing: 6) {

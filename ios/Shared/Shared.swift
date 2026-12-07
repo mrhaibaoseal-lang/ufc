@@ -30,6 +30,7 @@ enum TW {
 
     static func time(_ d: Date) -> String { fmt("M/d（EEE）HH:mm").string(from: d) }
     static func short(_ d: Date) -> String { fmt("HH:mm").string(from: d) }
+    static func date(_ d: Date) -> String { fmt("yyyy/M/d").string(from: d) }
     static func seconds(_ d: Date) -> String { fmt("HH:mm:ss").string(from: d) }
 
     private static func fmt(_ pattern: String) -> DateFormatter {
