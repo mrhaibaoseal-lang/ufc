@@ -1,0 +1,368 @@
+{
+ "schemaVersion": 1,
+ "generatedAt": "2026-12-07T06:46:52Z",
+ "sources": [
+  "ESPN",
+  "The Odds API"
+ ],
+ "events": [
+  {
+   "id": "600061401",
+   "name": "UFC 335: Oliveira vs. Lopes",
+   "shortName": "UFC 335",
+   "startAt": "2026-12-12T21:00Z",
+   "mainCardAt": "2026-12-13T02:00Z",
+   "endAt": null,
+   "status": "pre",
+   "venue": {
+    "name": "T-Mobile Arena",
+    "city": "Las Vegas",
+    "state": "NV",
+    "country": "USA"
+   },
+   "bouts": [
+    {
+     "id": "401913649",
+     "weightClass": "Lightweight",
+     "rounds": 5,
+     "titleFight": false,
+     "scheduledAt": "2026-12-13T02:00Z",
+     "status": "pre",
+     "statusText": "12/12 - 9:00 PM EST",
+     "red": {
+      "id": "2504169",
+      "name": "Charles Oliveira",
+      "shortName": "C. Oliveira",
+      "record": "37-11-0",
+      "country": "Brazil",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png"
+     },
+     "blue": {
+      "id": "4881999",
+      "name": "Diego Lopes",
+      "shortName": "D. Lopes",
+      "record": "28-8-0",
+      "country": "Brazil",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png"
+     },
+     "winner": null,
+     "odds": {
+      "red": -145,
+      "blue": 124,
+      "books": 6,
+      "updatedAt": "2026-12-07T06:46:47Z"
+     },
+     "order": 1,
+     "segment": "main",
+     "mainEvent": true
+    },
+    {
+     "id": "401928327",
+     "weightClass": "Heavyweight",
+     "rounds": 5,
+     "titleFight": false,
+     "scheduledAt": "2026-12-13T02:00Z",
+     "status": "pre",
+     "statusText": "12/12 - 9:00 PM EST",
+     "red": {
+      "id": "4705658",
+      "name": "Alex Pereira",
+      "shortName": "A. Pereira",
+      "record": "13-4-0",
+      "country": "Brazil",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png"
+     },
+     "blue": {
+      "id": "4217395",
+      "name": "Sergei Pavlovich",
+      "shortName": "S. Pavlovich",
+      "record": "21-3-0",
+      "country": "Russia",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/rus.png"
+     },
+     "winner": null,
+     "odds": {
+      "red": 160,
+      "blue": -200,
+      "books": 5,
+      "updatedAt": "2026-12-07T06:46:47Z"
+     },
+     "order": 2,
+     "segment": "main"
+    },
+    {
+     "id": "401913651",
+     "weightClass": "Flyweight",
+     "rounds": 3,
+     "titleFight": false,
+     "scheduledAt": "2026-12-13T02:00Z",
+     "status": "pre",
+     "statusText": "12/12 - 9:00 PM EST",
+     "red": {
+      "id": "3027545",
+      "name": "Brandon Moreno",
+      "shortName": "B. Moreno",
+      "record": "24-10-2",
+      "country": "Mexico",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/mex.png"
+     },
+     "blue": {
+      "id": "4375156",
+      "name": "Charles Johnson",
+      "shortName": "C. Johnson",
+      "record": "20-9-0",
+      "country": "USA",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png"
+     },
+     "winner": null,
+     "odds": {
+      "red": -235,
+      "blue": 195,
+      "books": 6,
+      "updatedAt": "2026-12-07T06:46:47Z"
+     },
+     "order": 3,
+     "segment": "main"
+    },
+    {
+     "id": "401938150",
+     "weightClass": "Light Heavyweight",
+     "rounds": 3,
+     "titleFight": false,
+     "scheduledAt": "2026-12-13T02:00Z",
+     "status": "pre",
+     "statusText": "12/12 - 9:00 PM EST",
+     "red": {
+      "id": "5292022",
+      "name": "Damian Pinas",
+      "shortName": "D. Pinas",
+      "record": "11-1-0",
+      "country": "Aruba",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/aru.png"
+     },
+     "blue": {
+      "id": "5282842",
+      "name": "Chris Ewert",
+      "shortName": "C. Ewert",
+      "record": "7-1-0",
+      "country": "Chile",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/chi.png"
+     },
+     "winner": null,
+     "odds": {
+      "red": -835,
+      "blue": 568,
+      "books": 4,
+      "updatedAt": "2026-12-07T06:46:47Z"
+     },
+     "order": 4,
+     "segment": "main"
+    },
+    {
+     "id": "401936138",
+     "weightClass": "Bantamweight",
+     "rounds": 3,
+     "titleFight": false,
+     "scheduledAt": "2026-12-12T23:00Z",
+     "status": "pre",
+     "statusText": "12/12 - 6:00 PM EST",
+     "red": {
+      "id": "4237015",
+      "name": "Kyler Phillips",
+      "shortName": "K. Phillips",
+      "record": "12-5-0",
+      "country": "USA",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png"
+     },
+     "blue": {
+      "id": "4917037",
+      "name": "Ethyn Ewing",
+      "shortName": "E. Ewing",
+      "record": "10-2-0",
+      "country": "USA",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png"
+     },
+     "winner": null,
+     "odds": {
+      "red": 220,
+      "blue": -270,
+      "books": 6,
+      "updatedAt": "2026-12-07T06:46:47Z"
+     },
+     "order": 5,
+     "segment": "prelims"
+    },
+    {
+     "id": "401937587",
+     "weightClass": "Lightweight",
+     "rounds": 3,
+     "titleFight": false,
+     "scheduledAt": "2026-12-12T23:00Z",
+     "status": "pre",
+     "statusText": "12/12 - 6:00 PM EST",
+     "red": {
+      "id": "4354421",
+      "name": "Chase Hooper",
+      "shortName": "C. Hooper",
+      "record": "17-5-1",
+      "country": "USA",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png"
+     },
+     "blue": {
+      "id": "3163772",
+      "name": "Chris Padilla",
+      "shortName": "C. Padilla",
+      "record": "18-6-1",
+      "country": "USA",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png"
+     },
+     "winner": null,
+     "odds": {
+      "red": 200,
+      "blue": -240,
+      "books": 6,
+      "updatedAt": "2026-12-07T06:46:47Z"
+     },
+     "order": 6,
+     "segment": "prelims"
+    },
+    {
+     "id": "401937588",
+     "weightClass": "Bantamweight",
+     "rounds": 3,
+     "titleFight": false,
+     "scheduledAt": "2026-12-12T23:00Z",
+     "status": "pre",
+     "statusText": "12/12 - 6:00 PM EST",
+     "red": {
+      "id": "3961293",
+      "name": "Chris Gutierrez",
+      "shortName": "C. Gutierrez",
+      "record": "22-7-2",
+      "country": "USA",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png"
+     },
+     "blue": {
+      "id": "5001014",
+      "name": "Cody Haddon",
+      "shortName": "C. Haddon",
+      "record": "9-1-0",
+      "country": "Australia",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png"
+     },
+     "winner": null,
+     "odds": {
+      "red": 270,
+      "blue": -330,
+      "books": 6,
+      "updatedAt": "2026-12-07T06:46:47Z"
+     },
+     "order": 7,
+     "segment": "prelims"
+    },
+    {
+     "id": "401930356",
+     "weightClass": "Light Heavyweight",
+     "rounds": 3,
+     "titleFight": false,
+     "scheduledAt": "2026-12-12T23:00Z",
+     "status": "pre",
+     "statusText": "12/12 - 6:00 PM EST",
+     "red": {
+      "id": "5307124",
+      "name": "Quentin Pasley",
+      "shortName": "Q. Pasley",
+      "record": "4-0-0",
+      "country": "USA",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png"
+     },
+     "blue": {
+      "id": "5122234",
+      "name": "Junior Tafa",
+      "shortName": "J. Tafa",
+      "record": "7-6-0",
+      "country": "Australia",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png"
+     },
+     "winner": null,
+     "odds": {
+      "red": -345,
+      "blue": 280,
+      "books": 6,
+      "updatedAt": "2026-12-07T06:46:47Z"
+     },
+     "order": 8,
+     "segment": "prelims"
+    },
+    {
+     "id": "401936998",
+     "weightClass": "W Bantamweight",
+     "rounds": 3,
+     "titleFight": false,
+     "scheduledAt": "2026-12-12T21:00Z",
+     "status": "pre",
+     "statusText": "12/12 - 4:00 PM EST",
+     "red": {
+      "id": "4916251",
+      "name": "Jacqueline Cavalcanti",
+      "shortName": "J. Cavalcanti",
+      "record": "10-2-0",
+      "country": "Portugal",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/por.png"
+     },
+     "blue": {
+      "id": "4916259",
+      "name": "Michelle Montague",
+      "shortName": "M. Montague",
+      "record": "8-0-0",
+      "country": "New Zealand",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/nzl.png"
+     },
+     "winner": null,
+     "odds": {
+      "red": 129,
+      "blue": -150,
+      "books": 6,
+      "updatedAt": "2026-12-07T06:46:47Z"
+     },
+     "order": 9,
+     "segment": "early_prelims"
+    },
+    {
+     "id": "401936140",
+     "weightClass": "Flyweight",
+     "rounds": 3,
+     "titleFight": false,
+     "scheduledAt": "2026-12-12T21:00Z",
+     "status": "pre",
+     "statusText": "12/12 - 4:00 PM EST",
+     "red": {
+      "id": "5310567",
+      "name": "Roque Conceição",
+      "shortName": "R. Conceição",
+      "record": "12-3-0",
+      "country": "Brazil",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png"
+     },
+     "blue": {
+      "id": "5399264",
+      "name": "Nilson Rojas",
+      "shortName": "N. Rojas",
+      "record": "9-1-0",
+      "country": "Chile",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/chi.png"
+     },
+     "winner": null,
+     "odds": {
+      "red": -230,
+      "blue": 190,
+      "books": 6,
+      "updatedAt": "2026-12-07T06:46:47Z"
+     },
+     "order": 10,
+     "segment": "early_prelims"
+    }
+   ]
+  }
+ ]
+}
