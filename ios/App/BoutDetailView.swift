@@ -31,6 +31,7 @@ struct BoutDetailView: View {
             VStack(alignment: .leading, spacing: Space.gap) {
                 headerCard(b)
                 PredictCard(bout: b, event: event)
+                if b.status == "post" { PostFightCard(bout: b, event: event) }
                 compare(b)
                 if loading && (red == nil || blue == nil) {
                     ProgressView("載入選手資料…").frame(maxWidth: .infinity).padding(.vertical, 20)
@@ -130,6 +131,17 @@ struct BoutDetailView: View {
         let shownRows = rows.filter { $0.1 != nil || $0.2 != nil }
         VStack(alignment: .leading, spacing: 8) {
             SectionHeader(title: "選手比較")
+            NavigationLink(value: CompareRoute(a: b.red, b: b.blue)) {
+                HStack {
+                    Image(systemName: "chart.bar.xaxis")
+                    Text("完整對比（勝法分布、勝率、近況）")
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.caption)
+                }
+                .font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                .octCard(radius: Space.rowRadius, padding: 12)
+            }
+            .buttonStyle(.plain)
             VStack(spacing: 0) {
                 ForEach(Array(shownRows.enumerated()), id: \.offset) { i, row in
                     tape(row.0, row.1, row.2)
