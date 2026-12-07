@@ -145,6 +145,19 @@ SOURCES = [
 
 def main():
     rows = []
+    only = os.environ.get("PROBE_ONLY", "")
+    if only:
+        for name, url, ua, _ in SOURCES:
+            if only in name:
+                status, body, secs, ctype = fetch(url, ua)
+                html = body.decode("utf-8", "ignore")
+                print(f"DEBUG {name} status={status} secs={secs} ctype={ctype} len={len(html)}")
+                for m in re.finditer(r"(event-details|fighter-details|b-link|<title>)", html):
+                    print("DEBUG ctx:", html[max(0, m.start()-80):m.start()+160].replace("\n", " "))
+                    break
+                print("DEBUG head:", html[:400].replace("\n", " "))
+                print("DEBUG mid:", html[len(html)//2:len(html)//2+600].replace("\n", " "))
+        return
     for name, url, ua, check in SOURCES:
         status, body, secs, ctype = fetch(url, ua)
         if status == 200:
