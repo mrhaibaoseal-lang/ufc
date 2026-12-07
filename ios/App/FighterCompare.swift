@@ -48,6 +48,9 @@ struct FighterCompareView: View {
     @State private var pa: FighterProfile?
     @State private var pb: FighterProfile?
     @State private var loading = true
+    @EnvironmentObject var spoiler: SpoilerStore
+
+    private func hides(_ p: FighterProfile?) -> Bool { p?.played.contains { spoiler.isHidden(entry: $0) } ?? false }
 
     private struct Row: Identifiable {
         let id: String
@@ -90,6 +93,13 @@ struct FighterCompareView: View {
             Row(id: "style", label: "風格", left: a?.style, right: b?.style),
             Row(id: "country", label: "國家", left: a?.country ?? route.a.country, right: b?.country ?? route.b.country),
         ].filter { $0.left != nil || $0.right != nil }
+        .map { r in
+            // 防暴雷：戰績類欄位在最近一場揭曉前顯示「?」、不畫長條
+            guard ["rec", "rate", "ko", "sub", "dec"].contains(r.id) else { return r }
+            let ha = hides(pa), hb = hides(pb)
+            guard ha || hb else { return r }
+            return Row(id: r.id, label: r.label, left: ha && r.left != nil ? "?" : r.left, right: hb && r.right != nil ? "?" : r.right)
+        }
     }
 
     var body: some View {
@@ -209,6 +219,7 @@ struct FighterCompareView: View {
 
     private func lastFight(_ p: FighterProfile?) -> String {
         guard let f = p?.played.first else { return "—" }
+        if spoiler.isHidden(entry: f) { return "結果已隱藏" }
         let o = f.outcome == "W" ? "勝" : f.outcome == "L" ? "敗" : "和"
         return [o, f.methodText, f.opponentName.map { "vs \($0)" }].compactMap { $0 }.joined(separator: " ")
     }

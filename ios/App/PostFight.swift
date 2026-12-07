@@ -13,6 +13,7 @@ enum Highlights {
 private struct RelatedNews: View {
     let items: [NewsItem]
     @EnvironmentObject var news: NewsStore
+    @EnvironmentObject var spoiler: SpoilerStore
     @AppStorage("news.chinese") private var chinese = true
     @State private var reading: NewsItem?
 
@@ -21,7 +22,7 @@ private struct RelatedNews: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("相關新聞").font(.footnote.weight(.semibold)).foregroundStyle(Color.ink2)
                 ForEach(items) { item in
-                    Button { reading = item } label: {
+                    Button { if spoiler.hides(item) { spoiler.reveal(news: item.id) } else { reading = item } } label: {
                         NewsRow(item: item, zh: chinese ? news.zh[item.id] : nil, fans: [])
                     }
                     .buttonStyle(.plain)
@@ -229,6 +230,7 @@ struct RoundTimeline: View {
 struct PostEventRecap: View {
     let event: FightEvent
     @EnvironmentObject var news: NewsStore
+    @EnvironmentObject var spoiler: SpoilerStore
 
     private var done: [Bout] { event.bouts.filter { $0.status == "post" } }
 
@@ -258,7 +260,10 @@ struct PostEventRecap: View {
     }
 
     var body: some View {
-        if !done.isEmpty {
+        // 防暴雷：還有任何一場沒揭曉，整張回顧（統計、最快終結、主賽結果）都先收起來，免得從統計推出結果
+        if spoiler.hiddenCount(in: event) > 0 {
+            EmptyView()
+        } else if !done.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 SectionHeader(title: "賽後重點", trailing: "\(done.count) 場已結束")
                 VStack(alignment: .leading, spacing: 16) {

@@ -5,6 +5,7 @@ struct MeView: View {
     @EnvironmentObject var store: EventStore
     @EnvironmentObject var favorites: FavoritesStore
     @EnvironmentObject var history: HistoryStore
+    @EnvironmentObject var spoiler: SpoilerStore
     @EnvironmentObject var news: NewsStore
     @EnvironmentObject var rankings: RankingsStore
     @EnvironmentObject var favBouts: FavoriteBoutsStore
@@ -22,6 +23,7 @@ struct MeView: View {
                 picksSection
                 favoritesSection
                 favoriteBoutsSection
+                SpoilerSettingsSection()
                 notifySection
                 timingSection
                 displaySection
@@ -102,7 +104,7 @@ struct MeView: View {
                 HStack(spacing: 6) {
                     Text(fav.name).font(.headline).foregroundStyle(.white).lineLimit(1)
                     if let e = rankings.entries(forFighter: fav.id).first {
-                        Text(RankText.label(division: e.division.nameZh, rank: e.entry.rank) + (RankText.moveText(e.entry.move).map { " \($0)" } ?? ""))
+                        Text(RankText.label(division: e.division.nameZh, rank: e.entry.rank) + (spoiler.enabled ? "" : (RankText.moveText(e.entry.move).map { " \($0)" } ?? "")))
                             .font(.caption2.bold()).foregroundStyle(e.entry.isChampion ? Color.octGold : Color.ink2)
                             .lineLimit(1)
                     }
@@ -112,7 +114,7 @@ struct MeView: View {
                     Text("下一場 " + (t.map { TW.monthDay($0) + " · " } ?? "") + "vs \(fb.opponent.name)")
                         .font(.footnote).foregroundStyle(Color.ink2).lineLimit(1)
                 } else {
-                    Text([fav.record, "尚未排上戰卡"].compactMap { $0 }.joined(separator: " · "))
+                    Text([spoiler.enabled ? nil : fav.record, "尚未排上戰卡"].compactMap { $0 }.joined(separator: " · "))
                         .font(.footnote.monospacedDigit()).foregroundStyle(Color.ink3).lineLimit(1)
                 }
             }

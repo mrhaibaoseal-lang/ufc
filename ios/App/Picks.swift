@@ -269,6 +269,7 @@ struct PredictCard: View {
     let bout: Bout
     var event: FightEvent?
     @EnvironmentObject var picks: PicksStore
+    @EnvironmentObject var spoiler: SpoilerStore
 
     var body: some View {
         let p = picks.pick(for: bout.id)
@@ -308,7 +309,7 @@ struct PredictCard: View {
                     .font(.caption).foregroundStyle(Color.ink3)
             }
             Spacer()
-            if !open, let p { ResultStamp(outcome: p.outcome, points: p.points) }
+            if !open, let p, !spoiler.hidesPick(p) { ResultStamp(outcome: p.outcome, points: p.points) }
             else if open, p == nil, let o = bout.odds {
                 let best = max(PickScoring.underdogBonus(o.red), PickScoring.underdogBonus(o.blue))
                 Text("最高 \(PickScoring.winner + best + PickScoring.method + PickScoring.round) 分")
@@ -409,9 +410,10 @@ struct PredictCard: View {
     private func ticket(_ p: Pick) -> some View {
         let f = p.side == "red" ? bout.red : bout.blue
         let color: Color = p.side == "red" ? .cornerRed : .cornerBlue
+        let hide = spoiler.hidesPick(p)   // 防暴雷：結算結果先藏起來
         return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                Headshot(fighter: f, color: p.outcome == .won ? .octGold : color, size: 56, showFlag: true)
+                Headshot(fighter: f, color: p.outcome == .won && !hide ? .octGold : color, size: 56, showFlag: true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("你押").font(.caption).foregroundStyle(Color.ink3)
                     Text(p.pickedName).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
@@ -423,13 +425,17 @@ struct PredictCard: View {
                 }
                 Spacer(minLength: 0)
             }
-            if let r = p.resultText, !r.isEmpty {
+            if hide {
+                Text("結果已隱藏（防暴雷）。到下方「揭曉這場結果」後會顯示命中與得分。").font(.footnote).foregroundStyle(Color.ink3)
+            } else if let r = p.resultText, !r.isEmpty {
                 HStack(spacing: 6) {
                     Image(systemName: "flag.checkered").foregroundStyle(Color.ink3)
                     Text(r).font(.footnote).foregroundStyle(Color.ink2)
                 }
             }
-            if p.outcome == .void {
+            if hide {
+                PointsLadder(steps: steps(p, graded: false), total: p.maxPoints, totalLabel: "最高可得")
+            } else if p.outcome == .void {
                 Text("平手、無效比賽或取消，這場不計分。").font(.footnote).foregroundStyle(Color.ink3)
             } else {
                 PointsLadder(steps: steps(p, graded: true),
@@ -462,10 +468,11 @@ func scoreBreakdown(_ p: Pick) -> String {
 struct PickBadge: View {
     let bout: Bout
     @EnvironmentObject var picks: PicksStore
+    @EnvironmentObject var spoiler: SpoilerStore
 
     var body: some View {
         if let p = picks.pick(for: bout.id) {
-            switch p.outcome {
+            switch spoiler.hidesPick(p) ? Pick.Outcome.pending : p.outcome {
             case .won:
                 Text("+\(p.points)").font(.caption.bold().monospacedDigit()).foregroundStyle(Color.octGold)
             case .lost:
@@ -493,6 +500,7 @@ struct PredictCardRoute: Hashable { let event: FightEvent }
 struct PredictEntry: View {
     let event: FightEvent
     @EnvironmentObject var picks: PicksStore
+    @EnvironmentObject var spoiler: SpoilerStore
 
     var body: some View {
         let open = event.bouts.filter(PicksStore.isOpen)
@@ -540,6 +548,7 @@ struct PredictEntry: View {
             let maxPts = pending.reduce(0) { $0 + $1.maxPoints }
             return mine.isEmpty ? "點進來一次押完整張戰卡" : "最高可得 \(maxPts) 分 · 開打前都能改"
         }
+        if mine.contains(where: spoiler.hidesPick) { return "結果已隱藏（防暴雷）" }
         let pts = mine.reduce(0) { $0 + $1.points }
         let won = mine.filter { $0.outcome == .won }.count
         let done = mine.filter { $0.outcome == .won || $0.outcome == .lost }.count
@@ -551,6 +560,7 @@ struct PredictEntry: View {
 struct PredictCardView: View {
     let event: FightEvent
     @EnvironmentObject var picks: PicksStore
+    @EnvironmentObject var spoiler: SpoilerStore
     @EnvironmentObject var store: EventStore
 
     /// 下一場用 events.json 的版本（賠率、狀態較新）
@@ -650,11 +660,11 @@ struct PredictCardView: View {
         .padding(12)
         .background(Color.octCard, in: RoundedRectangle(cornerRadius: Space.rowRadius, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: Space.rowRadius, style: .continuous)
-            .strokeBorder(p?.outcome == .won ? Color.octGold.opacity(0.6) : Color.clear, lineWidth: 1))
+            .strokeBorder(p?.outcome == .won && !(p.map(spoiler.hidesPick) ?? false) ? Color.octGold.opacity(0.6) : Color.clear, lineWidth: 1))
     }
 
     @ViewBuilder private func footer(_ b: Bout, _ p: Pick?, _ open: Bool) -> some View {
-        if let p, p.outcome != .pending {
+        if let p, p.outcome != .pending, !spoiler.hidesPick(p) {
             HStack(spacing: 6) {
                 Text(b.status == "post" ? b.resultShort : "").font(.caption).foregroundStyle(Color.ink3)
                 Spacer()
@@ -671,7 +681,7 @@ struct PredictCardView: View {
             }
             .font(.caption.bold()).foregroundStyle(Color.octGold)
         } else if !open {
-            Text(b.status == "post" ? b.resultShort : "已鎖定").font(.caption).foregroundStyle(Color.ink3)
+            Text(b.status == "post" ? spoiler.masked(b).resultShort : "已鎖定").font(.caption).foregroundStyle(Color.ink3)
         }
     }
 
@@ -679,7 +689,7 @@ struct PredictCardView: View {
         let f = side == "red" ? b.red : b.blue
         let bonus = PickScoring.underdogBonus(b.odds.map { side == "red" ? $0.red : $0.blue })
         let state: CornerState = {
-            if let w = b.winner { return w == side ? (p?.side == side ? .picked : .winner) : .loser }
+            if let w = spoiler.masked(b).winner { return w == side ? (p?.side == side ? .picked : .winner) : .loser }
             if let p { return p.side == side ? .picked : .faded }
             return .idle
         }()
@@ -729,6 +739,7 @@ struct PickStatsGrid: View {
 struct PicksHistoryView: View {
     @EnvironmentObject var picks: PicksStore
     @EnvironmentObject var badges: BadgeStore
+    @EnvironmentObject var spoiler: SpoilerStore
     @State private var shareImage: UIImage?
 
     var body: some View {
@@ -861,23 +872,26 @@ struct PicksHistoryView: View {
     }
 
     private func row(_ p: Pick) -> some View {
-        HStack(spacing: 10) {
+        let hide = spoiler.hidesPick(p)
+        return HStack(spacing: 10) {
             RoundedRectangle(cornerRadius: 2).fill(p.side == "red" ? Color.cornerRed : Color.cornerBlue)
                 .frame(width: 4, height: 34)
-            Image(systemName: icon(p)).foregroundStyle(p.outcome == .won ? Color.octGold : Color.ink3).frame(width: 20)
+            Image(systemName: hide ? "eye.slash" : icon(p)).foregroundStyle(p.outcome == .won && !hide ? Color.octGold : Color.ink3).frame(width: 20)
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(p.redName) vs \(p.blueName)").font(.subheadline).foregroundStyle(.white).lineLimit(1)
                 Text("押 \(p.pickedName)" + [p.method?.text, p.round.map { "R\($0)" }].compactMap { $0 }.map { " · \($0)" }.joined()
                      + (p.isUnderdog ? "（冷門）" : ""))
                     .font(.caption).foregroundStyle(Color.ink2).lineLimit(1)
-                if let r = p.resultText, !r.isEmpty, p.outcome != .pending {
+                if hide {
+                    Text("結果已隱藏").font(.caption).foregroundStyle(Color.ink3)
+                } else if let r = p.resultText, !r.isEmpty, p.outcome != .pending {
                     Text(r).font(.caption).foregroundStyle(Color.ink3).lineLimit(1)
                 } else if p.outcome == .pending, let t = p.scheduledAt {
                     Text("\(TW.time(t)) 開打").font(.caption).foregroundStyle(Color.ink3)
                 }
             }
             Spacer(minLength: 4)
-            Text(p.outcome == .won ? "+\(p.points)" : p.outcome == .lost ? "0" : p.outcome == .void ? "—" : "")
+            Text(hide ? "" : p.outcome == .won ? "+\(p.points)" : p.outcome == .lost ? "0" : p.outcome == .void ? "—" : "")
                 .font(.subheadline.bold().monospacedDigit())
                 .foregroundStyle(p.outcome == .won ? Color.octGold : Color.ink3)
         }

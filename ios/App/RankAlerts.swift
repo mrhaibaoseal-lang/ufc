@@ -68,7 +68,7 @@ enum RankAlerts {
             }
         }
         UserDefaults.standard.set(new, forKey: snapKey)
-        if UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true, !lines.isEmpty {
+        if UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true, !SpoilerStore.isOn, !lines.isEmpty {
             await NotificationScheduler.shared.notifyRankChanges(lines)
         }
     }

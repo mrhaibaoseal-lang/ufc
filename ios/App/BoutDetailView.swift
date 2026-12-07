@@ -7,6 +7,7 @@ struct BoutDetailView: View {
     @EnvironmentObject var store: EventStore
     @EnvironmentObject var history: HistoryStore
     @EnvironmentObject var favorites: FavoritesStore
+    @EnvironmentObject var spoiler: SpoilerStore
     @State private var red: FighterProfile?
     @State private var blue: FighterProfile?
     @State private var loading = false
@@ -26,12 +27,20 @@ struct BoutDetailView: View {
     }
 
     var body: some View {
-        let b = shown
+        let real = shown
+        let b = spoiler.masked(real)
         ScrollView {
             VStack(alignment: .leading, spacing: Space.gap) {
                 headerCard(b)
-                PredictCard(bout: b, event: event)
-                if b.status == "post" { PostFightCard(bout: b, event: event) }
+                PredictCard(bout: real, event: event)
+                if real.status == "post" {
+                    if spoiler.isHidden(real) {
+                        SpoilerShield(title: "結果已隱藏", message: "防暴雷模式開啟中。看完回放再揭曉，賽後重點（勝方、勝法、回合、裁判分數、相關新聞）才會出現。",
+                                      button: "揭曉這場結果") { spoiler.reveal(bout: real.id) }
+                    } else {
+                        PostFightCard(bout: real, event: event)
+                    }
+                }
                 compare(b)
                 if loading && (red == nil || blue == nil) {
                     ProgressView("載入選手資料…").frame(maxWidth: .infinity).padding(.vertical, 20)
@@ -118,14 +127,18 @@ struct BoutDetailView: View {
 
     @ViewBuilder private func compare(_ b: Bout) -> some View {
         let rb = red?.bio, bb = blue?.bio
+        // 防暴雷：最近一場還沒揭曉的選手，戰績與 KO／降服勝都會洩漏結果
+        let hr = red?.played.contains { spoiler.isHidden(entry: $0) } ?? false
+        let hb = blue?.played.contains { spoiler.isHidden(entry: $0) } ?? false
+        func guarded(_ v: String?, _ hide: Bool) -> String? { hide && v != nil ? "?" : v }
         let rows: [(String, String?, String?)] = [
-            ("戰績", rb?.record ?? b.red.record, bb?.record ?? b.blue.record),
+            ("戰績", guarded(rb?.record ?? b.red.record, hr), guarded(bb?.record ?? b.blue.record, hb)),
             ("年齡", rb?.age.map { "\($0) 歲" }, bb?.age.map { "\($0) 歲" }),
             ("身高", Units.cm(fromHeight: rb?.height), Units.cm(fromHeight: bb?.height)),
             ("臂展", Units.cm(fromInches: rb?.reach), Units.cm(fromInches: bb?.reach)),
             ("架式", rb?.stance, bb?.stance),
-            ("KO 勝", wins(rb?.koRecord), wins(bb?.koRecord)),
-            ("降服勝", wins(rb?.subRecord), wins(bb?.subRecord)),
+            ("KO 勝", guarded(wins(rb?.koRecord), hr), guarded(wins(bb?.koRecord), hb)),
+            ("降服勝", guarded(wins(rb?.subRecord), hr), guarded(wins(bb?.subRecord), hb)),
             ("國家", rb?.country ?? b.red.country, bb?.country ?? b.blue.country),
         ]
         let shownRows = rows.filter { $0.1 != nil || $0.2 != nil }
@@ -206,10 +219,12 @@ struct BoutDetailView: View {
 struct FormDots: View {
     let profile: FighterProfile?
 
+    @EnvironmentObject var spoiler: SpoilerStore
+
     var body: some View {
         HStack(spacing: 3) {
             ForEach(Array((profile?.played.prefix(5) ?? []).enumerated()), id: \.offset) { _, f in
-                OutcomeBadge(outcome: f.outcome, size: 20)
+                OutcomeBadge(outcome: f.outcome, size: 20, hidden: spoiler.isHidden(entry: f))
             }
         }
     }
@@ -219,13 +234,15 @@ struct FormDots: View {
 struct OutcomeBadge: View {
     let outcome: String?
     var size: CGFloat = 24
+    /// 防暴雷：只顯示「？」
+    var hidden = false
 
     var body: some View {
-        Text(letter).font(.system(size: size * 0.5, weight: .bold))
-            .foregroundStyle(outcome == "W" ? Color.black : Color.ink2)
+        Text(hidden ? "?" : letter).font(.system(size: size * 0.5, weight: .bold))
+            .foregroundStyle(outcome == "W" && !hidden ? Color.black : Color.ink2)
             .frame(width: size, height: size)
-            .background(outcome == "W" ? Color.octWin : Color.octCard2, in: RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
-            .accessibilityLabel(letter)
+            .background(outcome == "W" && !hidden ? Color.octWin : Color.octCard2, in: RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
+            .accessibilityLabel(hidden ? "結果已隱藏" : letter)
     }
 
     private var letter: String {

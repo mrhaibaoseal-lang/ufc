@@ -363,6 +363,7 @@ struct ProgressRing<Center: View>: View {
 struct CardProgressStrip: View {
     let bouts: [Bout]
     @EnvironmentObject var picks: PicksStore
+    @EnvironmentObject var spoiler: SpoilerStore
 
     var body: some View {
         HStack(spacing: 3) {
@@ -376,7 +377,7 @@ struct CardProgressStrip: View {
 
     private func color(_ b: Bout) -> Color {
         guard let p = picks.pick(for: b.id) else { return Color.white.opacity(0.1) }
-        switch p.outcome {
+        switch spoiler.hidesPick(p) ? Pick.Outcome.pending : p.outcome {
         case .won: return .octGold
         case .lost, .void: return Color.white.opacity(0.25)
         case .pending: return p.side == "red" ? .cornerRed : .cornerBlue

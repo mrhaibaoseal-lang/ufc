@@ -91,6 +91,7 @@ enum NameMatch {
 struct NewsView: View {
     @EnvironmentObject var news: NewsStore
     @EnvironmentObject var favorites: FavoritesStore
+    @EnvironmentObject var spoiler: SpoilerStore
     @AppStorage("news.chinese") private var chinese = true
     @AppStorage("news.onlyFavorites") private var onlyFavorites = false
     @AppStorage("news.source") private var source = ""
@@ -133,7 +134,7 @@ struct NewsView: View {
                         .foregroundStyle(.secondary)
                 }
                 ForEach(shown) { item in
-                    Button { reading = item } label: {
+                    Button { if spoiler.hides(item) { spoiler.reveal(news: item.id) } else { reading = item } } label: {
                         NewsRow(item: item, zh: chinese ? news.zh[item.id] : nil, fans: mentioned(item))
                     }
                     .buttonStyle(.plain)
@@ -186,8 +187,26 @@ struct NewsRow: View {
     let item: NewsItem
     let zh: NewsStore.Translated?
     let fans: [FavoriteFighter]
+    @EnvironmentObject var spoiler: SpoilerStore
 
     var body: some View {
+        if spoiler.hides(item) {
+            HStack(spacing: 10) {
+                Image(systemName: "eye.slash.fill").foregroundStyle(Color.octGold)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("可能含賽果的新聞（已隱藏）").font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                    Text("\(item.sourceName) · 點一下顯示標題").font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
+        } else {
+            content
+        }
+    }
+
+    private var content: some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(zh?.title ?? item.title)

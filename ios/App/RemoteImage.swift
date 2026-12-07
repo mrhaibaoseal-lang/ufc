@@ -259,9 +259,11 @@ struct MainEventAvatars: View {
     var size: CGFloat = 34
     var sideBySide = false
     @EnvironmentObject var favorites: FavoritesStore
+    @EnvironmentObject var spoiler: SpoilerStore
 
     var body: some View {
-        if let b = bout {
+        if let raw = bout {
+            let b = spoiler.masked(raw)
             let winner = finished ? b.winner : nil
             HStack(spacing: sideBySide ? 6 : -size * 0.3) {
                 avatar(b.red, corner: .cornerRed, side: "red", winner: winner)

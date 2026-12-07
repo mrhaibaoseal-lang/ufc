@@ -8,6 +8,7 @@ struct FighterView: View {
     @EnvironmentObject var history: HistoryStore
     @EnvironmentObject var rankings: RankingsStore
     @EnvironmentObject var news: NewsStore
+    @EnvironmentObject var spoiler: SpoilerStore
     @AppStorage("news.chinese") private var chineseNews = true
     @State private var readingNews: NewsItem?
     @State private var profile: FighterProfile?
@@ -20,6 +21,12 @@ struct FighterView: View {
 
     private var bio: FighterBio? { profile?.bio }
     private var isFavorite: Bool { favorites.contains(fighter.id) }
+
+    /// 防暴雷：這位選手還沒揭曉的已打場次（戰績、KO／降服勝、連勝、圖表都會洩漏最近一場）
+    private var hiddenEntries: [FightEntry] { (profile?.played ?? []).filter { spoiler.isHidden(entry: $0) } }
+    private func revealRecent() {
+        for e in hiddenEntries { spoiler.reveal(bout: e.id) }
+    }
 
     var body: some View {
         ScrollView {
@@ -42,7 +49,12 @@ struct FighterView: View {
                     } else if tab == 1 {
                         fightHistory(p)
                     } else {
-                        FighterChartsView(profile: p, loadingAll: loadingMore) { Task { await loadAll() } }
+                        if hiddenEntries.isEmpty {
+                            FighterChartsView(profile: p, loadingAll: loadingMore) { Task { await loadAll() } }
+                        } else {
+                            SpoilerShield(title: "圖表已隱藏", message: "勝敗趨勢與勝法比例會洩漏最近 \(hiddenEntries.count) 場的結果。",
+                                          button: "揭曉最近 \(hiddenEntries.count) 場") { revealRecent() }
+                        }
                     }
                 } else if loading {
                     ProgressView("載入選手資料…").frame(maxWidth: .infinity).padding(.top, 40)
@@ -101,11 +113,21 @@ struct FighterView: View {
                 .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
                 .padding(.top, 4)
             Text(subtitle).font(.footnote).foregroundStyle(Color.ink2).multilineTextAlignment(.center)
-            Text(bio?.record ?? fighter.record ?? "—")
-                .font(.octHeavy(44)).monospacedDigit().foregroundStyle(.white)
+            if !hiddenEntries.isEmpty {
+                Button { withAnimation(.snappy) { revealRecent() } } label: {
+                    Label("戰績已隱藏 · 點一下揭曉", systemImage: "eye.slash.fill")
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Color.octGold)
+                        .padding(.horizontal, 14).padding(.vertical, 8)
+                        .background(Color.octGold.opacity(0.14), in: Capsule())
+                }
+                .buttonStyle(.plain)
+            } else {
+                Text(bio?.record ?? fighter.record ?? "—")
+                    .font(.octHeavy(44)).monospacedDigit().foregroundStyle(.white)
+            }
             HStack(spacing: 6) {
                 ForEach(rankText, id: \.self) { StatusPill(text: $0, kind: $0.contains("冠軍") ? .gold : .neutral) }
-                if let s = profile?.streakText {
+                if hiddenEntries.isEmpty, let s = profile?.streakText {
                     StatusPill(text: s, kind: s.contains("勝") ? .gold : .neutral)
                 }
             }
@@ -126,7 +148,8 @@ struct FighterView: View {
     /// 排名，例「輕量級 #3 ▲2」
     private var rankText: [String] {
         rankings.entries(forFighter: fighter.id).prefix(2).map { e in
-            RankText.label(division: e.division.nameZh, rank: e.entry.rank) + (RankText.moveText(e.entry.move).map { " \($0)" } ?? "")
+            RankText.label(division: e.division.nameZh, rank: e.entry.rank)
+                + (spoiler.enabled ? "" : (RankText.moveText(e.entry.move).map { " \($0)" } ?? ""))
         }
     }
 
@@ -138,8 +161,9 @@ struct FighterView: View {
         let ko = b.koRecord.flatMap { $0.split(separator: "-").first.flatMap { Int($0) } }
         let sub = b.subRecord.flatMap { $0.split(separator: "-").first.flatMap { Int($0) } }
         let dec: Int? = { if let t = totalWins, let k = ko, let s = sub, t - k - s >= 0 { return t - k - s }; return nil }()
+        let hide = !hiddenEntries.isEmpty
         let items: [(String, String?)] = [
-            ("KO 勝", ko.map(String.init)), ("降服勝", sub.map(String.init)), ("判定勝", dec.map(String.init)),
+            ("KO 勝", hide ? "?" : ko.map(String.init)), ("降服勝", hide ? "?" : sub.map(String.init)), ("判定勝", hide ? "?" : dec.map(String.init)),
             ("身高 cm", Units.cm(fromHeight: b.height).map { $0.replacingOccurrences(of: " cm", with: "") }),
             ("臂展 cm", Units.cm(fromInches: b.reach).map { $0.replacingOccurrences(of: " cm", with: "") }),
             ("年齡", b.age.map(String.init)),
@@ -165,8 +189,8 @@ struct FighterView: View {
                 HStack(spacing: 10) {
                     ForEach(last5) { f in
                         VStack(spacing: 4) {
-                            OutcomeBadge(outcome: f.outcome, size: 36)
-                            Text(f.methodShort.isEmpty ? " " : f.methodShort).font(.caption2).foregroundStyle(Color.ink3)
+                            OutcomeBadge(outcome: f.outcome, size: 36, hidden: spoiler.isHidden(entry: f))
+                            Text(spoiler.isHidden(entry: f) || f.methodShort.isEmpty ? " " : f.methodShort).font(.caption2).foregroundStyle(Color.ink3)
                         }
                     }
                     Spacer()
@@ -238,7 +262,7 @@ struct FighterView: View {
                 SectionHeader(title: "相關新聞", trailing: "最近 7 天")
                 VStack(spacing: 0) {
                     ForEach(Array(items.prefix(5).enumerated()), id: \.element.id) { i, item in
-                        Button { readingNews = item } label: {
+                        Button { if spoiler.hides(item) { spoiler.reveal(news: item.id) } else { readingNews = item } } label: {
                             NewsRow(item: item, zh: chineseNews ? news.zh[item.id] : nil, fans: [])
                         }
                         .buttonStyle(.plain)
@@ -318,14 +342,17 @@ struct FighterView: View {
                           headshotUrl: f.opponentId.map(FighterBio.headshot))
         return NavigationLink(value: opp) {
             HStack(alignment: .center, spacing: 12) {
-                OutcomeBadge(outcome: f.outcome, size: 30)
+                OutcomeBadge(outcome: f.outcome, size: 30, hidden: spoiler.isHidden(entry: f))
                 VStack(alignment: .leading, spacing: 2) {
                     Text("vs \(f.opponentName ?? "—")").font(.subheadline.weight(.semibold)).foregroundStyle(.white)
-                    if !f.summary.isEmpty { Text(f.summary).font(.caption).foregroundStyle(f.outcome == "W" ? Color.octGold : Color.ink2) }
+                    if !f.summary.isEmpty && !spoiler.isHidden(entry: f) { Text(f.summary).font(.caption).foregroundStyle(f.outcome == "W" ? Color.octGold : Color.ink2) }
                     Text([f.eventName, f.date.map(TW.date)].compactMap { $0 }.joined(separator: " · "))
                         .font(.caption2).foregroundStyle(Color.ink3).lineLimit(1)
                 }
                 Spacer()
+                if spoiler.isHidden(entry: f) {
+                    RevealChip(boutId: f.id)
+                }
                 if f.opponentId != nil { Image(systemName: "chevron.right").font(.caption).foregroundStyle(Color.ink3) }
             }
             .padding(.vertical, 10)
