@@ -55,6 +55,7 @@ struct EventPage: View {
                     WatchBar(event: event, twitch: store.twitch)
                 }
             }
+            if event.status == "post" { PostEventRecap(event: event) }
             BoutCardSection(event: event)
                 .padding(.top, 8)
         }
@@ -614,5 +615,6 @@ extension View {
             .navigationDestination(for: SearchIndex.EventEntry.self) { EventLoaderView(entry: $0) }
             .navigationDestination(for: PredictCardRoute.self) { PredictCardView(event: $0.event) }
             .navigationDestination(for: PicksRoute.self) { _ in PicksHistoryView() }
+            .navigationDestination(for: CompareRoute.self) { FighterCompareView(route: $0) }
     }
 }

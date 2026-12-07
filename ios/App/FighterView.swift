@@ -15,6 +15,8 @@ struct FighterView: View {
     @State private var loadingMore = false
     @State private var errorText: String?
     @State private var tab = 0
+    @State private var pickingCompare = false
+    @State private var compareTo: CompareRoute?
 
     private var bio: FighterBio? { profile?.bio }
     private var isFavorite: Bool { favorites.contains(fighter.id) }
@@ -58,6 +60,10 @@ struct FighterView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
+                Button { pickingCompare = true } label: { Image(systemName: "person.2.fill") }
+                    .accessibilityLabel("和其他選手比較")
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     favorites.toggle(bio?.fighter ?? fighter)
                 } label: {
@@ -67,6 +73,10 @@ struct FighterView: View {
                 .accessibilityLabel(isFavorite ? "取消收藏" : "收藏")
             }
         }
+        .sheet(isPresented: $pickingCompare) {
+            ComparePicker(me: bio?.fighter ?? fighter) { compareTo = CompareRoute(a: bio?.fighter ?? fighter, b: $0) }
+        }
+        .navigationDestination(item: $compareTo) { FighterCompareView(route: $0) }
         .task(id: fighter.id) { await load() }
         .task { await news.refresh() }
         .sheet(item: $readingNews) { item in
