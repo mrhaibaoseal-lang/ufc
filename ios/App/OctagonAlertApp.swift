@@ -12,6 +12,7 @@ struct OctagonAlertApp: App {
     @StateObject private var favBouts = FavoriteBoutsStore()
     @StateObject private var reminderPrefs = ReminderPrefsStore()
     @StateObject private var picks = PicksStore()
+    @StateObject private var badges = BadgeStore()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
@@ -27,6 +28,7 @@ struct OctagonAlertApp: App {
                 .environmentObject(favBouts)
                 .environmentObject(reminderPrefs)
                 .environmentObject(picks)
+                .environmentObject(badges)
                 .onChange(of: favBouts.list) { _, _ in rescheduleFavorites() }
                 .onChange(of: reminderPrefs.prefs) { _, _ in rescheduleAll() }
                 // 收藏、戰卡（events.json 或年份檔）有變就重排「收藏選手出賽」提醒

@@ -4,7 +4,7 @@
 介面改版規劃：https://claude.ai/artifact/UzwALfwmfCMotsJb17d2DU
 v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/artifact/Vh4gGZjR4DkFPMNvmV7EFF
 
-## 目前進度（最新 v0.16.0）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
+## 目前進度（最新 v0.17.0）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
 
 | 項目 | 位置 | 說明 |
 | --- | --- | --- |
@@ -145,6 +145,14 @@ v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/art
 
 - 選手對比（`App/FighterCompare.swift`）：路由 `CompareRoute`（已加進 `octDestinations`）。入口：對戰詳情「選手比較」上方「完整對比」、選手頁右上雙人圖示（`ComparePicker`，空白時列收藏選手，打字搜 search.json）。畫面：戰績、勝率、年齡、身高、臂展、KO／降服／判定勝（判定 = 總勝 − KO − 降服）、架式、風格、國家，數值項有紅藍長條與金色領先；近 5 場、連勝連敗、上一場。資料同選手頁（`AthleteService.loadFresh` 6 小時快取）。
 - 賽後重點（`App/PostFight.swift`）：對戰詳情 `PostFightCard`（status post 才顯示：勝方、勝法、回合、時間、裁判分數、YouTube 精華搜尋連結、相關新聞）；已結束賽事頁 `PostEventRecap`（場數、KO／降服／判定統計、主賽結果、精華搜尋、相關新聞）。新聞用 `NameMatch` 比對兩位選手（賽事則比對主賽兩位），發布時間需在開打前 1～2 天以後。精華連結是 YouTube 搜尋，沒有官方影片 id。
+
+### v0.17.0 預言家成就徽章【已實作，PR 待合併；雲端沒有 swiftc，請看 Actions 結果】
+
+- `App/Badges.swift`（新檔，盡量不碰其他檔）：`BadgeCatalog` 9 枚徽章（首戰告捷、3／5／10 連勝、冷門 KO 王＝押冷門＋猜中 KO/TKO、主卡全對＝主卡至少 3 場全中、累積 100／500 分、預測過 10 場賽事＝不同 eventId）。`BadgeEngine` 由 picks＋戰卡算進度；`BadgeStore`（UserDefaults `badges.v1` id→解鎖時間、`badges.notify` 通知開關、`badges.seeded`）。
+- 接線：`PicksGrading.grade()` 結算後呼叫 `badges.evaluate`；根畫面 overlay `BadgeUnlockOverlay`（解鎖動畫，排隊一次一枚，點一下關）；`NotificationScheduler.notifyBadges`（id `badge-*`，不用 `pick-` 前綴，免得被預測提醒重排清掉）。
+- 升級上來第一次評估只靜靜補上已達成的徽章，不跳動畫、不通知。
+- 戰績頁 `BadgeWallSection`（徽章牆，未解鎖顯示進度）；分享圖卡 `PicksShareCard(stats:badges:)` 底部帶已解鎖徽章；「我的」預言家區有徽章通知開關。
+- 新增徽章：在 `BadgeCatalog.all` 加一項並在 `BadgeEngine.progress` 補進度。
 
 ### 小工具同步收藏（評估結論）
 

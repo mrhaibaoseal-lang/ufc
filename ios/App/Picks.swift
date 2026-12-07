@@ -554,6 +554,7 @@ struct PickStatsGrid: View {
 
 struct PicksHistoryView: View {
     @EnvironmentObject var picks: PicksStore
+    @EnvironmentObject var badges: BadgeStore
     @State private var shareImage: UIImage?
 
     var body: some View {
@@ -570,6 +571,8 @@ struct PicksHistoryView: View {
                 .font(.footnote).foregroundStyle(Color.ink2)
             }
             .listRowBackground(Color.octCard)
+
+            BadgeWallSection()
 
             if !s.divisions.isEmpty {
                 Section {
@@ -640,6 +643,7 @@ struct PicksHistoryView: View {
         .onAppear { picks.newlyGraded = 0; renderShare() }
         .onChange(of: s.points) { _, _ in renderShare() }
         .onChange(of: s.settled) { _, _ in renderShare() }
+        .onChange(of: badges.unlocked.count) { _, _ in renderShare() }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 if let img = shareImage, s.settled > 0 {
@@ -668,7 +672,7 @@ struct PicksHistoryView: View {
     }
 
     @MainActor private func renderShare() {
-        let r = ImageRenderer(content: PicksShareCard(stats: picks.stats).environment(\.colorScheme, .dark))
+        let r = ImageRenderer(content: PicksShareCard(stats: picks.stats, badges: badges.unlockedBadges).environment(\.colorScheme, .dark))
         r.scale = 3
         shareImage = r.uiImage
     }
@@ -716,9 +720,11 @@ struct PicksGrading: ViewModifier {
     @EnvironmentObject var store: EventStore
     @EnvironmentObject var history: HistoryStore
     @EnvironmentObject var picks: PicksStore
+    @EnvironmentObject var badges: BadgeStore
 
     func body(content: Content) -> some View {
         content
+            .overlay { BadgeUnlockOverlay() }
             .onChange(of: store.file?.generatedAt) { _, _ in grade() }
             .onChange(of: store.liveUpdatedAt) { _, _ in grade() }
             .onChange(of: yearSignature) { _, _ in grade() }
@@ -737,6 +743,7 @@ struct PicksGrading: ViewModifier {
         let fromYears: [FightEvent] = history.events.values.flatMap { $0 }
         let events: [FightEvent] = fromYears + (store.file?.events ?? [])
         picks.grade(events: events)
+        badges.evaluate(picks: Array(picks.picks.values), events: events)
         reschedule()
     }
 
@@ -754,9 +761,10 @@ struct PicksGrading: ViewModifier {
 /// 戰績圖卡（用 ImageRenderer 轉成圖片分享）：360×480 pt，渲染 3 倍
 struct PicksShareCard: View {
     let stats: PickStats
+    var badges: [Badge] = []
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Image(systemName: "wand.and.stars").foregroundStyle(Color.octGold)
                 Text("籠邊預言家").font(.octHeavy(22)).foregroundStyle(.white)
@@ -786,7 +794,7 @@ struct PicksShareCard: View {
                 }
             }
             VStack(alignment: .leading, spacing: 6) {
-                ForEach(stats.divisions.prefix(4)) { d in
+                ForEach(stats.divisions.prefix(badges.isEmpty ? 4 : 3)) { d in
                     HStack {
                         Text(d.name).font(.footnote).foregroundStyle(.white)
                         Spacer()
@@ -797,6 +805,15 @@ struct PicksShareCard: View {
                 }
             }
             Spacer(minLength: 0)
+            if !badges.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("成就徽章 \(badges.count)/\(BadgeCatalog.all.count)").font(.caption).foregroundStyle(Color.ink3)
+                    HStack(spacing: 6) {
+                        ForEach(badges.prefix(7)) { BadgeMedal(badge: $0, size: 36) }
+                        if badges.count > 7 { Text("+\(badges.count - 7)").font(.caption.bold()).foregroundStyle(Color.ink2) }
+                    }
+                }
+            }
             Text("押冷門命中 \(stats.underdogWins) 場 · 勝法命中 \(stats.methodHits) 場")
                 .font(.caption).foregroundStyle(Color.ink3)
         }
