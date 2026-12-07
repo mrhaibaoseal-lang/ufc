@@ -135,9 +135,7 @@ struct SearchView: View {
                     Button { dismiss() } label: { Image(systemName: "xmark") }.accessibilityLabel("關閉")
                 }
             }
-            .navigationDestination(for: Fighter.self) { FighterView(fighter: $0) }
-            .navigationDestination(for: SearchIndex.EventEntry.self) { EventLoaderView(entry: $0) }
-            .navigationDestination(for: FightEvent.self) { EventDetailView(event: $0) }
+            .octDestinations()
             .task { await search.refresh() }
         }
     }

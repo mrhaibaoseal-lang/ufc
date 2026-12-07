@@ -1,0 +1,211 @@
+import SwiftUI
+
+/// 對戰詳情：兩位選手、勝率與賠率、身體數據比較、近 5 場。點頭像進選手頁。
+struct BoutDetailView: View {
+    let bout: Bout
+    @EnvironmentObject var store: EventStore
+    @EnvironmentObject var history: HistoryStore
+    @EnvironmentObject var favorites: FavoritesStore
+    @State private var red: FighterProfile?
+    @State private var blue: FighterProfile?
+    @State private var loading = false
+
+    /// 下一場的戰況會即時更新，所以優先用 events.json 裡的版本
+    private var shown: Bout {
+        for ev in store.file?.events ?? [] {
+            if let b = ev.bouts.first(where: { $0.id == bout.id }) { return b }
+        }
+        return bout
+    }
+
+    var body: some View {
+        let b = shown
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.gap) {
+                headerCard(b)
+                compare(b)
+                if loading && (red == nil || blue == nil) {
+                    ProgressView("載入選手資料…").frame(maxWidth: .infinity).padding(.vertical, 20)
+                }
+                Text("選手資料：ESPN。勝率是把各家賠率去掉莊家抽水後換算。")
+                    .font(.caption).foregroundStyle(Color.ink3)
+            }
+            .padding(.horizontal, Space.screen)
+            .padding(.bottom, Space.section)
+        }
+        .background(Color.octBG.ignoresSafeArea())
+        .navigationTitle("對戰詳情")
+        .navigationBarTitleDisplayMode(.inline)
+        .task(id: bout.id) { await load() }
+    }
+
+    // MARK: - 上方卡片
+
+    private func headerCard(_ b: Bout) -> some View {
+        VStack(spacing: 14) {
+            HStack(spacing: 6) {
+                if b.order == 1 { StatusPill(text: "主賽") }
+                if b.titleFight == true { StatusPill(text: "冠軍戰", kind: .title) }
+                Text(b.metaText).font(.footnote).foregroundStyle(Color.ink2)
+            }
+            HStack(alignment: .top) {
+                corner(b.red, color: .cornerRed, won: b.winner == "red", lost: b.winner == "blue")
+                Text("VS").font(.octHeavy(20)).foregroundStyle(Color.ink3).padding(.top, 30)
+                corner(b.blue, color: .cornerBlue, won: b.winner == "blue", lost: b.winner == "red")
+            }
+            status(b)
+            if let o = b.odds {
+                VStack(spacing: 4) {
+                    WinProbabilityBar(odds: o)
+                    Text("去抽水勝率 · 賠率 \(american(o.red)) / \(american(o.blue))" + (o.books.map { " · \($0) 家平均" } ?? ""))
+                        .font(.caption.monospacedDigit()).foregroundStyle(Color.ink3)
+                }
+            }
+        }
+        .octCard()
+    }
+
+    private func corner(_ f: Fighter, color: Color, won: Bool, lost: Bool) -> some View {
+        NavigationLink(value: f) {
+            VStack(spacing: 6) {
+                Headshot(fighter: f, color: won || favorites.contains(f.id) ? .octGold : color, size: 80)
+                HStack(spacing: 3) {
+                    Text(f.name).font(.headline).foregroundStyle(lost ? Color.ink3 : .white)
+                        .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.7)
+                    if favorites.contains(f.id) { Image(systemName: "star.fill").font(.caption2).foregroundStyle(Color.octGold) }
+                }
+                if let r = f.record { Text(r).font(.footnote.monospacedDigit()).foregroundStyle(Color.ink2) }
+                Text("選手頁 ›").font(.caption).foregroundStyle(Color.ink3)
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder private func status(_ b: Bout) -> some View {
+        if b.status == "in" {
+            StatusPill(text: "直播中 · " + b.liveText, kind: .live)
+        } else if b.status == "post" {
+            VStack(spacing: 3) {
+                if let w = b.winner {
+                    Text("\(w == "red" ? b.red.name : b.blue.name) 勝").font(.headline).foregroundStyle(Color.octGold)
+                }
+                if let s = b.result?.summary, !s.isEmpty {
+                    Text(s).font(.footnote).foregroundStyle(Color.ink2).multilineTextAlignment(.center)
+                } else {
+                    Text(b.statusText ?? "已結束").font(.footnote).foregroundStyle(Color.ink2)
+                }
+            }
+        } else if let t = b.scheduledAt {
+            Text("\(SegmentName.text(b.segment)) · \(TW.time(t)) 開打").font(.subheadline.weight(.semibold))
+        }
+    }
+
+    // MARK: - 比較
+
+    @ViewBuilder private func compare(_ b: Bout) -> some View {
+        let rb = red?.bio, bb = blue?.bio
+        let rows: [(String, String?, String?)] = [
+            ("戰績", rb?.record ?? b.red.record, bb?.record ?? b.blue.record),
+            ("年齡", rb?.age.map { "\($0) 歲" }, bb?.age.map { "\($0) 歲" }),
+            ("身高", Units.cm(fromHeight: rb?.height), Units.cm(fromHeight: bb?.height)),
+            ("臂展", Units.cm(fromInches: rb?.reach), Units.cm(fromInches: bb?.reach)),
+            ("架式", rb?.stance, bb?.stance),
+            ("KO 勝", wins(rb?.koRecord), wins(bb?.koRecord)),
+            ("降服勝", wins(rb?.subRecord), wins(bb?.subRecord)),
+            ("國家", rb?.country ?? b.red.country, bb?.country ?? b.blue.country),
+        ]
+        let shownRows = rows.filter { $0.1 != nil || $0.2 != nil }
+        VStack(alignment: .leading, spacing: 8) {
+            SectionHeader(title: "選手比較")
+            VStack(spacing: 0) {
+                ForEach(Array(shownRows.enumerated()), id: \.offset) { i, row in
+                    tape(row.0, row.1, row.2)
+                    if i < shownRows.count - 1 { Divider().overlay(Color.hairline) }
+                }
+                if red != nil || blue != nil {
+                    Divider().overlay(Color.hairline)
+                    HStack {
+                        FormDots(profile: red).frame(maxWidth: .infinity, alignment: .leading)
+                        Text("近 5 場").font(.caption).foregroundStyle(Color.ink3).frame(width: 64)
+                        FormDots(profile: blue).frame(maxWidth: .infinity, alignment: .trailing)
+                    }
+                    .padding(.vertical, 10)
+                }
+            }
+            .octCard(radius: Space.rowRadius, padding: 12)
+        }
+        .padding(.top, 8)
+    }
+
+    private func tape(_ label: String, _ l: String?, _ r: String?) -> some View {
+        HStack {
+            Text(l ?? "—").frame(maxWidth: .infinity, alignment: .leading)
+            Text(label).font(.caption).foregroundStyle(Color.ink3).frame(width: 64)
+            Text(r ?? "—").frame(maxWidth: .infinity, alignment: .trailing)
+        }
+        .font(.subheadline.monospacedDigit())
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .padding(.vertical, 10)
+    }
+
+    private func wins(_ wl: String?) -> String? {
+        wl?.split(separator: "-").first.map(String.init)
+    }
+
+    private func american(_ n: Int) -> String { n > 0 ? "+\(n)" : "\(n)" }
+
+    private func load() async {
+        let b = shown
+        red = AthleteService.cached(b.red.id)
+        blue = AthleteService.cached(b.blue.id)
+        loading = true
+        defer { loading = false }
+        async let r = fresh(b.red.id, red)
+        async let l = fresh(b.blue.id, blue)
+        let (nr, nl) = await (r, l)
+        if let nr { red = nr }
+        if let nl { blue = nl }
+    }
+
+    /// 快取 6 小時內直接用，否則重抓並存起來
+    private func fresh(_ id: String, _ cached: FighterProfile?) async -> FighterProfile? {
+        guard !id.isEmpty else { return nil }
+        if let c = cached, Date().timeIntervalSince(c.fetchedAt) < 6 * 3600 { return c }
+        guard let p = try? await AthleteService.load(id, previous: cached) else { return nil }
+        AthleteService.save(p)
+        return p
+    }
+}
+
+/// 近 5 場勝負小方塊：勝綠、敗灰
+struct FormDots: View {
+    let profile: FighterProfile?
+
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(Array((profile?.played.prefix(5) ?? []).enumerated()), id: \.offset) { _, f in
+                OutcomeBadge(outcome: f.outcome, size: 20)
+            }
+        }
+    }
+}
+
+/// 勝／敗／和／無效 小方塊
+struct OutcomeBadge: View {
+    let outcome: String?
+    var size: CGFloat = 24
+
+    var body: some View {
+        Text(letter).font(.system(size: size * 0.5, weight: .bold))
+            .foregroundStyle(outcome == "W" ? Color.black : Color.ink2)
+            .frame(width: size, height: size)
+            .background(outcome == "W" ? Color.octWin : Color.octCard2, in: RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
+            .accessibilityLabel(letter)
+    }
+
+    private var letter: String {
+        switch outcome { case "W": return "勝"; case "L": return "敗"; case "NC": return "無"; default: return "和" }
+    }
+}

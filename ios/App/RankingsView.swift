@@ -122,7 +122,7 @@ struct RankingsView: View {
             }
             .octScreen()
             .navigationTitle("排名")
-            .navigationDestination(for: Fighter.self) { FighterView(fighter: $0) }
+            .octDestinations()
             .refreshable { await rankings.refresh(force: true) }
             .task { await rankings.refresh() }
         }

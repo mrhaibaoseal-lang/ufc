@@ -20,7 +20,7 @@ struct MeView: View {
             .listStyle(.insetGrouped)
             .octScreen()
             .navigationTitle("我的")
-            .navigationDestination(for: Fighter.self) { FighterView(fighter: $0) }
+            .octDestinations()
             .task { pending = await NotificationScheduler.shared.pendingCount() }
             .alert(notifyText ?? "", isPresented: Binding(get: { notifyText != nil }, set: { if !$0 { notifyText = nil } })) {
                 Button("好") {}

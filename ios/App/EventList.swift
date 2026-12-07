@@ -111,8 +111,7 @@ struct EventListView: View {
             }
             .octScreen()
             .navigationTitle("賽程")
-            .navigationDestination(for: FightEvent.self) { EventDetailView(event: $0) }
-            .navigationDestination(for: Fighter.self) { FighterView(fighter: $0) }
+            .octDestinations()
             .toolbar {
                 if mode == 1 {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -247,17 +246,12 @@ struct EventDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                CountdownCard(event: shown)
-                if shown.status == "post" || shown.id == store.nextEvent?.id {
-                    WatchCard(event: shown, twitch: store.twitch)
-                }
-                ForEach(shown.segments, id: \.key) { seg in
-                    SegmentSection(key: seg.key, bouts: seg.bouts)
-                }
-                Text("時間為台灣時間。資料來源：ESPN").font(.caption).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: Space.gap) {
+                EventPage(event: shown)
+                Text("時間為台灣時間。資料來源：ESPN").font(.caption).foregroundStyle(Color.ink3)
             }
-            .padding()
+            .padding(.horizontal, Space.screen)
+            .padding(.bottom, Space.section)
         }
         .background(Color.octBG.ignoresSafeArea())
         .navigationTitle(shown.title)
