@@ -1,8 +1,9 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-07T06:55:14Z",
+ "generatedAt": "2026-12-07T07:16:50Z",
  "sources": [
   "ESPN",
+  "TheSportsDB",
   "The Odds API"
  ],
  "events": [
@@ -35,7 +36,8 @@
       "shortName": "C. Oliveira",
       "record": "37-11-0",
       "country": "Brazil",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png"
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/2504169.png"
      },
      "blue": {
       "id": "4881999",
@@ -43,7 +45,8 @@
       "shortName": "D. Lopes",
       "record": "28-8-0",
       "country": "Brazil",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png"
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/4881999.png"
      },
      "winner": null,
      "round": 0,
@@ -53,7 +56,7 @@
       "red": -145,
       "blue": 124,
       "books": 6,
-      "updatedAt": "2026-12-07T06:55:06Z"
+      "updatedAt": "2026-12-07T07:16:37Z"
      },
      "order": 1,
      "segment": "main",
@@ -73,7 +76,8 @@
       "shortName": "A. Pereira",
       "record": "13-4-0",
       "country": "Brazil",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png"
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/4705658.png"
      },
      "blue": {
       "id": "4217395",
@@ -81,7 +85,8 @@
       "shortName": "S. Pavlovich",
       "record": "21-3-0",
       "country": "Russia",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/rus.png"
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/rus.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/4217395.png"
      },
      "winner": null,
      "round": 0,
@@ -91,7 +96,7 @@
       "red": 160,
       "blue": -200,
       "books": 5,
-      "updatedAt": "2026-12-07T06:55:06Z"
+      "updatedAt": "2026-12-07T07:16:20Z"
      },
      "order": 2,
      "segment": "main"
@@ -110,7 +115,8 @@
       "shortName": "B. Moreno",
       "record": "24-10-2",
       "country": "Mexico",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/mex.png"
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/mex.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/3027545.png"
      },
      "blue": {
       "id": "4375156",
@@ -118,7 +124,8 @@
       "shortName": "C. Johnson",
       "record": "20-9-0",
       "country": "USA",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png"
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/4375156.png"
      },
      "winner": null,
      "round": 0,
@@ -128,7 +135,7 @@
       "red": -235,
       "blue": 195,
       "books": 6,
-      "updatedAt": "2026-12-07T06:55:06Z"
+      "updatedAt": "2026-12-07T07:16:37Z"
      },
      "order": 3,
      "segment": "main"
@@ -147,7 +154,8 @@
       "shortName": "D. Pinas",
       "record": "11-1-0",
       "country": "Aruba",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/aru.png"
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/aru.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5292022.png"
      },
      "blue": {
       "id": "5282842",
@@ -155,7 +163,8 @@
       "shortName": "C. Ewert",
       "record": "7-1-0",
       "country": "Chile",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/chi.png"
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/chi.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5282842.png"
      },
      "winner": null,
      "round": 0,
@@ -165,7 +174,7 @@
       "red": -835,
       "blue": 568,
       "books": 4,
-      "updatedAt": "2026-12-07T06:55:06Z"
+      "updatedAt": "2026-12-07T07:16:15Z"
      },
      "order": 4,
      "segment": "main"
@@ -184,7 +193,8 @@
       "shortName": "K. Phillips",
       "record": "12-5-0",
       "country": "USA",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png"
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/4237015.png"
      },
      "blue": {
       "id": "4917037",
@@ -192,7 +202,8 @@
       "shortName": "E. Ewing",
       "record": "10-2-0",
       "country": "USA",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png"
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/4917037.png"
      },
      "winner": null,
      "round": 0,
@@ -202,7 +213,7 @@
       "red": 220,
       "blue": -270,
       "books": 6,
-      "updatedAt": "2026-12-07T06:55:06Z"
+      "updatedAt": "2026-12-07T07:16:37Z"
      },
      "order": 5,
      "segment": "prelims"
@@ -221,7 +232,8 @@
       "shortName": "C. Hooper",
       "record": "17-5-1",
       "country": "USA",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png"
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/4354421.png"
      },
      "blue": {
       "id": "3163772",
@@ -229,7 +241,8 @@
       "shortName": "C. Padilla",
       "record": "18-6-1",
       "country": "USA",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png"
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/3163772.png"
      },
      "winner": null,
      "round": 0,
@@ -239,7 +252,7 @@
       "red": 200,
       "blue": -240,
       "books": 6,
-      "updatedAt": "2026-12-07T06:55:06Z"
+      "updatedAt": "2026-12-07T07:16:37Z"
      },
      "order": 6,
      "segment": "prelims"
@@ -258,7 +271,8 @@
       "shortName": "C. Gutierrez",
       "record": "22-7-2",
       "country": "USA",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png"
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/3961293.png"
      },
      "blue": {
       "id": "5001014",
@@ -266,7 +280,8 @@
       "shortName": "C. Haddon",
       "record": "9-1-0",
       "country": "Australia",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png"
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5001014.png"
      },
      "winner": null,
      "round": 0,
@@ -276,7 +291,7 @@
       "red": 270,
       "blue": -330,
       "books": 6,
-      "updatedAt": "2026-12-07T06:55:06Z"
+      "updatedAt": "2026-12-07T07:16:37Z"
      },
      "order": 7,
      "segment": "prelims"
@@ -295,7 +310,8 @@
       "shortName": "Q. Pasley",
       "record": "4-0-0",
       "country": "USA",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png"
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5307124.png"
      },
      "blue": {
       "id": "5122234",
@@ -303,7 +319,8 @@
       "shortName": "J. Tafa",
       "record": "7-6-0",
       "country": "Australia",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png"
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5122234.png"
      },
      "winner": null,
      "round": 0,
@@ -313,7 +330,7 @@
       "red": -345,
       "blue": 280,
       "books": 6,
-      "updatedAt": "2026-12-07T06:55:06Z"
+      "updatedAt": "2026-12-07T07:16:37Z"
      },
      "order": 8,
      "segment": "prelims"
@@ -332,7 +349,8 @@
       "shortName": "J. Cavalcanti",
       "record": "10-2-0",
       "country": "Portugal",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/por.png"
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/por.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/4916251.png"
      },
      "blue": {
       "id": "4916259",
@@ -340,7 +358,8 @@
       "shortName": "M. Montague",
       "record": "8-0-0",
       "country": "New Zealand",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/nzl.png"
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/nzl.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/4916259.png"
      },
      "winner": null,
      "round": 0,
@@ -350,7 +369,7 @@
       "red": 129,
       "blue": -150,
       "books": 6,
-      "updatedAt": "2026-12-07T06:55:06Z"
+      "updatedAt": "2026-12-07T07:16:37Z"
      },
      "order": 9,
      "segment": "early_prelims"
@@ -369,7 +388,8 @@
       "shortName": "R. Conceição",
       "record": "12-3-0",
       "country": "Brazil",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png"
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5310567.png"
      },
      "blue": {
       "id": "5399264",
@@ -377,7 +397,8 @@
       "shortName": "N. Rojas",
       "record": "9-1-0",
       "country": "Chile",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/chi.png"
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/chi.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5399264.png"
      },
      "winner": null,
      "round": 0,
@@ -387,12 +408,14 @@
       "red": -230,
       "blue": 190,
       "books": 6,
-      "updatedAt": "2026-12-07T06:55:06Z"
+      "updatedAt": "2026-12-07T07:16:37Z"
      },
      "order": 10,
      "segment": "early_prelims"
     }
-   ]
+   ],
+   "posterUrl": "",
+   "thumbUrl": "https://r2.thesportsdb.com/images/media/event/thumb/790az41796200280.jpg"
   }
  ]
 }
