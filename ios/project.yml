@@ -7,7 +7,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.2.0"
+    MARKETING_VERSION: "0.3.0"
     CURRENT_PROJECT_VERSION: "1"
     CODE_SIGNING_ALLOWED: "NO"
     CODE_SIGNING_REQUIRED: "NO"
@@ -18,6 +18,10 @@ targets:
     platform: iOS
     sources:
       - path: App
+      - path: Shared
+    dependencies:
+      - target: OctagonAlertWidget
+        embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.calcite3909.scorpio3556
@@ -39,6 +43,30 @@ targets:
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         ITSAppUsesNonExemptEncryption: false
+        NSSupportsLiveActivities: true
+        NSSupportsLiveActivitiesFrequentUpdates: true
+  OctagonAlertWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widget
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.calcite3909.scorpio3556.widget
+        PRODUCT_NAME: OctagonAlertWidget
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: "NO"
+        INFOPLIST_FILE: Widget/Info.plist
+        SKIP_INSTALL: "YES"
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Octagon Alert
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
 schemes:
   OctagonAlert:
     build:

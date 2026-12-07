@@ -23,6 +23,9 @@
 
 - 讀 events.json（離線用快取），顯示下一場賽事倒數、主卡／副卡／早場戰卡、賠率與去抽水勝率。
 - 即時戰況：每次開 App（含回到前景）都直接讀 ESPN scoreboard 一次；比賽時段（早場前 15 分～主卡後 6 小時，或有場次 in）App 開著時每 60 秒更新，顯示 LIVE 場次與回合、已結束場次的方式／回合／裁判分數（`LiveService.swift`）。背景不即時（側載沒有推播）。
+- 動態島／鎖定畫面即時動態（`App/LiveActivityManager.swift`、`Widget/FightLiveActivity.swift`）：比賽時段 App 開著時自動開啟，顯示正在打的場次、回合（R2/3）、本地跑的回合倒數（用 ESPN 本回合已打時間估）、上一場結果；全部打完 1 小時後收起。沒有推播，App 關著不更新。
+- 桌面小工具（`Widget/NextEventWidget.swift`）：小／中尺寸，下一場倒數、主賽對戰、台灣時間。小工具自己抓 events.json，不靠 App Group。
+- 共用程式碼在 `ios/Shared/`（模型、解碼、台灣時間、即時動態資料）。
 - 右上鈴鐺：要通知權限、10 秒後測試通知、排「賽前 1 天」「主卡前 30 分」兩則 Time Sensitive 本地通知。
 
 ## 下一步（P1）

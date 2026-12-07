@@ -51,19 +51,3 @@ final class NotificationScheduler {
         try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
     }
 }
-
-enum TW {
-    static let zone = TimeZone(identifier: "Asia/Taipei")!
-
-    static func time(_ d: Date) -> String { fmt("M/d（EEE）HH:mm").string(from: d) }
-    static func short(_ d: Date) -> String { fmt("HH:mm").string(from: d) }
-    static func seconds(_ d: Date) -> String { fmt("HH:mm:ss").string(from: d) }
-
-    private static func fmt(_ pattern: String) -> DateFormatter {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "zh_Hant_TW")
-        f.timeZone = zone
-        f.dateFormat = pattern
-        return f
-    }
-}

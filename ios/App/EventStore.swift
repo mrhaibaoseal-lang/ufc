@@ -1,31 +1,26 @@
 import Foundation
+import WidgetKit
 
 @MainActor
 final class EventStore: ObservableObject {
-    static let dataURL = URL(string: "https://raw.githubusercontent.com/mrhaibaoseal-lang/ufc/data/events.json")!
-
     @Published private(set) var file: EventsFile?
     @Published private(set) var errorText: String?
     @Published private(set) var loading = false
     @Published private(set) var liveUpdatedAt: Date?
 
     private var liveTask: Task<Void, Never>?
+    /// 「場次-回合」第一次看到的時間，ESPN 沒給時鐘時拿來估回合開始
+    private var roundSeen: [String: Date] = [:]
 
     private var cacheURL: URL {
         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("events.json")
     }
 
-    var nextEvent: FightEvent? {
-        let now = Date()
-        return file?.events
-            .filter { $0.status != "post" && ($0.mainCardAt ?? now) > now.addingTimeInterval(-8 * 3600) }
-            .sorted { ($0.startAt ?? .distantFuture) < ($1.startAt ?? .distantFuture) }
-            .first ?? file?.events.first
-    }
+    var nextEvent: FightEvent? { file?.nextEvent }
 
     init() {
-        if let data = try? Data(contentsOf: cacheURL), let f = try? Self.decode(data) {
+        if let data = try? Data(contentsOf: cacheURL), let f = try? EventsDecoder.decode(data) {
             file = f
         }
     }
@@ -34,16 +29,17 @@ final class EventStore: ObservableObject {
         loading = true
         defer { loading = false }
         do {
-            var req = URLRequest(url: Self.dataURL)
+            var req = URLRequest(url: AppConfig.dataURL)
             req.cachePolicy = .reloadIgnoringLocalCacheData
             let (data, resp) = try await URLSession.shared.data(for: req)
             guard (resp as? HTTPURLResponse)?.statusCode == 200 else {
                 throw URLError(.badServerResponse)
             }
-            let f = try Self.decode(data)
+            let f = try EventsDecoder.decode(data)
             file = f
             errorText = nil
             try? data.write(to: cacheURL, options: .atomic)
+            WidgetCenter.shared.reloadAllTimelines()
             if let ev = nextEvent {
                 await NotificationScheduler.shared.scheduleReminders(for: ev)
             }
@@ -77,6 +73,29 @@ final class EventStore: ObservableObject {
             file = f
             liveUpdatedAt = Date()
         }
+        if let ev = nextEvent {
+            await LiveActivityManager.sync(event: ev, roundStart: roundStart(for: ev))
+        }
+    }
+
+    /// 估這回合幾點開始：ESPN 的時鐘是本回合已打時間（如 3:12），有就用，沒有就用第一次看到這回合的時間。
+    private func roundStart(for ev: FightEvent) -> Date? {
+        guard let b = ev.liveBout, let r = b.round else { return nil }
+        let key = "\(b.id)-\(r)"
+        let now = Date()
+        if let clock = b.clock {
+            let parts = clock.split(separator: ":").compactMap { Int($0) }
+            if parts.count == 2 {
+                let elapsed = parts[0] * 60 + parts[1]
+                if elapsed > 0 && elapsed < 300 {
+                    let start = now.addingTimeInterval(-Double(elapsed))
+                    roundSeen[key] = start
+                    return start
+                }
+            }
+        }
+        if roundSeen[key] == nil { roundSeen[key] = now }
+        return roundSeen[key]
     }
 
     /// App 在前景時呼叫：比賽時段內每 60 秒更新一次，其他時間每 10 分鐘看一下要不要開始。
@@ -95,24 +114,5 @@ final class EventStore: ObservableObject {
     func stopLiveLoop() {
         liveTask?.cancel()
         liveTask = nil
-    }
-
-    static func decode(_ data: Data) throws -> EventsFile {
-        let dec = JSONDecoder()
-        dec.dateDecodingStrategy = .custom { d in
-            let s = try d.singleValueContainer().decode(String.self)
-            if let date = parseDate(s) { return date }
-            throw DecodingError.dataCorrupted(.init(codingPath: d.codingPath, debugDescription: "bad date \(s)"))
-        }
-        return try dec.decode(EventsFile.self, from: data)
-    }
-
-    /// ESPN 有時給 "2026-12-13T02:00Z"（沒有秒），ISO8601DateFormatter 預設不收，所以自己補。
-    static func parseDate(_ s: String) -> Date? {
-        let f = ISO8601DateFormatter()
-        if let d = f.date(from: s) { return d }
-        if s.hasSuffix("Z"), s.count == 17 { return f.date(from: String(s.dropLast()) + ":00Z") }
-        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return f.date(from: s)
     }
 }
