@@ -231,7 +231,7 @@ struct EventRow: View {
     private var date: Date? { event.mainCardAt ?? event.startAt }
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(alignment: .top, spacing: 12) {
             VStack(spacing: 0) {
                 if let d = date {
                     Text(TW.day(d)).font(.octHeavy(28)).monospacedDigit().foregroundStyle(.white)
@@ -239,32 +239,55 @@ struct EventRow: View {
                 }
             }
             .frame(width: 40)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(event.title).font(.subheadline.weight(.semibold)).foregroundStyle(.white).lineLimit(2)
-                Text(line).font(.footnote).foregroundStyle(event.status == "post" && event.mainEvent?.winner != nil ? Color.octGold : Color.ink2)
-                    .lineLimit(1)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(event.title).font(.subheadline.weight(.semibold)).foregroundStyle(.white).lineLimit(2)
+                    Spacer(minLength: 4)
+                    if let pill = pillText {
+                        StatusPill(text: pill, kind: event.isInLiveWindow() && event.status != "post" ? .live : .neutral)
+                    }
+                }
+                HStack(spacing: 12) {
+                    MainEventAvatars(bout: event.mainEvent, finished: event.status == "post", size: 52, sideBySide: true)
+                    VStack(alignment: .leading, spacing: 3) {
+                        if let m = event.mainEvent {
+                            nameLine(m.red, won: finished && m.winner == "red")
+                            nameLine(m.blue, won: finished && m.winner == "blue")
+                        } else {
+                            Text("戰卡未公布").font(.footnote).foregroundStyle(Color.ink2)
+                        }
+                    }
+                }
+                if let sub = subline {
+                    Text(sub).font(.caption).foregroundStyle(Color.ink2).lineLimit(1)
+                }
                 if favCount > 0 {
                     Label("\(favCount) 位收藏選手出賽", systemImage: "star.fill").font(.caption2).foregroundStyle(Color.octGold)
                 }
             }
-            Spacer(minLength: 4)
-            if let pill = pillText {
-                StatusPill(text: pill, kind: event.isInLiveWindow() && event.status != "post" ? .live : .neutral)
-            }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 6)
     }
 
-    private var line: String {
-        guard let m = event.mainEvent else { return "戰卡未公布" }
-        if event.status == "post" {
-            if let w = m.winner {
-                let r = m.result.map { $0.summary.isEmpty ? "" : " · \($0.summary)" } ?? ""
-                return "\(w == "red" ? m.red.name : m.blue.name) 勝" + r
-            }
-            return m.result?.summary ?? m.statusText ?? "已結束"
+    private var finished: Bool { event.status == "post" }
+
+    private func nameLine(_ f: Fighter, won: Bool) -> some View {
+        HStack(spacing: 4) {
+            Text(f.name).font(.subheadline.weight(.semibold))
+                .foregroundStyle(finished && !won && event.mainEvent?.winner != nil ? Color.ink3 : .white)
+                .lineLimit(1).minimumScaleFactor(0.75)
+            if won { Image(systemName: "checkmark.circle.fill").font(.caption).foregroundStyle(Color.octGold) }
         }
-        return "\(m.red.name) vs \(m.blue.name)" + (event.mainCardAt.map { " · 主卡 \(TW.short($0))" } ?? "")
+    }
+
+    /// 賽後：勝負方式；賽前：主卡開打時間
+    private var subline: String? {
+        guard let m = event.mainEvent else { return nil }
+        if finished {
+            if m.winner != nil, let r = m.result, !r.summary.isEmpty { return r.summary }
+            return m.result?.summary ?? m.statusText
+        }
+        return event.mainCardAt.map { "主卡 \(TW.short($0))" }
     }
 
     private var pillText: String? {

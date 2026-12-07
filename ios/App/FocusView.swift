@@ -533,9 +533,9 @@ struct BoutNames: View {
             if let r = f.record { Text(r).font(.caption.monospacedDigit()).foregroundStyle(Color.ink3) }
         }
         return HStack(spacing: 8) {
-            if leading { Headshot(fighter: f, color: fav ? .octGold : color, size: avatar) }
+            if leading { Headshot(fighter: f, color: fav ? .octGold : color, size: avatar, showFlag: true) }
             info
-            if !leading { Headshot(fighter: f, color: fav ? .octGold : color, size: avatar) }
+            if !leading { Headshot(fighter: f, color: fav ? .octGold : color, size: avatar, showFlag: true) }
         }
         .frame(maxWidth: .infinity, alignment: leading ? .leading : .trailing)
     }
