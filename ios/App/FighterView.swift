@@ -1,43 +1,56 @@
 import SwiftUI
 
-/// 選手頁：大頭照與戰績 → 近況（近 5 場點點、連勝）→ 下一場 → 身材資料 → 完整戰史。右上星星＝收藏。
+/// 選手頁：大頭照＋英文全名＋戰績三層；「概覽」放數據格、近 5 場、下一場、選手資料，「戰史」放完整列表。右上星星＝收藏。
 struct FighterView: View {
     let fighter: Fighter
     @EnvironmentObject var store: EventStore
     @EnvironmentObject var favorites: FavoritesStore
     @EnvironmentObject var history: HistoryStore
+    @EnvironmentObject var rankings: RankingsStore
     @State private var profile: FighterProfile?
     @State private var loading = false
     @State private var loadingMore = false
     @State private var errorText: String?
+    @State private var tab = 0
 
     private var bio: FighterBio? { profile?.bio }
     private var isFavorite: Bool { favorites.contains(fighter.id) }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: Space.gap) {
                 header
+                Picker("", selection: $tab) {
+                    Text("概覽").tag(0)
+                    Text("戰史").tag(1)
+                }
+                .pickerStyle(.segmented)
+                .padding(.vertical, 4)
                 if let p = profile {
-                    form(p)
-                    nextFight(p)
-                    statsGrid
-                    history(p)
+                    if tab == 0 {
+                        statsGrid(p)
+                        form(p)
+                        nextFight(p)
+                        details
+                    } else {
+                        fightHistory(p)
+                    }
                 } else if loading {
                     ProgressView("載入選手資料…").frame(maxWidth: .infinity).padding(.top, 40)
                 }
                 if let errorText {
-                    Text(errorText).font(.caption).foregroundStyle(Color.octRed)
+                    Text(errorText).font(.footnote).foregroundStyle(Color.ink2)
                 }
                 if let p = profile {
                     Text("資料來源：ESPN · 更新於 \(TW.time(p.fetchedAt))")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).foregroundStyle(Color.ink3)
                 }
             }
-            .padding()
+            .padding(.horizontal, Space.screen)
+            .padding(.bottom, Space.section)
         }
         .background(Color.octBG.ignoresSafeArea())
-        .navigationTitle(bio?.name ?? fighter.name)
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -54,122 +67,143 @@ struct FighterView: View {
         .refreshable { await load(force: true) }
     }
 
-    // MARK: - 區塊
+    // MARK: - 頭部
 
     private var header: some View {
-        VStack(spacing: 8) {
-            Headshot(fighter: bio?.fighter ?? fighter, color: isFavorite ? .octGold : .octRed, size: 132)
+        VStack(spacing: 6) {
+            Headshot(fighter: bio?.fighter ?? fighter, color: isFavorite ? .octGold : .hairline, size: 112)
             Text((bio?.name ?? fighter.name).uppercased())
-                .font(.octHeavy(30)).foregroundStyle(.white).multilineTextAlignment(.center)
-            if let n = bio?.nickname, !n.isEmpty {
-                Text("“\(n)”").font(.subheadline.italic()).foregroundStyle(.secondary)
-            }
-            HStack(spacing: 6) {
-                if let flag = bio?.flagUrl.flatMap(URL.init(string:)) {
-                    RemoteImage(url: flag, contentMode: .fit) { Color.clear }.frame(width: 22, height: 16)
-                }
-                if let c = bio?.country ?? fighter.country { Text(c) }
-                if let w = bio?.weightClass { Text("· \(w)") }
-            }
-            .font(.subheadline).foregroundStyle(.secondary)
+                .font(.octHeavy(30)).foregroundStyle(.white)
+                .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
+                .padding(.top, 4)
+            Text(subtitle).font(.footnote).foregroundStyle(Color.ink2).multilineTextAlignment(.center)
             Text(bio?.record ?? fighter.record ?? "—")
-                .font(.system(size: 44, weight: .heavy, design: .monospaced)).foregroundStyle(Color.octRed)
-            Text("勝-敗-和").font(.caption).foregroundStyle(.secondary)
-            if bio?.koRecord != nil || bio?.subRecord != nil {
-                HStack(spacing: 16) {
-                    if let k = bio?.koRecord { pill("KO/TKO", winsLosses: k) }
-                    if let s = bio?.subRecord { pill("降服", winsLosses: s) }
+                .font(.octHeavy(44)).monospacedDigit().foregroundStyle(.white)
+            HStack(spacing: 6) {
+                ForEach(rankText, id: \.self) { StatusPill(text: $0, kind: $0.contains("冠軍") ? .gold : .neutral) }
+                if let s = profile?.streakText {
+                    StatusPill(text: s, kind: s.contains("勝") ? .gold : .neutral)
                 }
             }
         }
         .frame(maxWidth: .infinity)
-        .padding()
-        .background(LinearGradient(colors: [Color.octRed.opacity(0.3), Color.octCard], startPoint: .top, endPoint: .bottom))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .padding(.vertical, 8)
     }
 
-    private func pill(_ title: String, winsLosses: String) -> some View {
-        let n = winsLosses.split(separator: "-")
-        return VStack(spacing: 2) {
-            Text(title).font(.caption2).foregroundStyle(.secondary)
-            Text(n.count == 2 ? "勝 \(n[0])｜敗 \(n[1])" : winsLosses).font(.caption.bold().monospacedDigit())
+    /// 「Do Bronx」· 巴西 · 輕量級
+    private var subtitle: String {
+        var parts: [String] = []
+        if let n = bio?.nickname, !n.isEmpty { parts.append("「\(n)」") }
+        if let c = bio?.country ?? fighter.country { parts.append(c) }
+        if let w = WeightClassName.zh(bio?.weightClass) { parts.append(w) }
+        return parts.joined(separator: " · ")
+    }
+
+    /// 排名（不含 P4P 以外的重複），例「輕量級 #3」
+    private var rankText: [String] {
+        rankings.ranks(forFighter: fighter.id).prefix(2).map { r in
+            r.rank == "C" ? "\(r.division)冠軍" : r.rank == "IC" ? "\(r.division)暫定冠軍" : "\(r.division) #\(r.rank)"
         }
-        .padding(.horizontal, 10).padding(.vertical, 6)
-        .background(Color.black.opacity(0.3)).clipShape(Capsule())
     }
 
-    /// 近 5 場勝負點點
+    // MARK: - 概覽
+
+    @ViewBuilder private func statsGrid(_ p: FighterProfile) -> some View {
+        let b = p.bio
+        let totalWins = b.record.flatMap { $0.split(separator: "-").first.flatMap { Int($0) } }
+        let ko = b.koRecord.flatMap { $0.split(separator: "-").first.flatMap { Int($0) } }
+        let sub = b.subRecord.flatMap { $0.split(separator: "-").first.flatMap { Int($0) } }
+        let dec: Int? = { if let t = totalWins, let k = ko, let s = sub, t - k - s >= 0 { return t - k - s }; return nil }()
+        let items: [(String, String?)] = [
+            ("KO 勝", ko.map(String.init)), ("降服勝", sub.map(String.init)), ("判定勝", dec.map(String.init)),
+            ("身高 cm", Units.cm(fromHeight: b.height).map { $0.replacingOccurrences(of: " cm", with: "") }),
+            ("臂展 cm", Units.cm(fromInches: b.reach).map { $0.replacingOccurrences(of: " cm", with: "") }),
+            ("年齡", b.age.map(String.init)),
+        ]
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 14) {
+            ForEach(items, id: \.0) { item in
+                VStack(spacing: 2) {
+                    Text(item.1 ?? "—").font(.octHeavy(26)).monospacedDigit().foregroundStyle(.white)
+                    Text(item.0).font(.caption).foregroundStyle(Color.ink3)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .octCard()
+    }
+
+    /// 近 5 場：勝綠、敗灰，下面小字方式
     @ViewBuilder private func form(_ p: FighterProfile) -> some View {
         let last5 = Array(p.played.prefix(5))
         if !last5.isEmpty {
-            section("近況") {
+            VStack(alignment: .leading, spacing: 8) {
+                SectionHeader(title: "近 5 場", trailing: "新 → 舊")
                 HStack(spacing: 10) {
                     ForEach(last5) { f in
-                        VStack(spacing: 3) {
-                            Text(outcomeLetter(f.outcome)).font(.headline.bold()).foregroundStyle(.white)
-                                .frame(width: 40, height: 40)
-                                .background(outcomeColor(f.outcome)).clipShape(Circle())
-                            Text(f.methodShort).font(.caption2).foregroundStyle(.secondary)
+                        VStack(spacing: 4) {
+                            OutcomeBadge(outcome: f.outcome, size: 36)
+                            Text(f.methodShort.isEmpty ? " " : f.methodShort).font(.caption2).foregroundStyle(Color.ink3)
                         }
                     }
                     Spacer()
-                    if let s = p.streakText {
-                        Text(s).font(.octHeavy(20))
-                            .foregroundStyle(s.contains("勝") ? Color.octGold : Color.octRed)
-                    }
                 }
-                Text("由左到右＝最近到較早").font(.caption2).foregroundStyle(.secondary)
+                .octCard(radius: Space.rowRadius, padding: 12)
             }
+            .padding(.top, 8)
         }
     }
 
-    /// 下一場：先找已公布的戰卡（有台灣時間、卡別），沒有就用 ESPN 戰史裡未打的那場
+    /// 下一場：先找已公布的戰卡（點了進對戰詳情），沒有就用 ESPN 戰史裡未打的那場
     @ViewBuilder private func nextFight(_ p: FighterProfile) -> some View {
         if let fb = history.upcomingMerged(with: store.file).upcomingBout(for: fighter.id) {
-            section("下一場") {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(fb.event.title).font(.headline)
-                    NavigationLink(value: fb.opponent) {
+            VStack(alignment: .leading, spacing: 8) {
+                SectionHeader(title: "下一場")
+                NavigationLink(value: fb.bout) {
+                    VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            Text("vs").foregroundStyle(.secondary)
-                            Headshot(fighter: fb.opponent, color: .octBlue, size: 36)
-                            Text(fb.opponent.name).font(.headline).foregroundStyle(.white)
-                            if let r = fb.opponent.record { Text(r).font(.caption.monospacedDigit()).foregroundStyle(.secondary) }
+                            Text(fb.event.title).font(.headline).foregroundStyle(.white).lineLimit(1)
                             Spacer()
-                            Image(systemName: "chevron.right").foregroundStyle(.secondary)
+                            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Color.ink3)
+                        }
+                        HStack(spacing: 10) {
+                            Text("vs").foregroundStyle(Color.ink3)
+                            Headshot(fighter: fb.opponent, color: .hairline, size: 36)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(fb.opponent.name).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                                if let r = fb.opponent.record { Text(r).font(.caption.monospacedDigit()).foregroundStyle(Color.ink3) }
+                            }
+                        }
+                        Text(([SegmentName.text(fb.bout.segment)] + [fb.bout.metaText]).joined(separator: " · ")
+                             + ((fb.bout.scheduledAt ?? fb.event.startAt).map { " · \(TW.time($0))" } ?? ""))
+                            .font(.footnote).foregroundStyle(Color.ink2)
+                        if isFavorite {
+                            Label("已收藏，開打前 15 分鐘會提醒你", systemImage: "bell.fill")
+                                .font(.caption).foregroundStyle(Color.octGold)
                         }
                     }
-                    Text([SegmentName.text(fb.bout.segment), fb.bout.weightClass, fb.bout.rounds.map { "\($0) 回合" }]
-                        .compactMap { $0 }.joined(separator: " · "))
-                        .font(.caption).foregroundStyle(.secondary)
-                    if let t = fb.bout.scheduledAt ?? fb.event.startAt {
-                        Text("\(SegmentName.text(fb.bout.segment))開打 \(TW.time(t))（台灣時間）")
-                            .font(.subheadline.bold()).foregroundStyle(Color.octRed)
-                    }
-                    if isFavorite {
-                        Label("已收藏，開打前 15 分鐘會提醒你", systemImage: "bell.fill")
-                            .font(.caption).foregroundStyle(Color.octGold)
-                    }
+                    .octCard(radius: Space.rowRadius, padding: 12)
                 }
+                .buttonStyle(.plain)
             }
+            .padding(.top, 8)
         } else if let u = p.upcoming {
-            section("下一場") {
+            VStack(alignment: .leading, spacing: 8) {
+                SectionHeader(title: "下一場")
                 VStack(alignment: .leading, spacing: 4) {
                     if let e = u.eventName { Text(e).font(.headline) }
                     if let o = u.opponentName { Text("vs \(o)").font(.subheadline) }
-                    if let d = u.date { Text("\(TW.time(d))（台灣時間）").font(.caption).foregroundStyle(.secondary) }
+                    if let d = u.date { Text(TW.time(d)).font(.footnote).foregroundStyle(Color.ink2) }
                 }
+                .octCard(radius: Space.rowRadius, padding: 12)
             }
+            .padding(.top, 8)
         }
     }
 
-    @ViewBuilder private var statsGrid: some View {
+    @ViewBuilder private var details: some View {
         if let b = bio {
             let items: [(String, String?)] = [
-                ("身高", b.height.map { h in Units.cm(fromHeight: h).map { "\($0)（\(h)）" } ?? h }),
-                ("臂展", b.reach.map { r in Units.cm(fromInches: r).map { "\($0)（\(r)）" } ?? r }),
                 ("體重", b.weight.map { w in Units.kg(fromLbs: w).map { "\($0)（\(w)）" } ?? w }),
-                ("年齡", b.age.map { "\($0) 歲" }),
                 ("架式", b.stance),
                 ("風格", b.style),
                 ("團隊", b.association),
@@ -177,43 +211,54 @@ struct FighterView: View {
             ]
             let shown: [(String, String)] = items.compactMap { item in item.1.map { (item.0, $0) } }
             if !shown.isEmpty {
-                section("選手資料") {
-                    LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)],
-                              alignment: .leading, spacing: 10) {
-                        ForEach(shown, id: \.0) { item in
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(item.0).font(.caption).foregroundStyle(.secondary)
-                                Text(item.1).font(.subheadline.bold()).lineLimit(2).minimumScaleFactor(0.8)
+                VStack(alignment: .leading, spacing: 8) {
+                    SectionHeader(title: "選手資料")
+                    VStack(spacing: 0) {
+                        ForEach(Array(shown.enumerated()), id: \.offset) { i, item in
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(item.0).foregroundStyle(Color.ink2)
+                                Spacer()
+                                Text(item.1).foregroundStyle(.white).multilineTextAlignment(.trailing)
                             }
+                            .font(.subheadline)
+                            .padding(.vertical, 10)
+                            if i < shown.count - 1 { Divider().overlay(Color.hairline) }
                         }
                     }
+                    .octCard(radius: Space.rowRadius, padding: 12)
                 }
+                .padding(.top, 8)
             }
         }
     }
 
-    @ViewBuilder private func history(_ p: FighterProfile) -> some View {
-        if !p.played.isEmpty {
-            section("戰史") {
-                VStack(spacing: 0) {
-                    ForEach(p.played) { f in
-                        historyRow(f)
-                        Divider().overlay(Color.white.opacity(0.08))
-                    }
-                    if p.hasMore {
-                        Button {
-                            Task { await loadMore() }
-                        } label: {
-                            HStack {
-                                if loadingMore { ProgressView() }
-                                Text(loadingMore ? "載入中…" : "載入更多戰史（共 \(p.playedFlags.filter { $0 }.count) 場）")
-                            }
-                            .frame(maxWidth: .infinity).padding(.vertical, 10)
+    // MARK: - 戰史
+
+    @ViewBuilder private func fightHistory(_ p: FighterProfile) -> some View {
+        if p.played.isEmpty {
+            Text("沒有戰史資料").foregroundStyle(Color.ink2).frame(maxWidth: .infinity).padding(.top, 30)
+        } else {
+            VStack(spacing: 0) {
+                ForEach(Array(p.played.enumerated()), id: \.element.id) { i, f in
+                    historyRow(f)
+                    if i < p.played.count - 1 { Divider().overlay(Color.hairline) }
+                }
+                if p.hasMore {
+                    Divider().overlay(Color.hairline)
+                    Button {
+                        Task { await loadMore() }
+                    } label: {
+                        HStack {
+                            if loadingMore { ProgressView() }
+                            Text(loadingMore ? "載入中…" : "載入更多（共 \(p.playedFlags.filter { $0 }.count) 場）")
                         }
-                        .disabled(loadingMore)
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 44)
                     }
+                    .disabled(loadingMore)
                 }
             }
+            .octCard(radius: Space.rowRadius, padding: 12)
         }
     }
 
@@ -221,40 +266,22 @@ struct FighterView: View {
         let opp = Fighter(id: f.opponentId ?? "", name: f.opponentName ?? "對手", record: nil, country: nil,
                           headshotUrl: f.opponentId.map(FighterBio.headshot))
         return NavigationLink(value: opp) {
-            HStack(alignment: .top, spacing: 10) {
-                Text(outcomeLetter(f.outcome)).font(.subheadline.bold()).foregroundStyle(.white)
-                    .frame(width: 30, height: 30).background(outcomeColor(f.outcome)).clipShape(Circle())
+            HStack(alignment: .center, spacing: 12) {
+                OutcomeBadge(outcome: f.outcome, size: 30)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("vs \(f.opponentName ?? "—")").font(.subheadline.bold()).foregroundStyle(.white)
-                    if !f.summary.isEmpty { Text(f.summary).font(.caption).foregroundStyle(Color.octGold) }
+                    Text("vs \(f.opponentName ?? "—")").font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                    if !f.summary.isEmpty { Text(f.summary).font(.caption).foregroundStyle(f.outcome == "W" ? Color.octGold : Color.ink2) }
                     Text([f.eventName, f.date.map(TW.date)].compactMap { $0 }.joined(separator: " · "))
-                        .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                        .font(.caption2).foregroundStyle(Color.ink3).lineLimit(1)
                 }
                 Spacer()
-                if f.opponentId != nil { Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary) }
+                if f.opponentId != nil { Image(systemName: "chevron.right").font(.caption).foregroundStyle(Color.ink3) }
             }
-            .padding(.vertical, 8)
+            .padding(.vertical, 10)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
         .disabled(f.opponentId == nil)
-    }
-
-    private func section<C: View>(_ title: String, @ViewBuilder content: () -> C) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.octHeavy(22))
-            content()
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(Color.octCard)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-    }
-
-    private func outcomeLetter(_ o: String?) -> String {
-        switch o { case "W": return "勝"; case "L": return "敗"; case "NC": return "無"; default: return "和" }
-    }
-
-    private func outcomeColor(_ o: String?) -> Color {
-        switch o { case "W": return .green.opacity(0.75); case "L": return .octRed; default: return .gray }
     }
 
     // MARK: - 載入

@@ -76,10 +76,10 @@ struct AddToCalendarButton: View {
                 }
             } label: {
                 Label("加入行事曆", systemImage: "calendar.badge.plus")
-                    .font(.subheadline.bold())
-                    .padding(.horizontal, 12).padding(.vertical, 8)
-                    .background(.white.opacity(0.12))
-                    .clipShape(Capsule())
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background(Color.octCard2, in: Capsule())
             }
             .sheet(item: Binding(get: { editing.map(EventBox.init) }, set: { editing = $0?.event })) { box in
                 EventEditSheet(event: box.event, store: Self.ekStore) { editing = nil }

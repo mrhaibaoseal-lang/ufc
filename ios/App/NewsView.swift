@@ -136,8 +136,7 @@ struct NewsView: View {
                         .font(.caption).foregroundStyle(.secondary).listRowBackground(Color.clear)
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(Color.octBG.ignoresSafeArea())
+            .octScreen()
             .navigationTitle("新聞")
             .refreshable { await news.refresh(force: true) }
             .task { await news.refresh() }
@@ -155,7 +154,7 @@ struct NewsView: View {
                         Button { chinese.toggle() } label: {
                             Text(chinese ? "中" : "EN").font(.subheadline.bold())
                                 .frame(width: 30, height: 30)
-                                .background(chinese ? Color.octRed : Color.octCard).clipShape(Circle())
+                                .background(chinese ? Color.white.opacity(0.22) : Color.octCard).clipShape(Circle())
                         }
                     }
                 }
@@ -219,7 +218,7 @@ struct SafariView: UIViewControllerRepresentable {
     let url: URL
     func makeUIViewController(context: Context) -> SFSafariViewController {
         let vc = SFSafariViewController(url: url)
-        vc.preferredControlTintColor = UIColor(Color.octRed)
+        vc.preferredControlTintColor = .white
         return vc
     }
     func updateUIViewController(_ vc: SFSafariViewController, context: Context) {}

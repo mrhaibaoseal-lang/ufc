@@ -21,6 +21,7 @@ on:
       - "pipeline/build_history.py"
       - "pipeline/build_news.py"
       - "pipeline/build_rankings.py"
+      - "pipeline/build_search.py"
       - ".github/workflows/data.yml"
 
 permissions:
@@ -72,6 +73,11 @@ jobs:
       - name: Build rankings.json
         if: ${{ !cancelled() }}
         run: python pipeline/build_rankings.py out | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # 搜尋索引：選手與賽事各一份精簡清單，App 搜尋不用下載全部年份
+      - name: Build search.json
+        if: ${{ !cancelled() }}
+        run: python pipeline/build_search.py out | tee -a "$GITHUB_STEP_SUMMARY"
 
       # 緯來 Twitch 是否直播中＋最新影片（回放）。金鑰只在這裡用，不進 App。
       - name: Build twitch.json
