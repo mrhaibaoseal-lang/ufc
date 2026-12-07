@@ -19,6 +19,7 @@ struct OctagonAlertApp: App {
         WindowGroup {
             ContentView()
                 .modifier(PicksGrading())   // 要放在 environmentObject 之前才讀得到
+                .releaseNotesPresenter()    // 更新後第一次開啟顯示更新說明
                 .environmentObject(store)
                 .environmentObject(favorites)
                 .environmentObject(history)

@@ -115,6 +115,18 @@ final class BadgeStore: ObservableObject {
         }
     }
 
+    /// 匯入備份：聯集，同一個徽章取較早的解鎖時間。回傳新補回的數量；不跳動畫也不通知。
+    func merge(_ other: [String: Date]) -> Int {
+        var added = 0
+        for (id, d) in other where BadgeCatalog.badge(id) != nil {
+            if let cur = unlocked[id] { if d < cur { unlocked[id] = d } }
+            else { unlocked[id] = d; added += 1 }
+        }
+        UserDefaults.standard.set(true, forKey: badgesSeededKey)
+        if let d = try? JSONEncoder().encode(unlocked) { UserDefaults.standard.set(d, forKey: badgesKey) }
+        return added
+    }
+
     func dismissCurrent() { if !queue.isEmpty { queue.removeFirst() } }
 }
 
