@@ -21,7 +21,7 @@ def fetch(url, ua=UA):
     req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": "*/*"})
     start = time.time()
     try:
-        with urllib.request.urlopen(req, timeout=25) as r:
+        with urllib.request.urlopen(req, timeout=60) as r:
             body = r.read()
             return r.status, body, round(time.time() - start, 2), r.headers.get("Content-Type", "")
     except urllib.error.HTTPError as e:
@@ -41,6 +41,9 @@ def check_wiki(body):
 
 def check_ufcstats_upcoming(body):
     html = body.decode("utf-8", "ignore")
+    if "event-details" in html:
+        ev = re.findall(r'event-details/[0-9a-f]+[^>]*>\s*([^<]+?)\s*<', html)
+        return f"賽事數={len(ev)}；樣本={ev[:3]}；長度={len(html)}"
     names = re.findall(r'class="b-link b-link_style_(?:white|black)"[^>]*>\s*([^<]+?)\s*</a>', html)
     return f"賽事數={len(names)}；樣本={names[:3]}"
 
@@ -55,8 +58,14 @@ def check_espn(body):
     data = json.loads(body)
     events = data.get("events") or data.get("items") or []
     names = [e.get("name") or e.get("$ref", "")[:60] for e in events[:3]]
-    comps = sum(len(e.get("competitions", [])) for e in events if isinstance(e, dict))
-    return f"events={len(events)}；對戰數={comps}；樣本={names}"
+    comps = [c for e in events if isinstance(e, dict) for c in e.get("competitions", [])]
+    extra = ""
+    if comps:
+        c = comps[-1]
+        who = [x.get("athlete", {}).get("displayName") for x in c.get("competitors", [])]
+        extra = (f"；最後一場={who}；欄位={sorted(c.keys())[:25]}；"
+                 f"有賠率={'odds' in c}；時間={c.get('date')}；卡別={c.get('cardSegment') or c.get('type')}")
+    return f"events={len(events)}；對戰數={len(comps)}；樣本={names}{extra}"
 
 
 def check_json_any(body):
@@ -107,6 +116,7 @@ def check_reddit(body):
 SOURCES = [
     ("維基百科 UFC 賽事列表", "https://en.wikipedia.org/w/api.php?action=parse&page=List_of_UFC_events&prop=wikitext&format=json", UA, check_wiki),
     ("UFCStats 即將賽事", "http://ufcstats.com/statistics/events/upcoming", UA, check_ufcstats_upcoming),
+    ("UFCStats 即將賽事（瀏覽器 UA）", "http://ufcstats.com/statistics/events/upcoming", BROWSER_UA, check_ufcstats_upcoming),
     ("UFCStats 選手列表 A", "http://ufcstats.com/statistics/fighters?char=a&page=all", UA, check_ufcstats_fighters),
     ("ESPN site.api scoreboard", "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard", UA, check_espn),
     ("ESPN site.web.api scoreboard", "https://site.web.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard", UA, check_espn),
@@ -115,11 +125,17 @@ SOURCES = [
     ("The Odds API MMA" + ("" if ODDS_KEY else "（無金鑰，只測連線）"),
      f"https://api.the-odds-api.com/v4/sports/mma_mixed_martial_arts/odds/?regions=us&markets=h2h&oddsFormat=american&apiKey={ODDS_KEY}" if ODDS_KEY
      else "https://api.the-odds-api.com/v4/sports/?apiKey=missing", UA, check_odds),
-    ("TheSportsDB 下一場賽事（免費金鑰 3）", "https://www.thesportsdb.com/api/v1/json/3/eventsnextleague.php?id=4443", UA, check_sportsdb),
-    ("RSS MMA Fighting", "https://www.mmafighting.com/rss/current", UA, check_rss),
-    ("RSS MMA Junkie", "https://mmajunkie.usatoday.com/feed", UA, check_rss),
+    ("TheSportsDB 下一場賽事（免費金鑰 123）", "https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php?id=4443", UA, check_sportsdb),
+    ("RSS MMA Fighting index", "https://www.mmafighting.com/rss/index.xml", UA, check_rss),
+    ("RSS MMA Fighting feed", "https://www.mmafighting.com/feed", UA, check_rss),
+    ("RSS MMA Junkie", "https://mmajunkie.usatoday.com/feeds/all", UA, check_rss),
+    ("RSS MMA Junkie (rss)", "https://mmajunkie.usatoday.com/rss", UA, check_rss),
+    ("RSS ESPN MMA", "https://www.espn.com/espn/rss/mma/news", UA, check_rss),
+    ("RSS Bloody Elbow", "https://bloodyelbow.com/feed/", UA, check_rss),
+    ("RSS MMA News", "https://www.mmanews.com/feed/", UA, check_rss),
+    ("RSS Cageside Press", "https://cagesidepress.com/feed/", UA, check_rss),
     ("RSS Sherdog", "https://www.sherdog.com/rss/news.xml", UA, check_rss),
-    ("RSS MMA Mania", "https://www.mmamania.com/rss/current", UA, check_rss),
+    ("RSS MMA Mania", "https://www.mmamania.com/rss/index.xml", UA, check_rss),
     ("YouTube UFC 頻道 RSS", "https://www.youtube.com/feeds/videos.xml?channel_id=UCvgfXK4nTYKudb0rFR6noLA", UA, check_rss),
     ("Tapology FightCenter", "https://www.tapology.com/fightcenter", BROWSER_UA, check_html_marker),
     ("Reddit r/MMA JSON", "https://www.reddit.com/r/MMA/hot.json?limit=5", UA, check_reddit),
