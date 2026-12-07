@@ -9,12 +9,14 @@ struct MeView: View {
     @EnvironmentObject var rankings: RankingsStore
     @EnvironmentObject var favBouts: FavoriteBoutsStore
     @EnvironmentObject var reminder: ReminderPrefsStore
+    @EnvironmentObject var picks: PicksStore
     @State private var notifyText: String?
     @State private var pending: Int?
 
     var body: some View {
         NavigationStack {
             List {
+                picksSection
                 favoritesSection
                 favoriteBoutsSection
                 notifySection
@@ -29,6 +31,30 @@ struct MeView: View {
             .alert(notifyText ?? "", isPresented: Binding(get: { notifyText != nil }, set: { if !$0 { notifyText = nil } })) {
                 Button("好") {}
             }
+        }
+    }
+
+    // MARK: - 籠邊預言家
+
+    private var picksSection: some View {
+        Section {
+            NavigationLink(value: PicksRoute()) {
+                VStack(alignment: .leading, spacing: 10) {
+                    PickStatsGrid(stats: picks.stats)
+                    let s = picks.stats
+                    Text(s.settled + s.pending == 0
+                         ? "在戰卡上點「籠邊預言家」預測勝方，賽後自動計分。"
+                         : (picks.newlyGraded > 0 ? "新結算 \(picks.newlyGraded) 場 · " : "") + (s.pending > 0 ? "待結算 \(s.pending) 場 · " : "") + "看全部預測")
+                        .font(.footnote).foregroundStyle(picks.newlyGraded > 0 ? Color.octGold : Color.ink2)
+                }
+                .padding(.vertical, 4)
+            }
+            .listRowBackground(Color.octCard)
+            Toggle("開打前提醒我下注、賽後提醒結算", isOn: $picks.remind)
+                .listRowBackground(Color.octCard)
+                .tint(.octGold)
+        } header: {
+            Label("籠邊預言家", systemImage: "wand.and.stars")
         }
     }
 

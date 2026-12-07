@@ -10,6 +10,12 @@ struct BoutDetailView: View {
     @State private var blue: FighterProfile?
     @State private var loading = false
 
+    /// 這場所屬的賽事（預測要記賽事名）
+    private var event: FightEvent? {
+        (store.file?.events ?? []).first { $0.bouts.contains { $0.id == bout.id } }
+            ?? history.events.values.joined().first { $0.bouts.contains { $0.id == bout.id } }
+    }
+
     /// 下一場的戰況會即時更新，所以優先用 events.json 裡的版本
     private var shown: Bout {
         for ev in store.file?.events ?? [] {
@@ -23,6 +29,7 @@ struct BoutDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.gap) {
                 headerCard(b)
+                PredictCard(bout: b, event: event)
                 compare(b)
                 if loading && (red == nil || blue == nil) {
                     ProgressView("載入選手資料…").frame(maxWidth: .infinity).padding(.vertical, 20)
