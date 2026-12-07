@@ -248,6 +248,7 @@ struct EventRow: View {
                 }
             }
             Spacer(minLength: 4)
+            MainEventAvatars(bout: event.mainEvent, finished: event.status == "post")
             if let pill = pillText {
                 StatusPill(text: pill, kind: event.isInLiveWindow() && event.status != "post" ? .live : .neutral)
             }
