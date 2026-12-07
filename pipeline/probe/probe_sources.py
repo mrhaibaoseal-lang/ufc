@@ -150,7 +150,26 @@ SOURCES = [
 ]
 
 
+def dump_espn_finished():
+    """Print the shape of a finished and a live ESPN bout (fields for live results)."""
+    url = "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates=20261101-20261207"
+    status, body, _, _ = fetch(url)
+    print(f"ESPN-DUMP status={status}")
+    if status != 200:
+        return
+    data = json.loads(body)
+    for ev in data.get("events", [])[-2:]:
+        print("ESPN-DUMP event", ev.get("name"), ev.get("date"), json.dumps(ev.get("status"))[:400])
+        for c in (ev.get("competitions") or [])[-2:]:
+            c2 = {k: v for k, v in c.items() if k not in ("broadcasts", "geoBroadcasts", "venue", "highlights")}
+            for comp in c2.get("competitors", []):
+                comp.pop("athlete", None)
+            print("ESPN-DUMP comp", json.dumps(c2, ensure_ascii=False)[:3000])
+
+
 def main():
+    if os.environ.get("PROBE_ESPN_DUMP", "1") == "1":
+        dump_espn_finished()
     rows = []
     only = os.environ.get("PROBE_ONLY", "")
     if only:
