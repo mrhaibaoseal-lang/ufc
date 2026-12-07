@@ -71,12 +71,31 @@ struct ContentView: View {
 
 struct CountdownCard: View {
     let event: FightEvent
+    @State private var showPoster = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(event.title.uppercased())
-                .font(.octHeavy(28))
-                .foregroundStyle(.white)
+            HStack(alignment: .top) {
+                Text(event.title.uppercased())
+                    .font(.octHeavy(28))
+                    .foregroundStyle(.white)
+                Spacer()
+                if (event.posterUrl ?? event.thumbUrl) != nil {
+                    Button { showPoster = true } label: {
+                        Label("海報", systemImage: "photo").font(.caption.bold())
+                            .padding(.horizontal, 8).padding(.vertical, 4)
+                            .background(.black.opacity(0.5)).clipShape(Capsule())
+                    }
+                    .foregroundStyle(.white)
+                }
+            }
+            if let m = event.mainEvent {
+                HStack(alignment: .center) {
+                    faceOff(m.red, color: .octRed)
+                    Text("VS").font(.octHeavy(26)).foregroundStyle(.white.opacity(0.8))
+                    faceOff(m.blue, color: .octBlue)
+                }
+            }
             if let live = event.liveBout {
                 HStack(spacing: 6) {
                     Text("● LIVE").font(.caption.bold()).foregroundStyle(.white)
@@ -105,10 +124,31 @@ struct CountdownCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .background(
-            LinearGradient(colors: [Color.octRed.opacity(0.35), Color.octCard], startPoint: .topLeading, endPoint: .bottomTrailing)
-        )
+        .background {
+            ZStack {
+                LinearGradient(colors: [Color.octRed.opacity(0.35), Color.octCard], startPoint: .topLeading, endPoint: .bottomTrailing)
+                RemoteImage(url: (event.thumbUrl ?? event.posterUrl).flatMap(URL.init(string:))) { Color.clear }
+                    .opacity(0.9)
+                LinearGradient(colors: [.black.opacity(0.35), .black.opacity(0.85)], startPoint: .top, endPoint: .bottom)
+            }
+        }
         .clipShape(RoundedRectangle(cornerRadius: 16))
+        .sheet(isPresented: $showPoster) {
+            ZStack {
+                Color.black.ignoresSafeArea()
+                RemoteImage(url: (event.posterUrl ?? event.thumbUrl).flatMap(URL.init(string:)), contentMode: .fit) { ProgressView() }
+            }
+            .presentationDragIndicator(.visible)
+        }
+    }
+
+    private func faceOff(_ f: Fighter, color: Color) -> some View {
+        VStack(spacing: 4) {
+            Headshot(fighter: f, color: color, size: 84)
+            Text(f.name).font(.subheadline.bold()).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+            if let r = f.record { Text(r).font(.caption.monospacedDigit()).foregroundStyle(.secondary) }
+        }
+        .frame(maxWidth: .infinity)
     }
 
     private func countdown(to date: Date, now: Date) -> String {
@@ -187,6 +227,15 @@ struct BoutRow: View {
     }
 
     private func corner(_ f: Fighter, color: Color, won: Bool, odds: Int?, align: HorizontalAlignment) -> some View {
+        HStack(spacing: 8) {
+            if align == .leading { Headshot(fighter: f, color: color, size: 40) }
+            info(f, color: color, won: won, odds: odds, align: align)
+            if align == .trailing { Headshot(fighter: f, color: color, size: 40) }
+        }
+        .frame(maxWidth: .infinity, alignment: align == .leading ? .leading : .trailing)
+    }
+
+    private func info(_ f: Fighter, color: Color, won: Bool, odds: Int?, align: HorizontalAlignment) -> some View {
         VStack(alignment: align, spacing: 2) {
             HStack(spacing: 4) {
                 if won && align == .trailing { Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.octGold) }
@@ -199,10 +248,6 @@ struct BoutRow: View {
                 if let o = odds { Text(o > 0 ? "+\(o)" : "\(o)").foregroundStyle(color) }
             }
             .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, alignment: align == .leading ? .leading : .trailing)
-        .overlay(alignment: align == .leading ? .leading : .trailing) {
-            Rectangle().fill(color).frame(width: 3).offset(x: align == .leading ? -8 : 8)
         }
     }
 }

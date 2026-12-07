@@ -88,7 +88,7 @@ def attach_posters(events):
             if not day or not img:
                 continue
             if abs((datetime.strptime(day, "%Y-%m-%d") - d0).days) <= 1:
-                best = {"poster": r.get("strPoster"), "thumb": r.get("strThumb") or r.get("strFanart")}
+                best = {"poster": r.get("strPoster") or None, "thumb": r.get("strThumb") or r.get("strFanart") or None}
                 break
         if best:
             ev["posterUrl"] = best["poster"]

@@ -15,8 +15,8 @@
 
 ## events.json 結構（schemaVersion 1）
 
-`events[]`：`id, name, startAt（早場）, mainCardAt（主卡）, status(pre/in/post), venue, bouts[]`
-`bouts[]`：`order（1 = 主賽）, segment(main/prelims/early_prelims), weightClass, rounds, titleFight, scheduledAt, status, red/blue{id,name,record,country}, winner(red/blue/null), round, clock, result{method(KO/TKO/Submission/Decision/DQ/Draw/No Contest),round,time,scores[紅-藍]}, odds{red,blue,books,updatedAt}`
+`events[]`：`id, name, startAt（早場）, mainCardAt（主卡）, status(pre/in/post), venue, posterUrl, thumbUrl, bouts[]`
+`bouts[]`：`order（1 = 主賽）, segment(main/prelims/early_prelims), weightClass, rounds, titleFight, scheduledAt, status, red/blue{id,name,record,country,headshotUrl}, winner(red/blue/null), round, clock, result{method(KO/TKO/Submission/Decision/DQ/Draw/No Contest),round,time,scores[紅-藍]}, odds{red,blue,books,updatedAt}`
 時間一律 UTC，App 換成台灣時間。卡別是用各場開打時間分組推出來的（最晚 = 主卡）。
 
 ## App 現在會做的事
@@ -26,6 +26,7 @@
 - 動態島／鎖定畫面即時動態（`App/LiveActivityManager.swift`、`Widget/FightLiveActivity.swift`）：比賽時段 App 開著時自動開啟，顯示正在打的場次、回合（R2/3）、本地跑的回合倒數（用 ESPN 本回合已打時間估）、上一場結果；全部打完 1 小時後收起。沒有推播，App 關著不更新。
 - 桌面小工具（`Widget/NextEventWidget.swift`）：小／中尺寸，下一場倒數、主賽對戰、台灣時間。小工具自己抓 events.json，不靠 App Group。
 - 共用程式碼在 `ios/Shared/`（模型、解碼、台灣時間、即時動態資料）。
+- 圖片（`App/RemoteImage.swift`）：選手大頭照用 ESPN 固定路徑 `a.espncdn.com/i/headshots/mma/players/full/{id}.png`，缺圖（404）顯示姓名縮寫；賽事海報／縮圖來自 TheSportsDB（測試金鑰 123，用日期 ±1 天對應）。圖片快取在 Caches/images，離線可看。
 - 右上鈴鐺：要通知權限、10 秒後測試通知、排「賽前 1 天」「主卡前 30 分」兩則 Time Sensitive 本地通知。
 
 ## 下一步（P1）

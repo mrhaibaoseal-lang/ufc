@@ -16,6 +16,8 @@ struct FightEvent: Codable, Identifiable {
     var status: String
     let venue: Venue?
     var bouts: [Bout]
+    let posterUrl: String?
+    let thumbUrl: String?
 
     var title: String { name ?? shortName ?? "UFC" }
 
@@ -108,6 +110,7 @@ struct Fighter: Codable {
     let name: String
     let record: String?
     let country: String?
+    let headshotUrl: String?
 }
 
 struct Odds: Codable {
