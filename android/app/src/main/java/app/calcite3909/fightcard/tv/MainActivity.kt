@@ -80,7 +80,7 @@ fun App(vm: MainViewModel) {
 
     BackHandler(enabled = stack.isNotEmpty()) { stack.removeAt(stack.lastIndex) }
 
-    val openBout = { b: Bout, e: FightEvent -> stack.add(Overlay.BoutDetail(b.id, e.id, b, e)) }
+    val openBout: (Bout, FightEvent) -> Unit = { b, e -> stack.add(Overlay.BoutDetail(b.id, e.id, b, e)) }
     fun liveEvent(id: String) = state.file?.events?.firstOrNull { it.id == id }
 
     Box(Modifier.fillMaxSize()) {

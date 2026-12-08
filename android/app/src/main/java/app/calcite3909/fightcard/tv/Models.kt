@@ -184,7 +184,7 @@ object WeightClass {
 
     fun zh(s: String?): String? {
         if (s.isNullOrBlank()) return s
-        var name = s
+        var name: String = s
         var women = false
         for (p in listOf("W ", "Women's ", "Womens ")) if (name.startsWith(p)) { name = name.removePrefix(p); women = true }
         val zh = map[name.trim().lowercase()] ?: return s
