@@ -5,3 +5,8 @@ build/
 out/
 __pycache__/
 ios/Widget/Info.plist
+android/.gradle/
+android/local.properties
+android/.idea/
+*.keystore
+*.p12
