@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-07T12:43:07Z",
+ "generatedAt": "2026-12-08T02:09:10Z",
  "sources": [
   "ESPN",
   "TheSportsDB",
@@ -11,7 +11,7 @@
    "id": "600061401",
    "name": "UFC 335: Oliveira vs. Lopes",
    "shortName": "UFC 335",
-   "startAt": "2026-12-12T21:00Z",
+   "startAt": "2026-12-12T22:00Z",
    "mainCardAt": "2026-12-13T02:00Z",
    "endAt": null,
    "status": "pre",
@@ -54,9 +54,9 @@
      "result": null,
      "odds": {
       "red": -150,
-      "blue": 126,
+      "blue": 125,
       "books": 6,
-      "updatedAt": "2026-12-07T12:42:58Z"
+      "updatedAt": "2026-12-08T02:09:04Z"
      },
      "order": 1,
      "segment": "main",
@@ -94,9 +94,9 @@
      "result": null,
      "odds": {
       "red": 160,
-      "blue": -200,
+      "blue": -186,
       "books": 5,
-      "updatedAt": "2026-12-07T12:42:58Z"
+      "updatedAt": "2026-12-08T02:09:04Z"
      },
      "order": 2,
      "segment": "main"
@@ -135,9 +135,48 @@
       "red": -238,
       "blue": 195,
       "books": 6,
-      "updatedAt": "2026-12-07T12:42:58Z"
+      "updatedAt": "2026-12-08T02:09:04Z"
      },
      "order": 3,
+     "segment": "main"
+    },
+    {
+     "id": "401938585",
+     "weightClass": "Catch Weight",
+     "rounds": 3,
+     "titleFight": false,
+     "scheduledAt": "2026-12-13T02:00Z",
+     "status": "pre",
+     "statusText": "12/12 - 9:00 PM EST",
+     "red": {
+      "id": "2502364",
+      "name": "King Green",
+      "shortName": "K. Green",
+      "record": "36-18-1",
+      "country": "USA",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/2502364.png"
+     },
+     "blue": {
+      "id": "3894823",
+      "name": "Jared Gordon",
+      "shortName": "J. Gordon",
+      "record": "21-10-0",
+      "country": "USA",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/3894823.png"
+     },
+     "winner": null,
+     "round": 0,
+     "clock": "-",
+     "result": null,
+     "odds": {
+      "red": -245,
+      "blue": 200,
+      "books": 5,
+      "updatedAt": "2026-12-08T02:09:04Z"
+     },
+     "order": 4,
      "segment": "main"
     },
     {
@@ -161,7 +200,7 @@
       "id": "5282842",
       "name": "Chris Ewert",
       "shortName": "C. Ewert",
-      "record": "7-1-0",
+      "record": "9-2-0",
       "country": "Chile",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/chi.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5282842.png"
@@ -171,12 +210,12 @@
      "clock": "-",
      "result": null,
      "odds": {
-      "red": -835,
-      "blue": 568,
-      "books": 4,
-      "updatedAt": "2026-12-07T12:42:49Z"
+      "red": -800,
+      "blue": 550,
+      "books": 5,
+      "updatedAt": "2026-12-08T02:09:04Z"
      },
-     "order": 4,
+     "order": 5,
      "segment": "main"
     },
     {
@@ -184,9 +223,9 @@
      "weightClass": "Bantamweight",
      "rounds": 3,
      "titleFight": false,
-     "scheduledAt": "2026-12-12T23:00Z",
+     "scheduledAt": "2026-12-13T00:00Z",
      "status": "pre",
-     "statusText": "12/12 - 6:00 PM EST",
+     "statusText": "12/12 - 7:00 PM EST",
      "red": {
       "id": "4237015",
       "name": "Kyler Phillips",
@@ -211,11 +250,11 @@
      "result": null,
      "odds": {
       "red": 220,
-      "blue": -278,
+      "blue": -270,
       "books": 6,
-      "updatedAt": "2026-12-07T12:42:58Z"
+      "updatedAt": "2026-12-08T02:09:04Z"
      },
-     "order": 5,
+     "order": 6,
      "segment": "prelims"
     },
     {
@@ -223,9 +262,9 @@
      "weightClass": "Lightweight",
      "rounds": 3,
      "titleFight": false,
-     "scheduledAt": "2026-12-12T23:00Z",
+     "scheduledAt": "2026-12-13T00:00Z",
      "status": "pre",
-     "statusText": "12/12 - 6:00 PM EST",
+     "statusText": "12/12 - 7:00 PM EST",
      "red": {
       "id": "4354421",
       "name": "Chase Hooper",
@@ -249,12 +288,12 @@
      "clock": "-",
      "result": null,
      "odds": {
-      "red": 190,
-      "blue": -230,
+      "red": 154,
+      "blue": -185,
       "books": 6,
-      "updatedAt": "2026-12-07T12:42:58Z"
+      "updatedAt": "2026-12-08T02:09:04Z"
      },
-     "order": 6,
+     "order": 7,
      "segment": "prelims"
     },
     {
@@ -262,9 +301,9 @@
      "weightClass": "Bantamweight",
      "rounds": 3,
      "titleFight": false,
-     "scheduledAt": "2026-12-12T23:00Z",
+     "scheduledAt": "2026-12-13T00:00Z",
      "status": "pre",
-     "statusText": "12/12 - 6:00 PM EST",
+     "statusText": "12/12 - 7:00 PM EST",
      "red": {
       "id": "3961293",
       "name": "Chris Gutierrez",
@@ -291,9 +330,9 @@
       "red": 270,
       "blue": -330,
       "books": 6,
-      "updatedAt": "2026-12-07T12:42:58Z"
+      "updatedAt": "2026-12-08T02:09:04Z"
      },
-     "order": 7,
+     "order": 8,
      "segment": "prelims"
     },
     {
@@ -301,9 +340,9 @@
      "weightClass": "Light Heavyweight",
      "rounds": 3,
      "titleFight": false,
-     "scheduledAt": "2026-12-12T23:00Z",
+     "scheduledAt": "2026-12-13T00:00Z",
      "status": "pre",
-     "statusText": "12/12 - 6:00 PM EST",
+     "statusText": "12/12 - 7:00 PM EST",
      "red": {
       "id": "5307124",
       "name": "Quentin Pasley",
@@ -330,9 +369,9 @@
       "red": -360,
       "blue": 285,
       "books": 6,
-      "updatedAt": "2026-12-07T12:42:58Z"
+      "updatedAt": "2026-12-08T02:09:04Z"
      },
-     "order": 8,
+     "order": 9,
      "segment": "prelims"
     },
     {
@@ -340,9 +379,9 @@
      "weightClass": "W Bantamweight",
      "rounds": 3,
      "titleFight": false,
-     "scheduledAt": "2026-12-12T21:00Z",
+     "scheduledAt": "2026-12-12T22:00Z",
      "status": "pre",
-     "statusText": "12/12 - 4:00 PM EST",
+     "statusText": "12/12 - 5:00 PM EST",
      "red": {
       "id": "4916251",
       "name": "Jacqueline Cavalcanti",
@@ -366,12 +405,51 @@
      "clock": "-",
      "result": null,
      "odds": {
-      "red": 133,
-      "blue": -155,
+      "red": 135,
+      "blue": -160,
       "books": 6,
-      "updatedAt": "2026-12-07T12:42:58Z"
+      "updatedAt": "2026-12-08T02:09:04Z"
      },
-     "order": 9,
+     "order": 10,
+     "segment": "early_prelims"
+    },
+    {
+     "id": "401938971",
+     "weightClass": "W Strawweight",
+     "rounds": 3,
+     "titleFight": false,
+     "scheduledAt": "2026-12-12T22:00Z",
+     "status": "pre",
+     "statusText": "12/12 - 5:00 PM EST",
+     "red": {
+      "id": "3115931",
+      "name": "Angela Hill",
+      "shortName": "A. Hill",
+      "record": "19-16-0",
+      "country": "USA",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/3115931.png"
+     },
+     "blue": {
+      "id": "5157674",
+      "name": "Shanelle Dyer",
+      "shortName": "S. Dyer",
+      "record": "8-1-0",
+      "country": "England",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5157674.png"
+     },
+     "winner": null,
+     "round": 0,
+     "clock": "-",
+     "result": null,
+     "odds": {
+      "red": 205,
+      "blue": -250,
+      "books": 6,
+      "updatedAt": "2026-12-08T02:09:04Z"
+     },
+     "order": 11,
      "segment": "early_prelims"
     },
     {
@@ -379,9 +457,9 @@
      "weightClass": "Flyweight",
      "rounds": 3,
      "titleFight": false,
-     "scheduledAt": "2026-12-12T21:00Z",
+     "scheduledAt": "2026-12-12T22:00Z",
      "status": "pre",
-     "statusText": "12/12 - 4:00 PM EST",
+     "statusText": "12/12 - 5:00 PM EST",
      "red": {
       "id": "5310567",
       "name": "Roque Conceição",
@@ -406,11 +484,11 @@
      "result": null,
      "odds": {
       "red": -230,
-      "blue": 190,
+      "blue": 185,
       "books": 6,
-      "updatedAt": "2026-12-07T12:42:58Z"
+      "updatedAt": "2026-12-08T02:09:04Z"
      },
-     "order": 10,
+     "order": 12,
      "segment": "early_prelims"
     }
    ],
