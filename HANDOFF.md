@@ -42,7 +42,7 @@ v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/art
   - 「緯來電視網 App」：查不到公開 URL scheme，開 App Store 頁（已安裝會顯示「打開」），失敗開 sport.videoland.com.tw。
 - 通知（`NotificationScheduler`）：賽前 1 天、主卡前 30 分、早場開打、主卡開打；後三則 userInfo 帶 `openURL`，`AppDelegate`（在 Videoland.swift）點通知直接開 Twitch。App 在前景也會跳通知。
 - 直播偵測：`pipeline/build_twitch.py` 用 Twitch Helix（client credentials）查 streams 與 videos，寫 `data` 分支的 `twitch.json`；金鑰只在 GitHub Secrets `TWITCH_CLIENT_ID`、`TWITCH_CLIENT_SECRET`，沒設就略過（App 按鈕照常可用，只是沒有「直播中」與精準回放）。跟 events.json 同一個排程（data.yml）。
-- 注意：排程只在 main 上跑，PR 還沒合併前只有 push 分支或手動 Run workflow 才會更新資料。
+- 注意：排程只在 main 上跑。v0.8.3 已於 2026-12-07 合併進 main（PR #5、#6），之後 data.yml 排程會更新資料；push 到 claude/** 分支只會觸發 ios.yml（ios/** 變更時）。
 
 ## 選手頁、收藏選手、賽事列表（v0.6.0）
 
