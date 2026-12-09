@@ -198,6 +198,24 @@ v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/art
 - 舊 release tag 校正沒做：使用者說舊 tag 不用校正，v0.17.1 起 ios.yml 已自動把新 tag 指向實際建置的 commit。
 - 與其他分支併行：其他 PR（v0.17.3 圖示、v0.18.0 即時模式）不會自動加更新說明條目，合併後記得在 `ReleaseCatalog.all` 補一筆。
 
+## Android TV 電視版（tv 1.0.0，2026-12-08）
+
+使用者的電視盒是 **Onn 4K Plus（Google TV）**，不是 Apple TV，所以電視版做原生 Android TV App，不做 tvOS（Feather 只能裝到自己那台 iPhone，Apple TV 在 Windows 上側載也很麻煩）。
+
+| 項目 | 位置 | 說明 |
+| --- | --- | --- |
+| 專案 | `android/`（Gradle 8.14.3、AGP 8.10.1、Kotlin 2.1.21、Compose for TV `tv-material` 1.0.0、Coil 3） | 套件 `app.calcite3909.fightcard.tv`，minSdk 26，LEANBACK_LAUNCHER＋橫幅 `res/drawable-xhdpi/banner.png` |
+| 資料 | `Models.kt`、`Repository.kt`、`MainViewModel.kt` | 跟 iOS 讀同一份 data 分支 `events.json`、`twitch.json`、`years/YYYY.json`（去年～明年），org.json 寬鬆解析；比賽時段直接讀 ESPN scoreboard（15／30 秒，邏輯同 iOS `EventStore.refreshLive`），其他時間 10 分鐘；快取在 filesDir/data |
+| 畫面 | `Screens.kt`、`Components.kt`、`MainActivity.kt` | 上方分頁：下一場（倒數、主賽對決＋去抽水勝率、緯來 Twitch 卡、主卡／副卡／早場貨架）、完整戰卡、賽事（即將到來＋最近結果）。點場次看單場詳情，點賽事看該場完整戰卡，返回鍵一層層退。比賽時段 keepScreenOn |
+| 打包 | `.github/workflows/android.yml` | push `android/**` 觸發，ubuntu runner 打 release APK；versionCode = run_number，versionName 在 `app/build.gradle.kts` 的 `appVersionName` |
+| 發佈 | `tv-dist` 分支（每次 force-push 只留一個 commit） | `ufc-tv.apk`＋`version.json`。**不發 GitHub Release**，避免 feather-source 把 APK 那筆當成最新 iOS 版 |
+| App 內更新 | `Updater.kt` | 讀 `tv-dist/version.json`，versionCode 比自己大就在首頁顯示「有新版」，按下去下載 APK 交給系統安裝程式（FileProvider `${applicationId}.files`） |
+| 簽章 | repo Secret `TV_KEYSTORE_BASE64`（密碼預設 `fightcard-sideload`，可用 Secret `TV_KEYSTORE_PASSWORD` 覆寫） | 沒設 Secret 時用 debug 簽章、只上傳 artifact、**不發佈**。keystore 原檔在專案檔案 `android-tv/`，不要 commit 進 repo（公開 repo） |
+
+- 雲端 session 連不到 dl.google.com，本機無法編譯 Android，一律看 Actions 結果；也沒有模擬器，畫面沒有實機截圖驗證過。
+- 下載網址：`https://raw.githubusercontent.com/mrhaibaoseal-lang/ufc/tv-dist/ufc-tv.apk`（電視上用 Downloader App 輸入；或 Windows 用 `adb connect 電視IP:5555` 後 `adb install`）。
+- 可以再做：選手頁、預言家同步（電視版目前沒有）、Twitch App 在 Google TV 的確切 deep link 待實機確認（目前試 `twitch://stream/…`，不行就顯示提示）。
+
 ## 路線圖（2026-12-07 重新排序，使用者確認）
 **P1 體驗打磨**
 - 深色／淺色主題切換（目前固定深色）
