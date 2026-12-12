@@ -253,6 +253,10 @@ struct EventListView: View {
 struct EventRow: View {
     let event: FightEvent
     @EnvironmentObject var favorites: FavoritesStore
+    @EnvironmentObject var spoiler: SpoilerStore
+
+    /// 防暴雷：主賽結果沒揭曉前，名字旁的勾、灰字、結果摘要都不顯示
+    private var main: Bout? { event.mainEvent.map { spoiler.masked($0) } }
 
     private var favCount: Int {
         event.bouts.reduce(0) { $0 + (favorites.contains($1.red.id) ? 1 : 0) + (favorites.contains($1.blue.id) ? 1 : 0) }
@@ -279,7 +283,7 @@ struct EventRow: View {
                 HStack(spacing: 12) {
                     MainEventAvatars(bout: event.mainEvent, finished: event.status == "post", size: 52, sideBySide: true)
                     VStack(alignment: .leading, spacing: 3) {
-                        if let m = event.mainEvent {
+                        if let m = main {
                             nameLine(m.red, won: finished && m.winner == "red")
                             nameLine(m.blue, won: finished && m.winner == "blue")
                         } else {
@@ -303,7 +307,7 @@ struct EventRow: View {
     private func nameLine(_ f: Fighter, won: Bool) -> some View {
         HStack(spacing: 4) {
             Text(f.name).font(.subheadline.weight(.semibold))
-                .foregroundStyle(finished && !won && event.mainEvent?.winner != nil ? Color.ink3 : .white)
+                .foregroundStyle(finished && !won && main?.winner != nil ? Color.ink3 : .white)
                 .lineLimit(1).minimumScaleFactor(0.75)
             if won { Image(systemName: "checkmark.circle.fill").font(.caption).foregroundStyle(Color.octGold) }
         }
@@ -311,8 +315,9 @@ struct EventRow: View {
 
     /// 賽後：勝負方式；賽前：主卡開打時間
     private var subline: String? {
-        guard let m = event.mainEvent else { return nil }
+        guard let m = main else { return nil }
         if finished {
+            if spoiler.isHidden(m) { return "結果已隱藏" }
             if m.winner != nil, let r = m.result, !r.summary.isEmpty { return r.summary }
             return m.result?.summary ?? m.statusText
         }

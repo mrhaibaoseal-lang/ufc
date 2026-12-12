@@ -4,7 +4,7 @@
 介面改版規劃：https://claude.ai/artifact/UzwALfwmfCMotsJb17d2DU
 v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/artifact/Vh4gGZjR4DkFPMNvmV7EFF
 
-## 目前進度（最新 v0.20.0 首次導覽與載入骨架）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
+## 目前進度（最新 v0.21.0 預言家與賽後重點改版）：P0 地基＋緯來觀看連動（v0.5.x）＋選手頁／收藏／賽事列表（v0.6.0）＋行事曆／離線／新聞／排名（v0.7.0）＋介面改版與搜尋（v0.8.x）
 
 | 項目 | 位置 | 說明 |
 | --- | --- | --- |
@@ -197,6 +197,20 @@ v0.9 改版計畫（海報、轉播列、賽程頭像）：https://claude.ai/art
 - 更新說明（`App/ReleaseNotes.swift`，新檔）：`ReleaseCatalog.all` 手動維護（新版加在最前面，版本號要跟 project.yml 一致）。更新後第一次開啟自動跳 sheet（只列上次看過之後的版本，最多 4 則；UserDefaults `releaseNotes.lastSeen`）；全新安裝（沒有舊資料）不跳，只記版本。「我的 → 關於資料 → 更新說明」看全部。
 - 舊 release tag 校正沒做：使用者說舊 tag 不用校正，v0.17.1 起 ios.yml 已自動把新 tag 指向實際建置的 commit。
 - 與其他分支併行：其他 PR（v0.17.3 圖示、v0.18.0 即時模式）不會自動加更新說明條目，合併後記得在 `ReleaseCatalog.all` 補一筆。
+
+### v0.21.0 預言家與賽後重點改版【PR 待合併；雲端沒有 swiftc，請看 Actions 結果】
+- 純介面改版，計分與資料格式沒變。新檔 `App/PicksUI.swift`：`Octagon` 形狀、`CornerPickPanel`（紅藍角卡面，大／compact 兩種，狀態 idle/picked/faded/winner/loser）、`VSBadge`、`MethodTiles`、`RoundPips`、`PointsLadder`（勝方／冷門／勝法／回合四格＋總分）、`ResultStamp`、`ProgressRing`、`CardProgressStrip`、`PressScaleStyle`、`Pick.maxPoints`。
+- `Picks.swift`：`PredictCard`（對戰卡面→勝法磚→八角回合→積分階梯；開打後票根＋印章）、`PredictEntry`（進度圓環＋每場一格進度條）、`PredictCardView`（每場迷你卡面、底部玻璃浮動列）、`PickStatsGrid`（命中率圓環＋積分大字＋連勝）。觸覺用 `.sensoryFeedback`。
+- `PostFight.swift`：`FinishStyle`（勝法顏色／圖示：KO 品牌紅、降服藍、判定金）、`PostFightCard`（勝者橫幅、`RoundTimeline`、裁判計分卡）、`PostEventRecap`（主賽對決卡、勝法分布條、最快終結）。
+
+### v0.22.0 防暴雷模式【PR 待合併；雲端沒有 swiftc，請看 Actions 結果；本分支已含 v0.21.0（PR 25）】
+- 新檔 `App/Spoiler.swift`：`SpoilerStore`（EnvironmentObject，開關 `spoilerFree`、保護範圍 `spoilerFree.windowDays` 預設 90 天、揭曉記錄 `spoilerFree.revealedBouts/Events/News.v1`）。核心做法：資料照常讀，**只在畫面上**把 `Bout` 換成 `masked` 版本（去掉勝方、勝法、回合、戰績，statusText＝「結果已隱藏」）；導覽值一律傳原始 `Bout`，詳情頁自己再 mask。
+- 套用處：`BoutRow`／`BoutNames`（戰卡列右側「揭曉」鈕）、`EventHeroCard`、`EventRow`／`MainEventAvatars`、`BoutDetailView`（賽後重點換成 `SpoilerShield`）、`PostEventRecap`（有任何一場沒揭曉就整張收起）、賽事頁頂 `EventSpoilerBar`（一鍵全部揭曉）。
+- 新聞：`SpoilerStore.hides(item)`＝最近 9 天內打完、未揭曉場次的選手出現在標題／摘要，且新聞發在開打後；`NewsRow` 顯示佔位，點一下才揭曉那則（新聞頁、賽後重點、選手頁相關新聞）。`updateRecent` 由 `OctagonAlertApp` 餵資料。
+- 選手頁：`FightEntry` 以 competition id／eventId 判斷（跟 Bout id 同一個 ESPN id）；未揭曉時戰績、KO／降服／判定勝、連勝、近 5 場、戰史、圖表都藏，頭部有「戰績已隱藏」鈕一次揭曉。對戰詳情比較表、選手對比同樣處理。
+- 排名：開啟時不顯示名次變動、連勝戰績、「上一場」，選手頁排名膠囊不帶 ▲▼；排名變動通知不發（`RankAlerts` 仍更新快照，關掉後不會一次爆出舊通知）。收藏列、搜尋結果的戰績也藏。
+- 預言家：照常結算；`hidesPick` 讓 `PickBadge`、預言票根、戰績頁每筆、進度條不顯示命中。徽章解鎖時靜靜記錄不跳動畫不通知（`BadgeStore.evaluate`）。**戰績頁總積分／命中率仍反映已結算結果**（未做隱藏）。
+- 沒做：Live Activity／動態島（比賽進行中才有）、桌面小工具的收藏選手戰績（小工具讀不到 App 設定）、比賽進行中不隱藏的選項。
 
 ## 路線圖（2026-12-07 重新排序，使用者確認）
 **P1 體驗打磨**

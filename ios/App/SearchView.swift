@@ -100,6 +100,7 @@ final class SearchStore: ObservableObject {
 struct SearchView: View {
     @EnvironmentObject var search: SearchStore
     @EnvironmentObject var favorites: FavoritesStore
+    @EnvironmentObject var spoiler: SpoilerStore
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
     @State private var scope = Scope.all
@@ -165,7 +166,7 @@ struct SearchView: View {
             Section("收藏選手") {
                 ForEach(favorites.list) { fav in
                     NavigationLink(value: fav.fighter) {
-                        FighterResultRow(name: fav.name, detail: fav.record, fighter: fav.fighter, gold: true)
+                        FighterResultRow(name: fav.name, detail: spoiler.enabled ? nil : fav.record, fighter: fav.fighter, gold: true)
                     }
                     .listRowBackground(Color.octCard)
                 }
@@ -239,7 +240,7 @@ struct SearchView: View {
     }
 
     private func detail(_ f: SearchIndex.FighterEntry) -> String {
-        [f.rank, f.record, WeightClassName.zh(f.weightClass), f.country].compactMap { $0 }.joined(separator: " · ")
+        [f.rank, spoiler.enabled ? nil : f.record, WeightClassName.zh(f.weightClass), f.country].compactMap { $0 }.joined(separator: " · ")
     }
 
     private func remember(_ q: String) {

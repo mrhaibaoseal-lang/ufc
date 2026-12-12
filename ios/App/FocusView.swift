@@ -58,6 +58,7 @@ struct EventPage: View {
                     WatchBar(event: event, twitch: store.twitch)
                 }
             }
+            EventSpoilerBar(event: event)
             if event.status == "post" { PostEventRecap(event: event) }
             BoutCardSection(event: event)
                 .padding(.top, 8)
@@ -89,6 +90,7 @@ struct EventTitleLine: View {
 struct EventHeroCard: View {
     let event: FightEvent
     @EnvironmentObject var favorites: FavoritesStore
+    @EnvironmentObject var spoiler: SpoilerStore
     @State private var showPoster = false
 
     private var posterURL: URL? { (event.posterUrl ?? event.thumbUrl).flatMap(URL.init(string:)) }
@@ -182,8 +184,9 @@ struct EventHeroCard: View {
         }
     }
 
-    private func faceOff(_ m: Bout) -> some View {
-        HStack(alignment: .top) {
+    private func faceOff(_ raw: Bout) -> some View {
+        let m = spoiler.masked(raw)
+        return HStack(alignment: .top) {
             corner(m.red, color: .cornerRed, won: m.winner == "red", lost: m.winner == "blue")
             Text("VS").font(.octHeavy(20)).foregroundStyle(Color.ink3).padding(.top, 28)
             corner(m.blue, color: .cornerBlue, won: m.winner == "blue", lost: m.winner == "red")
@@ -219,7 +222,7 @@ struct EventHeroCard: View {
     }
 
     @ViewBuilder private var resultLine: some View {
-        if let m = event.mainEvent, let w = m.winner {
+        if let m = event.mainEvent.map { spoiler.masked($0) }, let w = m.winner {
             let name = w == "red" ? m.red.name : m.blue.name
             VStack(spacing: 4) {
                 StatusPill(text: "賽事已結束", kind: .finished)
@@ -475,8 +478,12 @@ struct BoutCardSection: View {
 
 /// 戰卡一列：量級＋時間／兩位選手＋戰績／勝率條。整列可點進對戰詳情。
 struct BoutRow: View {
-    let bout: Bout
+    let raw: Bout
     @AppStorage("showOdds") private var showOdds = true
+    @EnvironmentObject var spoiler: SpoilerStore
+
+    init(bout: Bout) { raw = bout }
+    private var bout: Bout { spoiler.masked(raw) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -506,7 +513,11 @@ struct BoutRow: View {
         if bout.status == "in" {
             StatusPill(text: bout.liveText, kind: .live)
         } else if bout.status == "post" {
-            Text(bout.resultShort).font(.footnote.weight(.semibold)).foregroundStyle(Color.octGold).lineLimit(1)
+            if spoiler.isHidden(raw) {
+                RevealChip(boutId: raw.id)
+            } else {
+                Text(bout.resultShort).font(.footnote.weight(.semibold)).foregroundStyle(Color.octGold).lineLimit(1)
+            }
         } else if let t = bout.scheduledAt {
             Text(TW.short(t)).font(.footnote.monospacedDigit()).foregroundStyle(Color.ink3)
             BoutStarButton(bout: bout)
@@ -516,9 +527,13 @@ struct BoutRow: View {
 
 /// 兩位選手：頭像、名字、戰績；勝方打勾、敗方變灰；收藏的頭像金框
 struct BoutNames: View {
-    let bout: Bout
+    let raw: Bout
     var avatar: CGFloat = 36
     @EnvironmentObject var favorites: FavoritesStore
+    @EnvironmentObject var spoiler: SpoilerStore
+
+    init(bout: Bout, avatar: CGFloat = 36) { raw = bout; self.avatar = avatar }
+    private var bout: Bout { spoiler.masked(raw) }
 
     var body: some View {
         HStack(spacing: 8) {

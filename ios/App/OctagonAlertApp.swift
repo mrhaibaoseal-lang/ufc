@@ -13,6 +13,7 @@ struct OctagonAlertApp: App {
     @StateObject private var reminderPrefs = ReminderPrefsStore()
     @StateObject private var picks = PicksStore()
     @StateObject private var badges = BadgeStore()
+    @StateObject private var spoiler = SpoilerStore()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
@@ -30,6 +31,11 @@ struct OctagonAlertApp: App {
                 .environmentObject(reminderPrefs)
                 .environmentObject(picks)
                 .environmentObject(badges)
+                .environmentObject(spoiler)
+                .onChange(of: store.file?.generatedAt) { _, _ in spoiler.updateRecent(recentEvents()) }
+                .onChange(of: store.liveUpdatedAt) { _, _ in spoiler.updateRecent(recentEvents()) }
+                .onChange(of: history.events.mapValues { $0.count }) { _, _ in spoiler.updateRecent(recentEvents()) }
+                .task { spoiler.updateRecent(recentEvents()) }
                 .onChange(of: favBouts.list) { _, _ in rescheduleFavorites() }
                 .onChange(of: reminderPrefs.prefs) { _, _ in rescheduleAll() }
                 // 收藏、戰卡（events.json 或年份檔）有變就重排「收藏選手出賽」提醒
@@ -59,6 +65,11 @@ struct OctagonAlertApp: App {
                 store.stopLiveLoop()
             }
         }
+    }
+
+    /// 防暴雷新聞比對用：events.json 加今年（跨年再加去年）的年份檔
+    private func recentEvents() -> [FightEvent] {
+        (store.file?.events ?? []) + history.events.values.flatMap { $0 }
     }
 
     private func prefetchHeadshots() async {

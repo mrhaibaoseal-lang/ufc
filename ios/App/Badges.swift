@@ -108,7 +108,7 @@ final class BadgeStore: ObservableObject {
         UserDefaults.standard.set(true, forKey: badgesSeededKey)
         for b in new { unlocked[b.id] = Date() }
         if let d = try? JSONEncoder().encode(unlocked) { UserDefaults.standard.set(d, forKey: badgesKey) }
-        guard !quiet else { return }
+        guard !quiet, !SpoilerStore.isOn else { return }   // 防暴雷開著：靜靜解鎖，不跳動畫不通知
         queue.append(contentsOf: new)
         if notify {
             Task { await NotificationScheduler.shared.notifyBadges(new.map { ($0.id, $0.name, $0.desc) }) }

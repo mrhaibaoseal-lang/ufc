@@ -209,6 +209,7 @@ struct DivisionView: View {
 private struct ChampionCard: View {
     let f: RankingsFile.Ranked
     let fav: Bool
+    @EnvironmentObject var spoiler: SpoilerStore
 
     var body: some View {
         HStack(spacing: 14) {
@@ -221,7 +222,7 @@ private struct ChampionCard: View {
                     Text(f.name).font(.title3.bold()).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
                     if fav { Image(systemName: "star.fill").foregroundStyle(Color.octGold).font(.caption) }
                 }
-                Text([f.record, f.defenses.map { "衛冕 \($0) 次" }].compactMap { $0 }.joined(separator: " · "))
+                Text(spoiler.enabled ? "戰績與衛冕次數已隱藏（防暴雷）" : [f.record, f.defenses.map { "衛冕 \($0) 次" }].compactMap { $0 }.joined(separator: " · "))
                     .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
                 FightLine(f: f)
             }
@@ -246,6 +247,7 @@ private struct ChampionCard: View {
 private struct RankRow: View {
     let f: RankingsFile.Ranked
     let fav: Bool
+    @EnvironmentObject var spoiler: SpoilerStore
 
     var body: some View {
         HStack(spacing: 10) {
@@ -262,8 +264,8 @@ private struct RankRow: View {
             }
             Spacer(minLength: 4)
             VStack(alignment: .trailing, spacing: 2) {
-                MoveBadge(move: f.move)
-                if let r = f.record { Text(r).font(.caption.monospacedDigit()).foregroundStyle(.secondary) }
+                if !spoiler.enabled { MoveBadge(move: f.move) }
+                if !spoiler.enabled, let r = f.record { Text(r).font(.caption.monospacedDigit()).foregroundStyle(.secondary) }
             }
             if f.fighter != nil {
                 Image(systemName: "chevron.right").font(.caption2).foregroundStyle(.tertiary)
@@ -277,6 +279,7 @@ private struct RankRow: View {
 /// 下一場（有排）或上一場結果
 private struct FightLine: View {
     let f: RankingsFile.Ranked
+    @EnvironmentObject var spoiler: SpoilerStore
 
     var body: some View {
         if let note = f.note {
@@ -284,7 +287,7 @@ private struct FightLine: View {
         } else if let n = f.next, let ev = n.event {
             Text("下一場 " + (n.opponent.map { "vs \($0) · " } ?? "") + ev)
                 .font(.caption).foregroundStyle(Color.ink2).lineLimit(1)
-        } else if let l = f.last, let opp = l.opponent {
+        } else if !spoiler.enabled, let l = f.last, let opp = l.opponent {
             Text("上一場 \(resultZh(l.result)) vs \(opp)")
                 .font(.caption).foregroundStyle(.secondary).lineLimit(1)
         }
