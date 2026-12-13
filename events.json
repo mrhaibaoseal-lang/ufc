@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-12T09:41:39Z",
+ "generatedAt": "2026-12-13T04:33:41Z",
  "sources": [
   "ESPN",
   "TheSportsDB",
@@ -14,7 +14,7 @@
    "startAt": "2026-12-12T22:00Z",
    "mainCardAt": "2026-12-13T02:00Z",
    "endAt": null,
-   "status": "pre",
+   "status": "in",
    "venue": {
     "name": "T-Mobile Arena",
     "city": "Las Vegas",
@@ -28,8 +28,8 @@
      "rounds": 5,
      "titleFight": false,
      "scheduledAt": "2026-12-13T02:00Z",
-     "status": "pre",
-     "statusText": "12/12 - 9:00 PM EST",
+     "status": "in",
+     "statusText": "Pre-fight",
      "red": {
       "id": "2504169",
       "name": "Charles Oliveira",
@@ -53,10 +53,10 @@
      "clock": "-",
      "result": null,
      "odds": {
-      "red": -155,
-      "blue": 133,
+      "red": -162,
+      "blue": 136,
       "books": 6,
-      "updatedAt": "2026-12-12T09:41:11Z"
+      "updatedAt": "2026-12-13T04:33:22Z"
      },
      "order": 1,
      "segment": "main",
@@ -68,8 +68,8 @@
      "rounds": 5,
      "titleFight": false,
      "scheduledAt": "2026-12-13T02:00Z",
-     "status": "pre",
-     "statusText": "12/12 - 9:00 PM EST",
+     "status": "post",
+     "statusText": "Final",
      "red": {
       "id": "4705658",
       "name": "Alex Pereira",
@@ -88,15 +88,20 @@
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/rus.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/4217395.png"
      },
-     "winner": null,
-     "round": 0,
-     "clock": "-",
-     "result": null,
+     "winner": "red",
+     "round": 2,
+     "clock": "2:28",
+     "result": {
+      "method": "KO/TKO",
+      "round": 2,
+      "time": "2:28",
+      "scores": null
+     },
      "odds": {
-      "red": 152,
-      "blue": -180,
-      "books": 5,
-      "updatedAt": "2026-12-12T09:41:11Z"
+      "red": 112,
+      "blue": -145,
+      "books": 3,
+      "updatedAt": "2026-12-13T04:30:01Z"
      },
      "order": 2,
      "segment": "main"
@@ -107,13 +112,13 @@
      "rounds": 3,
      "titleFight": false,
      "scheduledAt": "2026-12-13T02:00Z",
-     "status": "pre",
-     "statusText": "12/12 - 9:00 PM EST",
+     "status": "post",
+     "statusText": "Final",
      "red": {
       "id": "3027545",
       "name": "Brandon Moreno",
       "shortName": "B. Moreno",
-      "record": "24-10-2",
+      "record": "25-10-2",
       "country": "Mexico",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/mex.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/3027545.png"
@@ -122,21 +127,25 @@
       "id": "4375156",
       "name": "Charles Johnson",
       "shortName": "C. Johnson",
-      "record": "20-9-0",
+      "record": "20-10-0",
       "country": "USA",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/4375156.png"
      },
-     "winner": null,
-     "round": 0,
-     "clock": "-",
-     "result": null,
-     "odds": {
-      "red": -245,
-      "blue": 205,
-      "books": 6,
-      "updatedAt": "2026-12-12T09:41:11Z"
+     "winner": "red",
+     "round": 3,
+     "clock": "5:00",
+     "result": {
+      "method": "Decision",
+      "round": 3,
+      "time": "5:00",
+      "scores": [
+       "29-28",
+       "29-28",
+       "29-28"
+      ]
      },
+     "odds": null,
      "order": 3,
      "segment": "main"
     },
@@ -146,13 +155,13 @@
      "rounds": 3,
      "titleFight": false,
      "scheduledAt": "2026-12-13T02:00Z",
-     "status": "pre",
-     "statusText": "12/12 - 9:00 PM EST",
+     "status": "post",
+     "statusText": "Final",
      "red": {
       "id": "2502364",
       "name": "King Green",
       "shortName": "K. Green",
-      "record": "36-18-1",
+      "record": "36-19-1",
       "country": "USA",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/2502364.png"
@@ -161,21 +170,25 @@
       "id": "3894823",
       "name": "Jared Gordon",
       "shortName": "J. Gordon",
-      "record": "21-10-0",
+      "record": "22-10-0",
       "country": "USA",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/3894823.png"
      },
-     "winner": null,
-     "round": 0,
-     "clock": "-",
-     "result": null,
-     "odds": {
-      "red": -230,
-      "blue": 193,
-      "books": 6,
-      "updatedAt": "2026-12-12T09:41:11Z"
+     "winner": "blue",
+     "round": 3,
+     "clock": "5:00",
+     "result": {
+      "method": "Decision",
+      "round": 3,
+      "time": "5:00",
+      "scores": [
+       "27-29",
+       "27-29",
+       "27-29"
+      ]
      },
+     "odds": null,
      "order": 4,
      "segment": "main"
     },
@@ -185,13 +198,13 @@
      "rounds": 3,
      "titleFight": false,
      "scheduledAt": "2026-12-13T02:00Z",
-     "status": "pre",
-     "statusText": "12/12 - 9:00 PM EST",
+     "status": "post",
+     "statusText": "Final",
      "red": {
       "id": "5292022",
       "name": "Damian Pinas",
       "shortName": "D. Pinas",
-      "record": "11-1-0",
+      "record": "12-1-0",
       "country": "Aruba",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/aru.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5292022.png"
@@ -200,21 +213,21 @@
       "id": "5282842",
       "name": "Chris Ewert",
       "shortName": "C. Ewert",
-      "record": "9-2-0",
+      "record": "9-3-0",
       "country": "Chile",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/chi.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5282842.png"
      },
-     "winner": null,
-     "round": 0,
-     "clock": "-",
-     "result": null,
-     "odds": {
-      "red": -1200,
-      "blue": 750,
-      "books": 5,
-      "updatedAt": "2026-12-12T09:41:11Z"
+     "winner": "red",
+     "round": 1,
+     "clock": "2:31",
+     "result": {
+      "method": "KO/TKO",
+      "round": 1,
+      "time": "2:31",
+      "scores": null
      },
+     "odds": null,
      "order": 5,
      "segment": "main"
     },
@@ -224,13 +237,13 @@
      "rounds": 3,
      "titleFight": false,
      "scheduledAt": "2026-12-13T00:00Z",
-     "status": "pre",
-     "statusText": "12/12 - 7:00 PM EST",
+     "status": "post",
+     "statusText": "Final",
      "red": {
       "id": "4237015",
       "name": "Kyler Phillips",
       "shortName": "K. Phillips",
-      "record": "12-5-0",
+      "record": "12-6-0",
       "country": "USA",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/4237015.png"
@@ -239,21 +252,25 @@
       "id": "4917037",
       "name": "Ethyn Ewing",
       "shortName": "E. Ewing",
-      "record": "10-2-0",
+      "record": "11-2-0",
       "country": "USA",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/4917037.png"
      },
-     "winner": null,
-     "round": 0,
-     "clock": "-",
-     "result": null,
-     "odds": {
-      "red": 233,
-      "blue": -282,
-      "books": 6,
-      "updatedAt": "2026-12-12T09:41:11Z"
+     "winner": "blue",
+     "round": 3,
+     "clock": "5:00",
+     "result": {
+      "method": "Decision",
+      "round": 3,
+      "time": "5:00",
+      "scores": [
+       "27-30",
+       "28-29",
+       "28-29"
+      ]
      },
+     "odds": null,
      "order": 6,
      "segment": "prelims"
     },
@@ -263,8 +280,8 @@
      "rounds": 3,
      "titleFight": false,
      "scheduledAt": "2026-12-13T00:00Z",
-     "status": "pre",
-     "statusText": "12/12 - 7:00 PM EST",
+     "status": "post",
+     "statusText": "Final",
      "red": {
       "id": "4354421",
       "name": "Chase Hooper",
@@ -284,15 +301,15 @@
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/3163772.png"
      },
      "winner": null,
-     "round": 0,
-     "clock": "-",
-     "result": null,
-     "odds": {
-      "red": 152,
-      "blue": -180,
-      "books": 6,
-      "updatedAt": "2026-12-12T09:41:11Z"
+     "round": 2,
+     "clock": "1:28",
+     "result": {
+      "method": null,
+      "round": 2,
+      "time": "1:28",
+      "scores": null
      },
+     "odds": null,
      "order": 7,
      "segment": "prelims"
     },
@@ -302,13 +319,13 @@
      "rounds": 3,
      "titleFight": false,
      "scheduledAt": "2026-12-13T00:00Z",
-     "status": "pre",
-     "statusText": "12/12 - 7:00 PM EST",
+     "status": "post",
+     "statusText": "Final",
      "red": {
       "id": "3961293",
       "name": "Chris Gutierrez",
       "shortName": "C. Gutierrez",
-      "record": "22-7-2",
+      "record": "22-8-2",
       "country": "USA",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/3961293.png"
@@ -317,21 +334,21 @@
       "id": "5001014",
       "name": "Cody Haddon",
       "shortName": "C. Haddon",
-      "record": "9-1-0",
+      "record": "10-1-0",
       "country": "Australia",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5001014.png"
      },
-     "winner": null,
-     "round": 0,
-     "clock": "-",
-     "result": null,
-     "odds": {
-      "red": 287,
-      "blue": -355,
-      "books": 6,
-      "updatedAt": "2026-12-12T09:41:11Z"
+     "winner": "blue",
+     "round": 2,
+     "clock": "1:36",
+     "result": {
+      "method": "Submission",
+      "round": 2,
+      "time": "1:36",
+      "scores": null
      },
+     "odds": null,
      "order": 8,
      "segment": "prelims"
     },
@@ -341,13 +358,13 @@
      "rounds": 3,
      "titleFight": false,
      "scheduledAt": "2026-12-13T00:00Z",
-     "status": "pre",
-     "statusText": "12/12 - 7:00 PM EST",
+     "status": "post",
+     "statusText": "Final",
      "red": {
       "id": "5307124",
       "name": "Quentin Pasley",
       "shortName": "Q. Pasley",
-      "record": "4-0-0",
+      "record": "4-1-0",
       "country": "USA",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5307124.png"
@@ -356,21 +373,21 @@
       "id": "5122234",
       "name": "Junior Tafa",
       "shortName": "J. Tafa",
-      "record": "7-6-0",
+      "record": "8-6-0",
       "country": "Australia",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5122234.png"
      },
-     "winner": null,
-     "round": 0,
-     "clock": "-",
-     "result": null,
-     "odds": {
-      "red": -345,
-      "blue": 280,
-      "books": 6,
-      "updatedAt": "2026-12-12T09:41:11Z"
+     "winner": "blue",
+     "round": 1,
+     "clock": "3:54",
+     "result": {
+      "method": "KO/TKO",
+      "round": 1,
+      "time": "3:54",
+      "scores": null
      },
+     "odds": null,
      "order": 9,
      "segment": "prelims"
     },
@@ -380,13 +397,13 @@
      "rounds": 3,
      "titleFight": false,
      "scheduledAt": "2026-12-12T22:00Z",
-     "status": "pre",
-     "statusText": "12/12 - 5:00 PM EST",
+     "status": "post",
+     "statusText": "Final",
      "red": {
       "id": "4916251",
       "name": "Jacqueline Cavalcanti",
       "shortName": "J. Cavalcanti",
-      "record": "10-2-0",
+      "record": "10-3-0",
       "country": "Portugal",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/por.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/4916251.png"
@@ -395,21 +412,21 @@
       "id": "4916259",
       "name": "Michelle Montague",
       "shortName": "M. Montague",
-      "record": "8-0-0",
+      "record": "9-0-0",
       "country": "New Zealand",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/nzl.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/4916259.png"
      },
-     "winner": null,
-     "round": 0,
-     "clock": "-",
-     "result": null,
-     "odds": {
-      "red": 140,
-      "blue": -162,
-      "books": 6,
-      "updatedAt": "2026-12-12T09:41:11Z"
+     "winner": "blue",
+     "round": 2,
+     "clock": "2:20",
+     "result": {
+      "method": "KO/TKO",
+      "round": 2,
+      "time": "2:20",
+      "scores": null
      },
+     "odds": null,
      "order": 10,
      "segment": "early_prelims"
     },
@@ -419,13 +436,13 @@
      "rounds": 3,
      "titleFight": false,
      "scheduledAt": "2026-12-12T22:00Z",
-     "status": "pre",
-     "statusText": "12/12 - 5:00 PM EST",
+     "status": "post",
+     "statusText": "Final",
      "red": {
       "id": "5212854",
       "name": "Malcolm Wellmaker",
       "shortName": "M. Wellmaker",
-      "record": "10-3-0",
+      "record": "10-4-0",
       "country": "USA",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5212854.png"
@@ -434,21 +451,25 @@
       "id": "5145575",
       "name": "John Yannis",
       "shortName": "J. Yannis",
-      "record": "10-5-0",
+      "record": "11-5-0",
       "country": "USA",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5145575.png"
      },
-     "winner": null,
-     "round": 0,
-     "clock": "-",
-     "result": null,
-     "odds": {
-      "red": -162,
-      "blue": 135,
-      "books": 6,
-      "updatedAt": "2026-12-12T09:41:11Z"
+     "winner": "blue",
+     "round": 3,
+     "clock": "5:00",
+     "result": {
+      "method": "Decision",
+      "round": 3,
+      "time": "5:00",
+      "scores": [
+       "29-28",
+       "28-29",
+       "28-29"
+      ]
      },
+     "odds": null,
      "order": 11,
      "segment": "early_prelims"
     },
@@ -458,13 +479,13 @@
      "rounds": 3,
      "titleFight": false,
      "scheduledAt": "2026-12-12T22:00Z",
-     "status": "pre",
-     "statusText": "12/12 - 5:00 PM EST",
+     "status": "post",
+     "statusText": "Final",
      "red": {
       "id": "3115931",
       "name": "Angela Hill",
       "shortName": "A. Hill",
-      "record": "19-16-0",
+      "record": "20-16-0",
       "country": "USA",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/3115931.png"
@@ -473,21 +494,25 @@
       "id": "5157674",
       "name": "Shanelle Dyer",
       "shortName": "S. Dyer",
-      "record": "8-1-0",
+      "record": "8-2-0",
       "country": "England",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5157674.png"
      },
-     "winner": null,
-     "round": 0,
-     "clock": "-",
-     "result": null,
-     "odds": {
-      "red": 235,
-      "blue": -285,
-      "books": 6,
-      "updatedAt": "2026-12-12T09:41:11Z"
+     "winner": "red",
+     "round": 3,
+     "clock": "5:00",
+     "result": {
+      "method": "Decision",
+      "round": 3,
+      "time": "5:00",
+      "scores": [
+       "29-28",
+       "29-28",
+       "29-28"
+      ]
      },
+     "odds": null,
      "order": 12,
      "segment": "early_prelims"
     },
@@ -497,13 +522,13 @@
      "rounds": 3,
      "titleFight": false,
      "scheduledAt": "2026-12-12T22:00Z",
-     "status": "pre",
-     "statusText": "12/12 - 5:00 PM EST",
+     "status": "post",
+     "statusText": "Final",
      "red": {
       "id": "5310567",
       "name": "Roque Conceição",
       "shortName": "R. Conceição",
-      "record": "12-3-0",
+      "record": "13-3-0",
       "country": "Brazil",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5310567.png"
@@ -512,21 +537,25 @@
       "id": "5399264",
       "name": "Nilson Rojas",
       "shortName": "N. Rojas",
-      "record": "9-1-0",
+      "record": "9-2-0",
       "country": "Chile",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/chi.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5399264.png"
      },
-     "winner": null,
-     "round": 0,
-     "clock": "-",
-     "result": null,
-     "odds": {
-      "red": -215,
-      "blue": 180,
-      "books": 6,
-      "updatedAt": "2026-12-12T09:41:11Z"
+     "winner": "red",
+     "round": 3,
+     "clock": "5:00",
+     "result": {
+      "method": "Decision",
+      "round": 3,
+      "time": "5:00",
+      "scores": [
+       "30-27",
+       "29-27",
+       "29-27"
+      ]
      },
+     "odds": null,
      "order": 13,
      "segment": "early_prelims"
     }
