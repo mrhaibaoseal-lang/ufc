@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-13T04:33:41Z",
+ "generatedAt": "2026-12-13T09:21:12Z",
  "sources": [
   "ESPN",
   "TheSportsDB",
@@ -14,7 +14,7 @@
    "startAt": "2026-12-12T22:00Z",
    "mainCardAt": "2026-12-13T02:00Z",
    "endAt": null,
-   "status": "in",
+   "status": "post",
    "venue": {
     "name": "T-Mobile Arena",
     "city": "Las Vegas",
@@ -28,13 +28,13 @@
      "rounds": 5,
      "titleFight": false,
      "scheduledAt": "2026-12-13T02:00Z",
-     "status": "in",
-     "statusText": "Pre-fight",
+     "status": "post",
+     "statusText": "Final",
      "red": {
       "id": "2504169",
       "name": "Charles Oliveira",
       "shortName": "C. Oliveira",
-      "record": "37-11-0",
+      "record": "37-12-0",
       "country": "Brazil",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/2504169.png"
@@ -43,21 +43,21 @@
       "id": "4881999",
       "name": "Diego Lopes",
       "shortName": "D. Lopes",
-      "record": "28-8-0",
+      "record": "29-8-0",
       "country": "Brazil",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/4881999.png"
      },
-     "winner": null,
-     "round": 0,
-     "clock": "-",
-     "result": null,
-     "odds": {
-      "red": -162,
-      "blue": 136,
-      "books": 6,
-      "updatedAt": "2026-12-13T04:33:22Z"
+     "winner": "blue",
+     "round": 1,
+     "clock": "0:58",
+     "result": {
+      "method": "KO/TKO",
+      "round": 1,
+      "time": "0:58",
+      "scores": null
      },
+     "odds": null,
      "order": 1,
      "segment": "main",
      "mainEvent": true
@@ -74,7 +74,7 @@
       "id": "4705658",
       "name": "Alex Pereira",
       "shortName": "A. Pereira",
-      "record": "13-4-0",
+      "record": "14-4-0",
       "country": "Brazil",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/4705658.png"
@@ -83,7 +83,7 @@
       "id": "4217395",
       "name": "Sergei Pavlovich",
       "shortName": "S. Pavlovich",
-      "record": "21-3-0",
+      "record": "21-4-0",
       "country": "Russia",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/rus.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/4217395.png"
@@ -97,12 +97,7 @@
       "time": "2:28",
       "scores": null
      },
-     "odds": {
-      "red": 112,
-      "blue": -145,
-      "books": 3,
-      "updatedAt": "2026-12-13T04:30:01Z"
-     },
+     "odds": null,
      "order": 2,
      "segment": "main"
     },
