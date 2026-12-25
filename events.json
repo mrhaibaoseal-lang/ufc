@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-24T22:59:52Z",
+ "generatedAt": "2026-12-25T06:12:33Z",
  "sources": [
   "ESPN",
   "The Odds API"
@@ -55,7 +55,7 @@
       "red": 114,
       "blue": -135,
       "books": 1,
-      "updatedAt": "2026-12-24T22:56:53Z"
+      "updatedAt": "2026-12-25T06:11:11Z"
      },
      "order": 1,
      "segment": "main",
