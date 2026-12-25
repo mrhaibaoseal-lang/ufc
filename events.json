@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-25T13:57:01Z",
+ "generatedAt": "2026-12-25T22:59:29Z",
  "sources": [
   "ESPN",
   "The Odds API"
@@ -55,7 +55,7 @@
       "red": 114,
       "blue": -135,
       "books": 1,
-      "updatedAt": "2026-12-25T13:56:58Z"
+      "updatedAt": "2026-12-25T22:59:19Z"
      },
      "order": 1,
      "segment": "main",
@@ -96,40 +96,6 @@
      "segment": "main"
     },
     {
-     "id": "401936033",
-     "weightClass": "Welterweight",
-     "rounds": 3,
-     "titleFight": false,
-     "scheduledAt": "2027-01-17T01:00Z",
-     "status": "pre",
-     "statusText": "1/16 - 8:00 PM EST",
-     "red": {
-      "id": "3111997",
-      "name": "Geoff Neal",
-      "shortName": "G. Neal",
-      "record": "16-8-0",
-      "country": "USA",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
-      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/3111997.png"
-     },
-     "blue": {
-      "id": "2984770",
-      "name": "Chris Curtis",
-      "shortName": "C. Curtis",
-      "record": "32-13-0",
-      "country": "USA",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
-      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/2984770.png"
-     },
-     "winner": null,
-     "round": 0,
-     "clock": "-",
-     "result": null,
-     "odds": null,
-     "order": 3,
-     "segment": "main"
-    },
-    {
      "id": "401934436",
      "weightClass": "Welterweight",
      "rounds": 3,
@@ -160,34 +126,68 @@
      "clock": "-",
      "result": null,
      "odds": null,
-     "order": 4,
+     "order": 3,
      "segment": "main"
     },
     {
-     "id": "401936034",
-     "weightClass": "Heavyweight",
+     "id": "401936033",
+     "weightClass": "Welterweight",
      "rounds": 3,
      "titleFight": false,
      "scheduledAt": "2027-01-17T01:00Z",
      "status": "pre",
      "statusText": "1/16 - 8:00 PM EST",
      "red": {
-      "id": "3887606",
-      "name": "Ryan Spann",
-      "shortName": "R. Spann",
-      "record": "24-12-0",
+      "id": "3111997",
+      "name": "Geoff Neal",
+      "shortName": "G. Neal",
+      "record": "16-8-0",
       "country": "USA",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
-      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/3887606.png"
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/3111997.png"
      },
      "blue": {
-      "id": "5080572",
-      "name": "Louie Sutherland",
-      "shortName": "L. Sutherland",
-      "record": "11-6-0",
-      "country": "England",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
-      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5080572.png"
+      "id": "2984770",
+      "name": "Chris Curtis",
+      "shortName": "C. Curtis",
+      "record": "32-13-0",
+      "country": "USA",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/2984770.png"
+     },
+     "winner": null,
+     "round": 0,
+     "clock": "-",
+     "result": null,
+     "odds": null,
+     "order": 4,
+     "segment": "main"
+    },
+    {
+     "id": "401936037",
+     "weightClass": "Lightweight",
+     "rounds": 3,
+     "titleFight": false,
+     "scheduledAt": "2027-01-17T01:00Z",
+     "status": "pre",
+     "statusText": "1/16 - 8:00 PM EST",
+     "red": {
+      "id": "3026133",
+      "name": "Diego Ferreira",
+      "shortName": "D. Ferreira",
+      "record": "20-7-0",
+      "country": "Brazil",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/3026133.png"
+     },
+     "blue": {
+      "id": "5157668",
+      "name": "MarQuel Mederos",
+      "shortName": "M. Mederos",
+      "record": "12-1-1",
+      "country": "USA",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5157668.png"
      },
      "winner": null,
      "round": 0,
@@ -198,30 +198,30 @@
      "segment": "main"
     },
     {
-     "id": "401932035",
-     "weightClass": "Heavyweight",
+     "id": "401936038",
+     "weightClass": "Lightweight",
      "rounds": 3,
      "titleFight": false,
-     "scheduledAt": "2027-01-16T22:00Z",
+     "scheduledAt": "2027-01-17T01:00Z",
      "status": "pre",
-     "statusText": "1/16 - 5:00 PM EST",
+     "statusText": "1/16 - 8:00 PM EST",
      "red": {
-      "id": "4245094",
-      "name": "Kennedy Nzechukwu",
-      "shortName": "K. Nzechukwu",
-      "record": "14-7-1",
-      "country": "Nigeria",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/ngr.png",
-      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/4245094.png"
+      "id": "5311034",
+      "name": "Magomed Zaynukov",
+      "shortName": "M. Zaynukov",
+      "record": "9-0-0",
+      "country": "Russia",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/rus.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5311034.png"
      },
      "blue": {
-      "id": "5293987",
-      "name": "Elisha Ellison",
-      "shortName": "E. Ellison",
-      "record": "5-3-0",
-      "country": "USA",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
-      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5293987.png"
+      "id": "5369736",
+      "name": "Piero Guaylupo",
+      "shortName": "P. Guaylupo",
+      "record": "12-0-0",
+      "country": "Peru",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/per.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5369736.png"
      },
      "winner": null,
      "round": 0,
@@ -229,6 +229,40 @@
      "result": null,
      "odds": null,
      "order": 6,
+     "segment": "main"
+    },
+    {
+     "id": "401936040",
+     "weightClass": "Heavyweight",
+     "rounds": 3,
+     "titleFight": false,
+     "scheduledAt": "2027-01-16T22:00Z",
+     "status": "pre",
+     "statusText": "1/16 - 5:00 PM EST",
+     "red": {
+      "id": "5239615",
+      "name": "Steven Asplund",
+      "shortName": "S. Asplund",
+      "record": "8-2-0",
+      "country": "USA",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5239615.png"
+     },
+     "blue": {
+      "id": "4588192",
+      "name": "Gokhan Saricam",
+      "shortName": "G. Saricam",
+      "record": "12-2-0",
+      "country": "Türkiye",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/tur.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/4588192.png"
+     },
+     "winner": null,
+     "round": 0,
+     "clock": "-",
+     "result": null,
+     "odds": null,
+     "order": 7,
      "segment": "prelims"
     },
     {
@@ -262,7 +296,41 @@
      "clock": "-",
      "result": null,
      "odds": null,
-     "order": 7,
+     "order": 8,
+     "segment": "prelims"
+    },
+    {
+     "id": "401936034",
+     "weightClass": "Heavyweight",
+     "rounds": 3,
+     "titleFight": false,
+     "scheduledAt": "2027-01-16T22:00Z",
+     "status": "pre",
+     "statusText": "1/16 - 5:00 PM EST",
+     "red": {
+      "id": "3887606",
+      "name": "Ryan Spann",
+      "shortName": "R. Spann",
+      "record": "24-12-0",
+      "country": "USA",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/3887606.png"
+     },
+     "blue": {
+      "id": "5080572",
+      "name": "Louie Sutherland",
+      "shortName": "L. Sutherland",
+      "record": "11-6-0",
+      "country": "England",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5080572.png"
+     },
+     "winner": null,
+     "round": 0,
+     "clock": "-",
+     "result": null,
+     "odds": null,
+     "order": 9,
      "segment": "prelims"
     },
     {
@@ -296,113 +364,11 @@
      "clock": "-",
      "result": null,
      "odds": null,
-     "order": 8,
-     "segment": "prelims"
-    },
-    {
-     "id": "401936037",
-     "weightClass": "Lightweight",
-     "rounds": 3,
-     "titleFight": false,
-     "scheduledAt": "2027-01-16T22:00Z",
-     "status": "pre",
-     "statusText": "1/16 - 5:00 PM EST",
-     "red": {
-      "id": "3026133",
-      "name": "Diego Ferreira",
-      "shortName": "D. Ferreira",
-      "record": "20-7-0",
-      "country": "Brazil",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
-      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/3026133.png"
-     },
-     "blue": {
-      "id": "5157668",
-      "name": "MarQuel Mederos",
-      "shortName": "M. Mederos",
-      "record": "12-1-1",
-      "country": "USA",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
-      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5157668.png"
-     },
-     "winner": null,
-     "round": 0,
-     "clock": "-",
-     "result": null,
-     "odds": null,
-     "order": 9,
-     "segment": "prelims"
-    },
-    {
-     "id": "401936038",
-     "weightClass": "Lightweight",
-     "rounds": 3,
-     "titleFight": false,
-     "scheduledAt": "2027-01-16T22:00Z",
-     "status": "pre",
-     "statusText": "1/16 - 5:00 PM EST",
-     "red": {
-      "id": "5311034",
-      "name": "Magomed Zaynukov",
-      "shortName": "M. Zaynukov",
-      "record": "9-0-0",
-      "country": "Russia",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/rus.png",
-      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5311034.png"
-     },
-     "blue": {
-      "id": "5369736",
-      "name": "Piero Guaylupo",
-      "shortName": "P. Guaylupo",
-      "record": "12-0-0",
-      "country": "Peru",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/per.png",
-      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5369736.png"
-     },
-     "winner": null,
-     "round": 0,
-     "clock": "-",
-     "result": null,
-     "odds": null,
      "order": 10,
      "segment": "prelims"
     },
     {
-     "id": "401936039",
-     "weightClass": "Bantamweight",
-     "rounds": 3,
-     "titleFight": false,
-     "scheduledAt": "2027-01-16T22:00Z",
-     "status": "pre",
-     "statusText": "1/16 - 5:00 PM EST",
-     "red": {
-      "id": "5369414",
-      "name": "John Garza",
-      "shortName": "J. Garza",
-      "record": "6-2-0",
-      "country": "USA",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
-      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5369414.png"
-     },
-     "blue": {
-      "id": "5068617",
-      "name": "Toshiomi Kazama",
-      "shortName": "T. Kazama",
-      "record": "11-5-0",
-      "country": "Japan",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/jpn.png",
-      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5068617.png"
-     },
-     "winner": null,
-     "round": 0,
-     "clock": "-",
-     "result": null,
-     "odds": null,
-     "order": 11,
-     "segment": "prelims"
-    },
-    {
-     "id": "401936040",
+     "id": "401932035",
      "weightClass": "Heavyweight",
      "rounds": 3,
      "titleFight": false,
@@ -410,29 +376,29 @@
      "status": "pre",
      "statusText": "1/16 - 5:00 PM EST",
      "red": {
-      "id": "5239615",
-      "name": "Steven Asplund",
-      "shortName": "S. Asplund",
-      "record": "8-2-0",
-      "country": "USA",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
-      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5239615.png"
+      "id": "4245094",
+      "name": "Kennedy Nzechukwu",
+      "shortName": "K. Nzechukwu",
+      "record": "14-7-1",
+      "country": "Nigeria",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/ngr.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/4245094.png"
      },
      "blue": {
-      "id": "4588192",
-      "name": "Gokhan Saricam",
-      "shortName": "G. Saricam",
-      "record": "12-2-0",
-      "country": "Türkiye",
-      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/tur.png",
-      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/4588192.png"
+      "id": "5293987",
+      "name": "Elisha Ellison",
+      "shortName": "E. Ellison",
+      "record": "5-3-0",
+      "country": "USA",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5293987.png"
      },
      "winner": null,
      "round": 0,
      "clock": "-",
      "result": null,
      "odds": null,
-     "order": 12,
+     "order": 11,
      "segment": "prelims"
     },
     {
@@ -460,6 +426,40 @@
       "country": "Poland",
       "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/pol.png",
       "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/3102702.png"
+     },
+     "winner": null,
+     "round": 0,
+     "clock": "-",
+     "result": null,
+     "odds": null,
+     "order": 12,
+     "segment": "prelims"
+    },
+    {
+     "id": "401936039",
+     "weightClass": "Bantamweight",
+     "rounds": 3,
+     "titleFight": false,
+     "scheduledAt": "2027-01-16T22:00Z",
+     "status": "pre",
+     "statusText": "1/16 - 5:00 PM EST",
+     "red": {
+      "id": "5369414",
+      "name": "John Garza",
+      "shortName": "J. Garza",
+      "record": "6-2-0",
+      "country": "USA",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5369414.png"
+     },
+     "blue": {
+      "id": "5068617",
+      "name": "Toshiomi Kazama",
+      "shortName": "T. Kazama",
+      "record": "11-5-0",
+      "country": "Japan",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/jpn.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5068617.png"
      },
      "winner": null,
      "round": 0,
