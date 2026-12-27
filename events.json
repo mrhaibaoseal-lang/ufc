@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-26T21:56:13Z",
+ "generatedAt": "2026-12-27T01:05:21Z",
  "sources": [
   "ESPN",
   "The Odds API"
@@ -55,7 +55,7 @@
       "red": 114,
       "blue": -140,
       "books": 3,
-      "updatedAt": "2026-12-26T21:55:40Z"
+      "updatedAt": "2026-12-27T01:04:59Z"
      },
      "order": 1,
      "segment": "main",
@@ -467,6 +467,40 @@
      "result": null,
      "odds": null,
      "order": 13,
+     "segment": "prelims"
+    },
+    {
+     "id": "401954298",
+     "weightClass": "Middleweight",
+     "rounds": 3,
+     "titleFight": false,
+     "scheduledAt": "2027-01-16T22:00Z",
+     "status": "pre",
+     "statusText": "1/16 - 5:00 PM EST",
+     "red": {
+      "id": "5401598",
+      "name": "Douglas da Lapa",
+      "shortName": "D. da Lapa",
+      "record": "7-0-0",
+      "country": "Brazil",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5401598.png"
+     },
+     "blue": {
+      "id": "5291733",
+      "name": "Jackson McVey",
+      "shortName": "J. McVey",
+      "record": "8-2-0",
+      "country": "USA",
+      "flagUrl": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "headshotUrl": "https://a.espncdn.com/i/headshots/mma/players/full/5291733.png"
+     },
+     "winner": null,
+     "round": 0,
+     "clock": "-",
+     "result": null,
+     "odds": null,
+     "order": 14,
      "segment": "prelims"
     }
    ],
