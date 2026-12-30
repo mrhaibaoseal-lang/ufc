@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-30T06:38:57Z",
+ "generatedAt": "2026-12-30T19:37:51Z",
  "sources": [
   "ESPN",
   "The Odds API"
@@ -52,10 +52,10 @@
      "clock": "-",
      "result": null,
      "odds": {
-      "red": 110,
-      "blue": -130,
+      "red": 107,
+      "blue": -125,
       "books": 6,
-      "updatedAt": "2026-12-30T06:38:46Z"
+      "updatedAt": "2026-12-30T19:37:41Z"
      },
      "order": 1,
      "segment": "main",
@@ -95,7 +95,7 @@
       "red": 455,
       "blue": -625,
       "books": 3,
-      "updatedAt": "2026-12-30T06:38:23Z"
+      "updatedAt": "2026-12-30T19:37:40Z"
      },
      "order": 2,
      "segment": "main"
